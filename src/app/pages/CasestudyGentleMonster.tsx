@@ -7,7 +7,7 @@ import CasestudySectionHeader from "../components/casestudy/CasestudySectionHead
 import VideoControls from "../components/VideoControls";
 
 const GM_SECTIONS = [
-  { id: "cs-flow", label: "Flow" },
+  { id: "cs-flow", label: "Core Flows" },
   { id: "cs-research", label: "Research" },
   { id: "cs-heuristics", label: "Heuristics" },
   { id: "cs-specs", label: "Specs" },
@@ -24,12 +24,10 @@ const imgHirise = new URL("../../assets/project/gentlemonster/hirise_2x1.png", i
 const imgInsight1 = new URL("../../assets/project/gentlemonster/insight-1.png", import.meta.url).href;
 const imgInsight2 = new URL("../../assets/project/gentlemonster/insight-2.png", import.meta.url).href;
 const imgUserResearch = new URL("../../assets/project/gentlemonster/user-research.png", import.meta.url).href;
-const vidFlowBestmatch = new URL("../../assets/project/gentlemonster/flow_bestmatch.mp4", import.meta.url).href;
 const vidFlowBestMatchHero = new URL("../../assets/project/gentlemonster/flow-best-match.mp4", import.meta.url).href;
 const imgUserFlow1 = new URL("../../assets/project/gentlemonster/user-flow-1.png", import.meta.url).href;
-const vidFlowMymatch = new URL("../../assets/project/gentlemonster/flow-my-match.mp4", import.meta.url).href;
 const vidFlowLenses = new URL("../../assets/project/gentlemonster/flow_lenses.mp4", import.meta.url).href;
-const vidFlowFourmatches = new URL("../../assets/project/gentlemonster/flow_fourmatches.mp4", import.meta.url).href;
+const vidFlowFilters = new URL("../../assets/project/gentlemonster/flow-filters.mp4", import.meta.url).href;
 const vidFlowGlasses = new URL("../../assets/project/gentlemonster/flow_glasses.mp4", import.meta.url).href;
 const imgModellingGlasses = new URL("../../assets/project/gentlemonster/modellingglasses.JPG", import.meta.url).href;
 
@@ -45,7 +43,6 @@ export default function CasestudyGentleMonster() {
   const flowGlassesRef = useRef<HTMLVideoElement>(null);
   const flowMymatchRef = useRef<HTMLVideoElement>(null);
   const flowFourmatchesRef = useRef<HTMLVideoElement>(null);
-  const flowBestmatchRef = useRef<HTMLVideoElement>(null);
   const flowLensesRef = useRef<HTMLVideoElement>(null);
   const ojo01Ref = useRef<HTMLVideoElement>(null);
   const gmSceneRef = useRef<HTMLVideoElement>(null);
@@ -53,7 +50,7 @@ export default function CasestudyGentleMonster() {
 
   // IntersectionObserver play/pause-on-scroll for the flow/design-doc/glasses videos
   useEffect(() => {
-    const refs = [flowGlassesRef, flowMymatchRef, flowFourmatchesRef, flowBestmatchRef, flowLensesRef, ojo01Ref, gmSceneRef, gmSceneBeginningRef];
+    const refs = [flowGlassesRef, flowMymatchRef, flowFourmatchesRef, flowLensesRef, ojo01Ref, gmSceneRef, gmSceneBeginningRef];
     const observers: IntersectionObserver[] = [];
     refs.forEach((r) => {
       const el = r.current;
@@ -73,7 +70,7 @@ export default function CasestudyGentleMonster() {
         initial={shouldAnimate ? { opacity: 0, y: 24 } : false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="flex flex-col items-center px-[16px] md:px-[16vw] pt-[20vh] pb-[15vh] relative z-[1]"
+        className="flex flex-col items-center px-[16px] md:pl-[calc(var(--main-nav-right,240px)_+_24px)] md:pr-[16vw] pt-[20vh] pb-[15vh] relative z-[1]"
       >
 
         {/* Segment 1: Title + Hero */}
@@ -195,7 +192,7 @@ export default function CasestudyGentleMonster() {
                 <div className="aspect-[3/2] bg-[#d9d9d9] rounded-[var(--radius-component-image)] w-full overflow-hidden relative">
                   <video
                     ref={flowMymatchRef}
-                    loop muted playsInline className="w-full h-full object-cover" src={vidFlowMymatch}
+                    loop muted playsInline className="w-full h-full object-cover" src={vidFlowBestMatchHero}
                   />
                   <VideoControls videoRef={flowMymatchRef} />
                 </div>
@@ -215,7 +212,7 @@ export default function CasestudyGentleMonster() {
                 <div className="aspect-[3/2] bg-[#d9d9d9] rounded-[var(--radius-component-image)] w-full overflow-hidden relative">
                   <video
                     ref={flowFourmatchesRef}
-                    loop muted playsInline className="w-full h-full object-cover" src={vidFlowFourmatches}
+                    loop muted playsInline className="w-full h-full object-cover" src={vidFlowFilters}
                   />
                   <VideoControls videoRef={flowFourmatchesRef} />
                 </div>
@@ -232,13 +229,7 @@ export default function CasestudyGentleMonster() {
                     Users can interpret the match percentage through four familiar criteria commonly used by lens specialists to distinguish a good fit from a poor one. Lower matches are considerately worded; higher matches are framed to feel confidence-boosting!
                   </p>
                 </div>
-                <div className="aspect-[3/2] bg-[#d9d9d9] rounded-[var(--radius-component-image)] w-full overflow-hidden relative">
-                  <video
-                    ref={flowBestmatchRef}
-                    loop muted playsInline className="w-full h-full object-cover" src={vidFlowBestmatch}
-                  />
-                  <VideoControls videoRef={flowBestmatchRef} />
-                </div>
+                <div className="aspect-[3/2] bg-[#d9d9d9] rounded-[var(--radius-component-image)] w-full overflow-hidden relative" />
               </div>
 
               {/* Flow 5/5 */}

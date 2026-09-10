@@ -1,0 +1,65 @@
+/* Figma node 5800:1997 "Icon Button" — variants: Size (Small/Medium) x
+   State (Default/Hover/Active) x Type (Round, the only type defined so far).
+   Figma's Hover became a real CSS :hover state; Active stays a prop since
+   it's a persistent "on" state a consumer drives explicitly, independent of
+   the pointer. Add a new Type later as another `[data-type="…"]` block. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  padding: 2px;
+  cursor: pointer;
+  transition: background var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-interactive-focus-ring);
+  outline-offset: 2px;
+}
+
+.button[data-size="small"] {
+  width: 16px;
+  height: 16px;
+}
+.button[data-size="medium"] {
+  width: 32px;
+  height: 32px;
+}
+
+.button:hover,
+.button[data-active="true"] {
+  background: var(--color-button-default-fill);
+}
+
+.icon {
+  display: block;
+  color: var(--color-text-secondary);
+  transition:
+    color var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing),
+    transform var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing);
+}
+.button[data-size="small"] .icon {
+  width: 8px;
+  height: 8px;
+}
+.button[data-size="medium"] .icon {
+  width: 24px;
+  height: 24px;
+}
+
+.button:hover .icon,
+.button[data-active="true"] .icon {
+  color: var(--color-text-primary);
+}
+
+/* No separate "filled" icon asset exists for the Active state, so the
+   glyph rotates a quarter turn instead — a disclosure-style affordance
+   with the same source icon. */
+.button[data-active="true"] .icon {
+  transform: rotate(90deg);
+}

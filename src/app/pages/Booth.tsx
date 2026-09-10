@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "@/lib/motion";
 import { useLocation, useNavigate } from "react-router";
 import Lenis from "lenis";
 import { useLenis } from "../context/LenisContext";
+import { LAB_CARD_COUNT } from "../labCardCount";
 import icons from "../../assets/icons/icons.json";
 
 import munsonVideo from "../../assets/project/booth/munson.mp4";
@@ -83,10 +84,12 @@ const LAB_CARDS = [
   { id: "college-of-science", category: "Graphic", title: "College of Science", year: "2023", image: cosCover },
 ];
 
-// Read by MainNavigation for the Lab nav item's count badge — kept as a
-// separate export (rather than importing LAB_CARDS itself) so the nav only
-// pulls in a number, not this file's identity.
-export const LAB_CARD_COUNT = LAB_CARDS.length;
+// LAB_CARD_COUNT (read by MainNavigation for the Lab nav item's count
+// badge) lives in ../labCardCount.ts, not here — keep it in sync with
+// LAB_CARDS.length above if this list changes.
+if (LAB_CARDS.length !== LAB_CARD_COUNT) {
+  console.warn(`LAB_CARD_COUNT (${LAB_CARD_COUNT}) is out of sync with LAB_CARDS.length (${LAB_CARDS.length}) — update src/app/labCardCount.ts.`);
+}
 
 // Small pill overlay toggling a video's mute state — rendered as a <span>
 // with role="button" rather than a real <button> because LazyVideo is used
@@ -112,15 +115,14 @@ function VolumeButton({ muted, onToggle }: { muted: boolean; onToggle: () => voi
           onToggle();
         }
       }}
-      className="absolute bottom-[12px] right-[12px] z-10 flex items-center justify-center size-[32px] rounded-full border border-solid cursor-pointer"
+      className="absolute bottom-[12px] right-[12px] z-10 flex items-center justify-center size-[40px] rounded-full cursor-pointer"
       style={{
-        background: "rgba(48,47,52,0.4)",
-        borderColor: "rgba(174,171,185,0.15)",
+        background: "var(--color-surface-layer2)",
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
       }}
     >
-      <svg width="16" height="16" viewBox={icon.viewBox} fill="none">
+      <svg width="20" height="20" viewBox={icon.viewBox} fill="none">
         <path d={icon.paths[0].d} stroke="var(--color-text-primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </span>
@@ -197,6 +199,11 @@ function LazyVideo({
   );
 }
 
+// Secondary text here matches the casestudy cards' own secondary treatment
+// (Home.tsx's CardTitleBlock secondaryTextColor) -- a transparent white
+// overlay, not this page's flat --color-text-secondary gray.
+const LAB_CARD_SECONDARY_COLOR = "rgba(252, 251, 255, 0.55)";
+
 function LabCard({
   category,
   title,
@@ -219,20 +226,20 @@ function LabCard({
   return (
     <button
       onClick={onClick}
-      className="relative aspect-square rounded-[16px] overflow-hidden shrink-0 text-left border border-solid"
-      style={{ background: background ?? "var(--color-surface-layer1)", borderColor: "var(--color-border-dark)" }}
+      className="relative aspect-square rounded-[24px] overflow-hidden shrink-0 text-left"
+      style={{ background: background ?? "var(--color-surface-layer1)" }}
     >
       {video ? (
         <LazyVideo src={video} className="absolute inset-0 w-full h-full object-cover" showVolumeToggle={showVolumeToggle} />
       ) : image ? (
         <img src={image} alt={title} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
       ) : null}
-      <div className="absolute bottom-0 left-0 flex flex-col items-start p-[16px]">
-        <div className="flex flex-col gap-[4px] items-start font-['Inter_Tight',sans-serif] font-normal leading-[1.65]">
-          <p className="text-[12px] text-[#908e99]">
-            {category} {year}
-          </p>
-          <p className="text-[length:var(--typography-body-default-font-size)] text-[#faf9ff]">{title}</p>
+      {/* Overlay content -- Figma node 5848:3126 "Content". */}
+      <div className="absolute bottom-0 left-0 right-0 flex flex-col items-start gap-[16px] p-[16px] font-['Inter_Tight',sans-serif] not-italic">
+        <p className="m-0 text-[length:var(--typography-body-default-font-size)] leading-none text-[color:var(--color-text-primary)]">{title}</p>
+        <div className="flex flex-col gap-[4px] items-start text-[14px] leading-[20px] w-full">
+          <p className="m-0 text-[color:var(--color-text-primary)]">{category}</p>
+          <p className="m-0" style={{ color: LAB_CARD_SECONDARY_COLOR }}>{year}</p>
         </div>
       </div>
     </button>
@@ -1362,9 +1369,9 @@ export default function Booth() {
       <motion.main
         animate={{ marginTop: openLab ? 24 : 0 }}
         transition={{ duration: 0.35, ease: [0.33, 0, 0, 1] }}
-        className="pt-[160px] pb-[120px] px-[40px] lg:px-[54px]"
+        className="pt-[160px] pb-[120px] px-[24px]"
       >
-        <div className="max-w-[1296px] mx-auto flex flex-col gap-[61px]">
+        <div className="flex flex-col gap-[61px]">
 
           {/* Lab grid */}
           <section className="flex flex-col gap-[64px] items-center w-full">
@@ -1374,7 +1381,7 @@ export default function Booth() {
                 <p>It’s where I spent about 44% of my week for 4 years</p>
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[16px] w-full max-w-[1296px] mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-[16px] w-full">
               {LAB_CARDS.map(({ id, category, title, year, image, video, hasAudio }) => (
                 <LabCard
                   key={id}

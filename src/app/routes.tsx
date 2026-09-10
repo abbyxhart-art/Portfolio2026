@@ -1,22 +1,20 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type MutableRefObject } from "react";
 import { createBrowserRouter, useLocation, useOutlet } from "react-router";
 import { motion, AnimatePresence, useIsPresent } from "@/lib/motion";
+import { useLenis } from "./context/LenisContext";
+// Home stays a static import — it's the page almost every visit lands on
+// first, so there's nothing to gain (and a loading flash to lose) from
+// lazily fetching it. Every other route below is code-split via the data
+// router's `lazy` field: react-router fetches and caches each page's chunk
+// only the first time its route is actually visited, instead of every page
+// (case studies included) shipping in one bundle regardless of which page
+// a visitor ever opens.
 import Home from "./pages/Home";
-import HomeTest from "./pages/HomeTest";
-import InteractiveWebpage from "./components/InteractiveWebpage";
-import CasestudyFigmaRIT from "./pages/CasestudyFigmaRIT";
-import CasestudyAixels from "./pages/CasestudyAixels";
-import CasestudyGentleMonster from "./pages/CasestudyGentleMonster";
-import CasestudyFragrantica from "./pages/CasestudyFragrantica";
-import CasestudyTexasMobile from "./pages/CasestudyTexasMobile";
-import CasestudyCapitol from "./pages/CasestudyCapitol";
-import Booth from "./pages/Booth";
-import About from "./pages/About";
 import DrinkFloater from "./components/drinks/DrinkFloater";
 import Footer from "./components/layout/Footer";
 import MobileMainNav from "./components/layout/MobileMainNav";
 import MainNavigation from "../imports/MainNavigation";
-import { NAV_TOP_REST, NAV_TOP_SCROLLED } from "./navPosition";
+import { NAV_TOP_REST } from "./navPosition";
 
 const PAGE_FADE_EASE = [0.45, 0, 0.55, 1] as const;
 // Total crossfade window. Opacity keyframes below carve this into a quick
@@ -86,18 +84,20 @@ function RootLayout() {
     prevPathname.current = pathname;
   }
 
-  const [scrolled, setScrolled] = useState(false);
-
+  // window.scrollTo alone only moves the native DOM scroll position — Lenis
+  // (mounted once for the whole app, see LenisProvider) keeps its own
+  // internal target/animated scroll state, and its rAF loop reapplies that
+  // remembered value a frame later, silently undoing a plain scrollTo. Reset
+  // through Lenis itself so nothing fights it back down; fall back to
+  // window.scrollTo for the brief window before Lenis has mounted.
+  const lenis = useLenis();
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-    setScrolled(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: true, force: true });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [pathname, lenis]);
 
   useEffect(() => {
     document.dispatchEvent(new CustomEvent("cursor:scale", { detail: 1 }));
@@ -128,25 +128,44 @@ function RootLayout() {
     return () => document.removeEventListener("home:nav:expand", handler);
   }, [navReady]);
 
+  // Publishes MainNavigation's actual rendered right edge as a CSS var so
+  // other fixed-position UI (e.g. each casestudy page's content area) can
+  // stay a precise 16px clear of it — the pill's width is content-driven
+  // ("Lab" count badge + "About", both variable), so this tracks the real
+  // DOM box instead of guessing a static px value.
+  const mainNavShapeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!isDesktop) return;
+    const el = mainNavShapeRef.current;
+    if (!el) return;
+    const update = () => {
+      document.documentElement.style.setProperty("--main-nav-right", `${el.getBoundingClientRect().right}px`);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener("resize", update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [isDesktop, navReady]);
+
   return (
     <>
       {isDesktop && (
         <motion.div
           initial={false}
-          animate={{
-            opacity: navReady ? 1 : 0,
-            top: scrolled ? NAV_TOP_SCROLLED : NAV_TOP_REST,
-          }}
-          transition={{
-            // Pops visible fast right as the ball starts expanding — the
-            // pill morph itself (below) is what actually takes the visible
-            // time, not this fade.
-            opacity: { duration: 0.15, ease: [0.5, 0, 0.5, 1] },
-            top: { duration: 0.4, ease: [0.33, 0, 0, 1] },
-          }}
-          className="hidden md:block fixed left-[32px] right-[32px] z-50"
+          animate={{ opacity: navReady ? 1 : 0 }}
+          // Pops visible fast right as the ball starts expanding — the pill
+          // morph itself (below) is what actually takes the visible time,
+          // not this fade. Nav sits at a constant position — no scroll-linked
+          // movement.
+          transition={{ duration: 0.15, ease: [0.5, 0, 0.5, 1] }}
+          className="hidden md:block fixed left-[24px] right-[24px] z-50"
+          style={{ top: NAV_TOP_REST }}
         >
-          <MainNavigation ballExpand={navReady} />
+          <MainNavigation ref={mainNavShapeRef} ballExpand={navReady} />
         </motion.div>
       )}
       <AnimatePresence initial={false}>
@@ -176,43 +195,43 @@ export const router = createBrowserRouter([
       },
       {
         path: "/home-test",
-        Component: HomeTest,
+        lazy: () => import("./pages/HomeTest").then(m => ({ Component: m.default })),
       },
       {
         path: "/project",
-        Component: InteractiveWebpage,
+        lazy: () => import("./components/InteractiveWebpage").then(m => ({ Component: m.default })),
       },
       {
         path: "/casestudy/figma-rit",
-        Component: CasestudyFigmaRIT,
+        lazy: () => import("./pages/CasestudyFigmaRIT").then(m => ({ Component: m.default })),
       },
       {
         path: "/casestudy/aixels",
-        Component: CasestudyAixels,
+        lazy: () => import("./pages/CasestudyAixels").then(m => ({ Component: m.default })),
       },
       {
         path: "/casestudy/gentle-monster",
-        Component: CasestudyGentleMonster,
+        lazy: () => import("./pages/CasestudyGentleMonster").then(m => ({ Component: m.default })),
       },
       {
         path: "/casestudy/fragrantica",
-        Component: CasestudyFragrantica,
+        lazy: () => import("./pages/CasestudyFragrantica").then(m => ({ Component: m.default })),
       },
       {
         path: "/casestudy/texas-mobile",
-        Component: CasestudyTexasMobile,
+        lazy: () => import("./pages/CasestudyTexasMobile").then(m => ({ Component: m.default })),
       },
       {
         path: "/casestudy/capitol-aluminum",
-        Component: CasestudyCapitol,
+        lazy: () => import("./pages/CasestudyCapitol").then(m => ({ Component: m.default })),
       },
       {
         path: "/about",
-        Component: About,
+        lazy: () => import("./pages/About").then(m => ({ Component: m.default })),
       },
       {
         path: "/lab",
-        Component: Booth,
+        lazy: () => import("./pages/Booth").then(m => ({ Component: m.default })),
       },
     ],
   },

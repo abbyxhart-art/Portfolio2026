@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { forwardRef, useEffect, useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import { motion } from "@/lib/motion";
 import icons from "../assets/icons/icons.json";
-import { LAB_CARD_COUNT } from "../app/pages/Booth";
+import { LAB_CARD_COUNT } from "../app/labCardCount";
 
 // Figma node 5689:739 "Main Nav Expanded" (non-home rest state) + 5689:753
 // "Main Nav Collapsed" (home rest state), transitions from node 5681:4085
@@ -64,8 +64,10 @@ const ICON_CHIPS_RISE = ICON_CHIPS_CENTERED_TOP - ICON_CHIPS_PARKED_TOP;
 const FRAMES_LOCAL_LEFT = 42;
 
 // Intro-only ball -> pill morph, played once on the home page's first load
-// (Home.tsx dispatches "home:nav:expand" the instant the hero headline's
-// icon starts its own expand, which is what `ballExpand` flips true from).
+// (Home.tsx dispatches "home:nav:expand" once the hero card's own reveal is
+// most of the way done, timed so this morph's own end lands at the same
+// moment the card reveal finishes, which is what `ballExpand` flips true
+// from).
 // Figma's own Load node (5688:1236) times this over 0.4s, but the duration
 // here stays 0.6s / EASE_STD to stay in lockstep with Home.tsx's
 // HEADLINE_EXPAND_DURATION/HEADLINE_EASE (a separate, uncoupled file this
@@ -75,7 +77,7 @@ const FRAMES_LOCAL_LEFT = 42;
 // pixel) so it settles on real flex-content size and later route-based
 // expand/collapse tweens can keep driving it from there. Everywhere else
 // `ballExpand` defaults true — already expanded, no morph.
-const BALL_EXPAND_DURATION = 0.6;
+const BALL_EXPAND_DURATION = 0.5;
 const BALL_WIDTH_COLLAPSED = 44;
 
 // The Home-pill's "reveal itself" choreography (border/icon/chips/Home-text
@@ -85,7 +87,10 @@ const BALL_WIDTH_COLLAPSED = 44;
 // just stretched from the raw 0.4s Figma authored it at onto this duration.
 const EXPAND_DUR = BALL_EXPAND_DURATION;
 
-export default function MainNavigation({ ballExpand = true }: { ballExpand?: boolean }) {
+const MainNavigation = forwardRef<HTMLDivElement, { ballExpand?: boolean }>(function MainNavigation(
+  { ballExpand = true },
+  shapeRef
+) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const isHome = pathname === "/";
@@ -103,7 +108,7 @@ export default function MainNavigation({ ballExpand = true }: { ballExpand?: boo
   }, [navigate]);
 
   return (
-    <div className="hidden md:flex justify-center w-full">
+    <div className="hidden md:flex justify-start w-full">
       {/* Shape/background. Width is only ever literal during the load morph
           (there's no real content to reflow from yet) and settles on
           "auto" — everywhere else it's content-sized so it stays in
@@ -113,6 +118,7 @@ export default function MainNavigation({ ballExpand = true }: { ballExpand?: boo
           height track is a near-instant snap, but that read as an abrupt
           jump next to the pill's own smooth width/border tween). */}
       <motion.div
+        ref={shapeRef}
         initial={false}
         animate={{
           width: ballExpand ? "auto" : BALL_WIDTH_COLLAPSED,
@@ -154,6 +160,18 @@ export default function MainNavigation({ ballExpand = true }: { ballExpand?: boo
             style={{
               height: PILL_HEIGHT,
               borderRadius: 24,
+              // Surface 1 styling (Figma node 4723:1667 "Shortcut Button" —
+              // Background Type=Surface One): layer-2 fill, same value as
+              // the hover overlay below it, so the hover overlay's own
+              // opacity toggle becomes a visual no-op instead of needing
+              // its animation removed. Only shown once expanded — on Home
+              // this box is the invisible "Home" text holder, and a fill
+              // there would show through as a stray rectangle inside the
+              // outer shape's own background.
+              background: expanded ? "var(--color-button-default-hover-fill)" : "transparent",
+              transition: expanded
+                ? `background ${EXPAND_DUR * 0.125}s cubic-bezier(0.5,0,0.5,1) ${EXPAND_DUR * 0.375}s`
+                : "background 0.4s cubic-bezier(0.5,0,0.5,1) 0s",
               // Only clickable/hoverable once expanded (icon visible) — when
               // collapsed on Home, this pill is the invisible "Home" text
               // holder and shouldn't intercept pointer events.
@@ -184,25 +202,6 @@ export default function MainNavigation({ ballExpand = true }: { ballExpand?: boo
                 background: "var(--color-button-default-hover-fill)",
                 opacity: expanded && homePillHovered ? 1 : 0,
                 transition: "opacity var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing)",
-              }}
-            />
-            {/* Border on a dedicated non-motion overlay so Framer's per-frame
-                style writes can't interfere with it. Figma binds this to
-                border/default; matching the token's own resolved alpha
-                (0.2) rather than the raw 0.15 the export carries, so it
-                stays in step with the design system if that token changes. */}
-            <span
-              aria-hidden
-              className="absolute pointer-events-none"
-              style={{
-                inset: 0,
-                borderRadius: 24,
-                borderWidth: 1,
-                borderStyle: "solid",
-                borderColor: expanded ? "var(--color-border-default)" : "rgba(174,171,185,0)",
-                transition: expanded
-                  ? `border-color ${EXPAND_DUR * 0.125}s cubic-bezier(0.5,0,0.5,1) ${EXPAND_DUR * 0.375}s`
-                  : "border-color 0.4s cubic-bezier(0.5,0,0.5,1) 0s",
               }}
             />
             {/* Home Icon — 5689:741 / 5689:755: constant local left, rises
@@ -256,7 +255,7 @@ export default function MainNavigation({ ballExpand = true }: { ballExpand?: boo
             >
               <span
                 className="flex items-center justify-center shrink-0"
-                style={{ width: 32, height: 18, borderRadius: 4, background: "var(--color-surface-fill2)" }}
+                style={{ width: 32, height: 18, borderRadius: 4, background: "var(--color-surface-layer3)" }}
               >
                 <span
                   className="text-[12px] leading-none"
@@ -267,7 +266,7 @@ export default function MainNavigation({ ballExpand = true }: { ballExpand?: boo
               </span>
               <span
                 className="flex items-center justify-center shrink-0"
-                style={{ width: 18, height: 18, borderRadius: 4, background: "var(--color-surface-fill2)" }}
+                style={{ width: 18, height: 18, borderRadius: 4, background: "var(--color-surface-layer3)" }}
               >
                 <span
                   className="text-[12px] leading-none"
@@ -365,4 +364,6 @@ export default function MainNavigation({ ballExpand = true }: { ballExpand?: boo
       </motion.div>
     </div>
   );
-}
+});
+
+export default MainNavigation;

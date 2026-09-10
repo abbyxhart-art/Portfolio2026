@@ -69,8 +69,13 @@ const BACK_TO_TOP_CLEARANCE = 56;
 // `position: fixed` (a JS-tracked `position: absolute` was tried and
 // visibly lagged a frame behind Lenis's own scroll interpolation, causing
 // a jitter/bounce; `fixed` is handled natively by the compositor instead).
-const SIDE_NAV_LEFT = "4vw";
-const SIDE_NAV_TOP_OFFSET = 81;
+// Left-aligned with MainNavigation's own left edge (routes.tsx's
+// `left-[24px]` wrapper, with MainNavigation's `justify-start` flush
+// against it) rather than a viewport-relative 4vw.
+const SIDE_NAV_LEFT = "24px";
+const SIDE_NAV_TOP_OFFSET = 113;
+// Row width for each section link.
+const SIDE_NAV_WIDTH = 174;
 
 // Fallback-only duration (no real completion event exists for native
 // scrollIntoView/scrollTo, used only on the rare frame before Lenis mounts)
@@ -879,7 +884,7 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                   display: "flex",
                   alignItems: "center",
                   gap: 8,
-                  width: 174,
+                  width: SIDE_NAV_WIDTH,
                   padding: 0,
                   background: "none",
                   border: "none",

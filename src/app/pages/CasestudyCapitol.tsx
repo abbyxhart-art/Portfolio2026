@@ -65,7 +65,7 @@ export default function CasestudyCapitol() {
         initial={shouldAnimate ? { opacity: 0, y: 24 } : false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="flex flex-col items-center px-[16px] md:px-[16vw] pt-[20vh] pb-[15vh] relative z-[1]"
+        className="flex flex-col items-center px-[16px] md:pl-[calc(var(--main-nav-right,240px)_+_24px)] md:pr-[16vw] pt-[20vh] pb-[15vh] relative z-[1]"
       >
         {/* ── Title + Hero ── */}
         <div className="flex flex-col gap-[32px] items-center w-full">

@@ -61,6 +61,7 @@
   --color-surface-ghost: rgba(22,22,23,0.05);
   --color-surface-layer1: rgba(46,45,50,0.9);
   --color-surface-layer2: rgba(66,65,71,0.85);
+  --color-surface-layer3: rgba(92,90,100,0.70);
   --color-surface-overlay-default: rgba(22,22,23,0.85);
   --color-surface-overlay-fade: rgba(22,22,23,0.35);
   --color-surface-overlay-strong: rgba(22,22,23,0.98);
@@ -76,7 +77,7 @@
   --color-text-light: #424147;
   --color-text-primary: #FCFBFF;
   --color-text-primary-80: rgba(252, 251, 255, 0.8);
-  --color-text-secondary: #818087;
+  --color-text-secondary: #898991;
   --color-text-tertiary: #5C5A64;
   --gap-section: 8svh;
   --motion-transition-enter-duration: 1380ms;

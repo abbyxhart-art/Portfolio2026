@@ -1,0 +1,116 @@
+/* Figma node 4723:1667 "Shortcut Button" — variants: Background Type
+   (Background/Surface One/Ghost, exposed as the `surface` prop) x Size
+   (Default/Small). "Property 1" (Default/Hover) is a real :hover state
+   here instead of a prop. Add a new surface by adding a
+   `[data-surface="…"]` block below — the markup never needs to change. */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 16px 8px 12px;
+  border: 0;
+  border-radius: 24px;
+  background: transparent;
+  font-family: var(--typography-body-default-font-family);
+  cursor: pointer;
+  transition: background var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-interactive-focus-ring);
+  outline-offset: 2px;
+}
+
+.button[data-size="small"] {
+  gap: 8px;
+}
+
+/* Surface (background type) contexts */
+.button[data-surface="background"] {
+  background: var(--color-button-default-fill);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.button[data-surface="background"]:hover {
+  background: var(--color-button-default-hover-fill);
+}
+
+.button[data-surface="surface1"] {
+  background: var(--color-button-default-hover-fill);
+}
+
+.button[data-surface="ghost"] {
+  background: transparent;
+}
+.button[data-surface="ghost"]:hover {
+  background: var(--color-button-default-hover-fill);
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--color-text-secondary);
+  transition: color var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing);
+}
+.button[data-size="small"] .icon {
+  width: 18px;
+  height: 18px;
+}
+.button:hover .icon {
+  color: var(--color-text-primary);
+}
+
+.keys {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.button[data-size="small"] .keys {
+  gap: 1.5px;
+}
+
+.key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: var(--radius-component-chip);
+  background: var(--color-surface-layer2);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing),
+    color var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing);
+}
+.button[data-size="small"] .key {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 3px;
+  font-size: 9px;
+}
+
+/* "Elevated" badge fill — Surface One always sits elevated; Background
+   and Ghost only elevate their badges on hover. Every surface's keycap
+   text brightens on hover, matching the icon above. */
+.button[data-surface="background"]:hover .key,
+.button[data-surface="ghost"]:hover .key {
+  background: var(--color-surface-layer3);
+}
+.button[data-surface="surface1"] .key {
+  background: var(--color-surface-layer3);
+}
+.button:hover .key {
+  color: var(--color-text-primary);
+}
