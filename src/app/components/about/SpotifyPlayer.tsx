@@ -144,7 +144,6 @@ export default function SpotifyPlayer({ labelSize = 14 }: { labelSize?: number }
     >
       <audio ref={audioRef} onEnded={next} />
 
-      {/* Album art background */}
       {track?.albumArt && (
         <img
           src={track.albumArt}
@@ -154,7 +153,6 @@ export default function SpotifyPlayer({ labelSize = 14 }: { labelSize?: number }
         />
       )}
 
-      {/* Dark gradient overlay */}
       <div
         className="absolute inset-0"
         style={{
@@ -164,7 +162,6 @@ export default function SpotifyPlayer({ labelSize = 14 }: { labelSize?: number }
         }}
       />
 
-      {/* Track info */}
       <div className="absolute" style={{ top: 9, left: 8, right: 8 }}>
         {hovered && track ? (
           <>
@@ -193,7 +190,6 @@ export default function SpotifyPlayer({ labelSize = 14 }: { labelSize?: number }
         )}
       </div>
 
-      {/* Controls */}
       <div
         className="absolute flex items-center justify-between"
         style={{ bottom: 12, left: 12, right: 12 }}

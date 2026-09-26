@@ -47,16 +47,13 @@ export default function UpNext({ currentId }: { currentId: string }) {
         onMouseEnter={() => setIsHover(true)}
         onMouseLeave={() => setIsHover(false)}
       >
-        {/* Label */}
         <div className="flex items-center px-[16px]">
           <p className="font-['Inter_Tight',sans-serif] leading-none text-[#908e99] text-[length:var(--typography-body-default-font-size)] whitespace-nowrap">
             Up next
           </p>
         </div>
 
-        {/* Card */}
         <div className="relative flex flex-col gap-[16px] items-start p-[16px] w-full">
-          {/* Animation frame */}
           <div
             className="absolute pointer-events-none rounded-[8px] border border-[#d1cedc] transition-all duration-300 ease-out"
             style={{
@@ -65,7 +62,6 @@ export default function UpNext({ currentId }: { currentId: string }) {
             }}
           />
 
-          {/* Title */}
           <p
             className={`font-['Inter_Tight',sans-serif] leading-[1.25] text-[length:var(--typography-display-title-smallest-font-size)] whitespace-nowrap transition-colors duration-300 ease-out ${isHover ? "font-medium" : "font-normal"}`}
             style={{ color: isHover ? "var(--text\\/primary, #faf9ff)" : "#585564" }}
@@ -73,7 +69,6 @@ export default function UpNext({ currentId }: { currentId: string }) {
             {next.title}
           </p>
 
-          {/* Image */}
           <div className="relative aspect-[2/1] rounded-[8px] w-full overflow-hidden bg-[#d9d9d9]">
             {next.mediaType === "video" && next.mediaSrc && (
               <>

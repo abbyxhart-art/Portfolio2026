@@ -89,13 +89,11 @@ export default function CasestudyFigmaRIT() {
       >
         <div className="flex flex-col gap-[75px] items-center w-full">
 
-          {/* ── Title + Hero — fixed 32px between them regardless of scale. ── */}
           <div className="flex flex-col gap-[32px] items-center w-full">
 
             <motion.div
               className="flex flex-col md:flex-row items-start justify-between md:gap-[24px] w-full font-['SF_Pro_Display',sans-serif]"
             >
-              {/* Left side */}
               <div className="flex flex-col gap-[16px] items-start w-full md:w-[565px] shrink-0">
                 <p className="font-medium leading-[1.65] text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                   FigBuild 2026 Badges
@@ -106,7 +104,6 @@ export default function CasestudyFigmaRIT() {
                 </div>
               </div>
 
-              {/* Right side */}
               <div className="flex items-center gap-[32px] self-stretch shrink-0 font-regular text-[length:var(--typography-body-default-font-size)]">
                 <div className="flex flex-col gap-[16px] items-start h-full">
                   <p className="leading-[1.65] font-medium text-[#faf9ff]">Team</p>
@@ -129,7 +126,6 @@ export default function CasestudyFigmaRIT() {
               </div>
             </motion.div>
 
-            {/* Hero */}
             <div
               className="aspect-[3/2] bg-[#505050] w-full overflow-hidden relative"
               style={{ borderRadius: "24px" }}
@@ -140,10 +136,8 @@ export default function CasestudyFigmaRIT() {
 
           </div>
 
-          {/* ── Content below hero ── */}
           <div className="flex flex-col gap-[75px] items-start w-full">
 
-          {/* ── Section: Statistics ── */}
           <div className="flex flex-col gap-[16px] items-center w-full">
             <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full text-center">
               Our impact
@@ -155,7 +149,6 @@ export default function CasestudyFigmaRIT() {
             </div>
           </div>
 
-          {/* ── Card: Results ── */}
           <div className="border border-[#302f34] flex flex-col gap-[32px] items-start overflow-clip p-[24px] relative rounded-[8px] w-full" style={{ background: "#161617" }}>
             <div className="flex flex-col gap-[16px] items-start w-full">
               <div
@@ -181,15 +174,12 @@ export default function CasestudyFigmaRIT() {
 
           <div className="w-full border-t border-[#302f34]" />
 
-          {/* ── Section: Design ── */}
           <div id="cs-design" className="flex flex-col gap-[75px] items-start w-full">
-            {/* Section header */}
             <div className="flex flex-col gap-[16px] items-start w-full">
               <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full text-center">Wireframes</p>
               <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.2] text-[#faf9ff] text-[32px] md:text-[40px] max-w-[65ch] w-full">Sprinting to be ready for Figbuild on Super Bowl Sunday</p>
             </div>
 
-            {/* The Flow */}
             <div className="flex flex-col gap-[32px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">The Flow</p>
@@ -203,7 +193,6 @@ export default function CasestudyFigmaRIT() {
               <img src={imgUserflow} className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full object-cover" alt="User flow" />
             </div>
 
-            {/* Iterations — two column */}
             <div className="flex flex-col md:flex-row gap-[24px] items-start w-full">
               <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0">
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Iterations</p>
@@ -218,7 +207,6 @@ export default function CasestudyFigmaRIT() {
               <img src={imgIterations} className="flex-1 min-w-0 rounded-[var(--radius-component-image)] object-cover" alt="Iterations" />
             </div>
 
-            {/* Design Proposal */}
             <div className="flex flex-col gap-[32px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Design Proposal</p>
@@ -230,13 +218,10 @@ export default function CasestudyFigmaRIT() {
               <img src={imgDocumentation} className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full object-cover" alt="Documentation" />
             </div>
 
-            {/* Card: Workflow */}
             <div className="border border-[#302f34] flex flex-col gap-[75px] items-start pb-[32px] pt-[24px] px-[24px] rounded-[8px] w-full" style={{ background: "#161617" }}>
 
-              {/* Header */}
               <div className="flex flex-col gap-[24px] items-start pb-[42px] w-full">
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Workflow</p>
-                {/* Icons with glow */}
                 <div className="flex gap-[8px] items-center">
                   <svg height="44" viewBox={icons.brands["figma-make"].viewBox} fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: "auto" }}>
                     <path d={icons.brands["figma-make"].paths[0].d} fill="#FCFCFC" />
@@ -248,24 +233,22 @@ export default function CasestudyFigmaRIT() {
                 </p>
               </div>
 
-              {/* Flow 1: 3 Days left — 2 columns */}
               <div className="flex gap-[24px] items-start w-full">
                 <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0">
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">3 Days left...</p>
                   <p className="font-['SF_Pro_Display',sans-serif] leading-[1.3] font-medium text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">Lasya put our work into Figma Make</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                     Once our wireframes were Figma Branded, we began our development journey with Figma Make, which gave us basic files and templates to see how everything worked.
                   </p>
                 </div>
                 <img src={imgFigmaMake} className="flex-1 min-w-0 rounded-[var(--radius-component-image)] object-cover" alt="Figma Make workflow" />
               </div>
 
-              {/* Flow 2: 2 Days left — 2 columns */}
               <div className="flex gap-[24px] items-start w-full">
                 <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0">
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">2 Days left...</p>
                   <p className="font-['SF_Pro_Display',sans-serif] leading-[1.3] font-medium text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">We sprinted for 2 days and 2 nights making it all work.</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                     We used Claude for higher interaction and to be ready for Git sites.
                   </p>
                 </div>
@@ -278,7 +261,6 @@ export default function CasestudyFigmaRIT() {
             </div>
           </div>
 
-          {/* ── Section: Review ── */}
           <div id="cs-review" className="flex flex-col gap-[24px] items-start w-full">
             <CasestudySectionHeader
               eyebrow="Reflections"
@@ -286,7 +268,6 @@ export default function CasestudyFigmaRIT() {
               subtitle="What we shipped and what we learned"
             />
 
-            {/* Point 1 */}
             <div className="border border-[#302f34] flex font-['SF_Pro_Display',sans-serif] gap-[16px] items-start mt-[16px] p-[16px] rounded-[8px] w-full" style={{ background: "rgba(88,85,100,0.3)" }}>
               <p className="font-regular leading-[2.05] text-[#908e99] text-[12px] md:text-[14px] shrink-0">1</p>
               <div className="flex flex-1 flex-col gap-[8px] items-start leading-[1.65] text-[14px] md:text-[length:var(--typography-body-default-font-size)] min-w-0">
@@ -297,7 +278,6 @@ export default function CasestudyFigmaRIT() {
               </div>
             </div>
 
-            {/* Point 2 */}
             <div className="border border-[#302f34] flex font-['SF_Pro_Display',sans-serif] gap-[16px] items-start p-[16px] rounded-[8px] w-full" style={{ background: "rgba(88,85,100,0.3)" }}>
               <p className="font-regular leading-[2.05] text-[#908e99] text-[12px] md:text-[14px] shrink-0">2</p>
               <div className="flex flex-1 flex-col gap-[8px] items-start leading-[1.65] text-[14px] md:text-[length:var(--typography-body-default-font-size)] min-w-0">
@@ -309,7 +289,6 @@ export default function CasestudyFigmaRIT() {
               </div>
             </div>
 
-            {/* Point 3 */}
             <div className="border border-[#302f34] flex font-['SF_Pro_Display',sans-serif] gap-[16px] items-start p-[16px] rounded-[8px] w-full" style={{ background: "rgba(88,85,100,0.3)" }}>
               <p className="font-regular leading-[2.05] text-[#908e99] text-[12px] md:text-[14px] shrink-0">3</p>
               <div className="flex flex-1 flex-col gap-[8px] items-start leading-[1.65] text-[14px] md:text-[length:var(--typography-body-default-font-size)] min-w-0">

@@ -147,11 +147,8 @@ export default function MobileMainNav() {
 
         {/* Content — top aligned. */}
         {isCasestudy ? (
-          // Permanent Navigation (Figma node 5348:2826). Social Media chip +
-          // drink pushed flush right via marginLeft:auto, so drink lands
-          // exactly 16px from the right edge (px-[16px] on the row) with the
-          // chip 8px to its left. Home/About/Lab render separately below,
-          // outside the nav's z-[65] stacking context, at z-75 — SectionNavigation's
+          // Social Media chip + drink pushed flush right via marginLeft:auto.
+          // Home/About/Lab render separately below at z-75 — SectionNavigation's
           // sheet (z-70) needs to sit behind those links but in front of this row.
           <div className="relative flex items-center px-[16px] pt-[52px]" style={{ zIndex: 3 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: "auto" }}>
@@ -210,9 +207,8 @@ export default function MobileMainNav() {
             </div>
           </div>
         ) : (
-          // Home/About/Lab now renders separately below (z-75) on every page,
-          // not just casestudy pages — MobileCasestudyNav's open panel (z-70,
-          // home page only) needs to sit behind those links, not cover them.
+          // Home/About/Lab renders separately below (z-75) — MobileCasestudyNav's
+          // open panel (z-70) needs to sit behind those links, not cover them.
           <div className="relative flex items-center px-[16px] pt-[52px]" style={{ zIndex: 3 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 16, marginLeft: "auto" }}>
               {/* LinkedIn icon */}
@@ -242,11 +238,9 @@ export default function MobileMainNav() {
         )}
       </nav>
 
-      {/* Home/About/Lab — rendered outside the nav's z-[65] stacking context
-          on every mobile page, so it can sit at z-75: above SectionNavigation's
-          sheet (z-70) on casestudy pages, and above MobileCasestudyNav's open
-          panel (z-70) on the home page. Position replicates the row's old
-          in-nav box exactly: bottom-24, height-34 — same spot either way. */}
+      {/* Rendered outside the nav's z-[65] stacking context so it can sit at
+          z-75, above both SectionNavigation's sheet and MobileCasestudyNav's
+          open panel (both z-70). */}
       <div
         className="md:hidden fixed flex items-center gap-[24px]"
         style={{ left: 16, bottom: MAIN_NAV_ROW_BOTTOM, height: MAIN_NAV_ROW_HEIGHT, zIndex: 75 }}

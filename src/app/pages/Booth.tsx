@@ -91,11 +91,10 @@ if (LAB_CARDS.length !== LAB_CARD_COUNT) {
   console.warn(`LAB_CARD_COUNT (${LAB_CARD_COUNT}) is out of sync with LAB_CARDS.length (${LAB_CARDS.length}) — update src/app/labCardCount.ts.`);
 }
 
-// Small pill overlay toggling a video's mute state — rendered as a <span>
-// with role="button" rather than a real <button> because LazyVideo is used
-// inside LabCard, which is itself a <button>; nesting real buttons is invalid
-// HTML. stopPropagation on both mousedown and click keeps a click here from
-// also opening the modal (LabCard) or starting a drag (ImageRow's scroller).
+// Rendered as a <span role="button"> rather than a real <button> because
+// LazyVideo is used inside LabCard, itself a <button> — nesting real buttons
+// is invalid HTML. stopPropagation keeps a click here from also opening the
+// modal or starting a drag (ImageRow's scroller).
 function VolumeButton({ muted, onToggle }: { muted: boolean; onToggle: () => void }) {
   const icon = muted ? icons.media["volume-off"] : icons.media["volume-on"];
   return (
@@ -160,9 +159,8 @@ function LazyVideo({
     return () => observer.disconnect();
   }, []);
 
-  // Reload in place when the source changes (e.g. switching tabs) instead of
-  // forcing a full remount — lighter on the browser and lets a clip that was
-  // already fetched once come back from cache instead of re-downloading.
+  // Reload in place when the source changes instead of forcing a full
+  // remount — lighter, and a clip already fetched once comes from cache.
   useEffect(() => {
     const el = ref.current;
     if (!el || !isIntersecting.current) return;
@@ -184,12 +182,9 @@ function LazyVideo({
         loop
         muted={muted}
         playsInline
-        // "none" meant the browser had no idea of the video's natural
-        // dimensions until it actually started loading, so w-auto containers
-        // would pop from a 0/placeholder size to their real size right as
-        // playback kicked in — a visible jump. "metadata" fetches just enough
-        // to know real dimensions up front (cheap) without downloading the
-        // full clip until it's actually in view and play() is called.
+        // "metadata" fetches just enough to know real dimensions up front
+        // (cheap) without downloading the full clip until play() is called —
+        // "none" left w-auto containers popping from 0 to real size on play.
         preload="metadata"
         src={src}
         className={className}
@@ -199,9 +194,8 @@ function LazyVideo({
   );
 }
 
-// Secondary text here matches the casestudy cards' own secondary treatment
-// (Home.tsx's CardTitleBlock secondaryTextColor) -- a transparent white
-// overlay, not this page's flat --color-text-secondary gray.
+// Matches Home.tsx's CardTitleBlock secondaryTextColor — a transparent
+// white overlay, not this page's flat --color-text-secondary gray.
 const LAB_CARD_SECONDARY_COLOR = "rgba(252, 251, 255, 0.55)";
 
 function LabCard({
@@ -234,7 +228,6 @@ function LabCard({
       ) : image ? (
         <img src={image} alt={title} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
       ) : null}
-      {/* Overlay content -- Figma node 5848:3126 "Content". */}
       <div className="absolute bottom-0 left-0 right-0 flex flex-col items-start gap-[16px] p-[16px] font-['Inter_Tight',sans-serif] not-italic">
         <p className="m-0 text-[length:var(--typography-body-default-font-size)] leading-none text-[color:var(--color-text-primary)]">{title}</p>
         <div className="flex flex-col gap-[4px] items-start text-[14px] leading-[20px] w-full">
@@ -416,13 +409,11 @@ function ImageRow({
   const [dragging, setDragging] = useState(false);
   const canNav = layout === "auto" && items.length > 1;
 
-  // Watching only the container was the bug behind "some modals don't have
-  // the buttons": images/videos have no intrinsic size until they load, so
-  // the row's scrollWidth is ~0 on first measure and never overflows. The
-  // container's own box doesn't resize when its content grows past it, so a
-  // ResizeObserver on just the container never fires again once the media
-  // finishes loading. Observing each item too means overflow gets
-  // re-checked as soon as any of them gains its real size.
+  // Images/videos have no intrinsic size until they load, so the row's
+  // scrollWidth is ~0 on first measure — a ResizeObserver on just the
+  // container never fires again once media finishes loading, since the
+  // container's own box doesn't resize when content grows past it.
+  // Observing each item too re-checks overflow as each gains its real size.
   useEffect(() => {
     if (layout === "fill") return;
     const el = scrollRef.current;
@@ -604,9 +595,7 @@ function ModalFrame({
 
   // Measure the overview block itself instead of hardcoding a height — the
   // collapsed modal is always exactly 32px top + overview + 32px bottom,
-  // however tall the overview happens to render (with or without a tab
-  // menu, at any viewport width), and stays correct if that content ever
-  // changes.
+  // however tall the overview renders at any viewport width.
   useLayoutEffect(() => {
     const el = overviewRef.current;
     if (!el) return;
@@ -621,9 +610,8 @@ function ModalFrame({
   const modalHeight = expanded ? baseHeight + expandBy : baseHeight;
   const thumbHeight = 32;
 
-  // Keep a ref mirroring the latest modal height so the Lenis scroll handler
-  // below (registered once) can read it without needing to be recreated on
-  // every height change.
+  // Mirrors modalHeight so the Lenis scroll handler below (registered once)
+  // can read the latest value without being recreated on every height change.
   useEffect(() => {
     modalHeightRef.current = modalHeight;
   }, [modalHeight]);
@@ -635,13 +623,10 @@ function ModalFrame({
     const instance = new Lenis({ wrapper, content, lerp: 0.12 });
     modalLenisRef.current = instance;
     instance.on("scroll", ({ scroll, limit }: { scroll: number; limit: number }) => {
-      // Lenis fires this roughly once per animation frame while scrolling.
-      // Routing both values through React state meant the whole modal
-      // subtree — every image and video in it — re-rendered at that rate,
-      // which is what made scrolling feel laggy. The expand toggle only
-      // actually changes twice per scroll session, so gate it to real
-      // transitions; the thumb position changes every frame by design, so
-      // it's pushed straight to the DOM instead of through state.
+      // Fires roughly once per frame — routing both values through React
+      // state re-rendered the whole modal subtree at that rate and made
+      // scrolling feel laggy. expandedRef gates the toggle to real
+      // transitions; the thumb position is pushed straight to the DOM.
       const isExpanded = scroll > 8;
       if (isExpanded !== expandedRef.current) {
         expandedRef.current = isExpanded;
@@ -701,8 +686,7 @@ function ModalFrame({
         <ClosePill onClick={onClose} />
       </div>
 
-      {/* Scroll progress thumb — moves down the right side as you scroll.
-          Position is set directly on the DOM node (see the Lenis "scroll"
+      {/* Position set directly on the DOM node (see the Lenis "scroll"
           handler above) rather than through React state. */}
       <div
         ref={thumbRef}
@@ -710,8 +694,7 @@ function ModalFrame({
         style={{ height: thumbHeight, top: 16, background: "rgba(144,142,153,0.2)" }}
       />
 
-      {/* One continuous scroll region driven by the modal's own Lenis instance.
-          Lenis needs a single content element to measure, hence the inner div. */}
+      {/* Lenis needs a single content element to measure, hence the inner div. */}
       <div
         ref={scrollRef}
         className="flex-1 min-h-0 overflow-y-auto no-scrollbar"
@@ -1320,9 +1303,8 @@ export default function Booth() {
     window.scrollTo(0, 0);
   }, []);
 
-  // Arriving here from the home page's "want to see more?" teaser passes the
-  // id of the lab item that was clicked so it opens directly, instead of
-  // opening it inline on the home page itself.
+  // Arriving from the home page's "want to see more?" teaser passes the
+  // clicked lab item's id so it opens directly here.
   useEffect(() => {
     const state = location.state as { openLab?: string } | null;
     if (state?.openLab) {
@@ -1362,10 +1344,9 @@ export default function Booth() {
   return (
     <div className="relative min-h-screen bg-background">
 
-      {/* Main scrollable content — recedes slightly when a modal is open so focus goes to it.
-          Animates marginTop rather than y/transform: a transform on this ancestor — even
-          translateY(0px) at rest — creates a new containing block and breaks position:sticky
-          on the filter/view row nested inside. */}
+      {/* Animates marginTop rather than y/transform: a transform on this
+          ancestor, even translateY(0px) at rest, creates a new containing
+          block and breaks position:sticky nested inside. */}
       <motion.main
         animate={{ marginTop: openLab ? 24 : 0 }}
         transition={{ duration: 0.35, ease: [0.33, 0, 0, 1] }}
@@ -1373,7 +1354,6 @@ export default function Booth() {
       >
         <div className="flex flex-col gap-[61px]">
 
-          {/* Lab grid */}
           <section className="flex flex-col gap-[64px] items-center w-full">
             <div className="flex flex-col gap-[32px] items-center w-full">
               <div className="flex flex-col items-center gap-0 text-center font-['Inter_Tight',sans-serif] font-normal text-[length:var(--typography-display-title-smallest-font-size)] leading-[1.45] text-[#faf9ff]">

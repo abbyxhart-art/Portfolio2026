@@ -83,7 +83,6 @@ export default function About() {
       {/* ══ Section 1: 100vh — bio, side panels, DrinkCard ══ */}
       <div className="relative px-[16px] md:px-[2vw] pt-[56px] md:pt-[140px]" style={{ minHeight: "100vh" }}>
 
-        {/* Resume card — desktop: page-centered, bottom of section */}
         <motion.div
           className="hidden xl:block fixed z-10 overflow-hidden"
           style={{ bottom: 16, left: 0, right: 0, marginLeft: "auto", marginRight: "auto", width: 520, backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
@@ -94,13 +93,9 @@ export default function About() {
           <ResumeCard collapsed={resumeCollapsed} onToggle={() => setResumeCollapsed(v => !v)} isDark={isDark} />
         </motion.div>
 
-        {/* Resume card — mobile: fixed near the bottom, 16px side margins,
-            resting above MobileMainNav's permanent row, sharing the same
-            resumeCollapsed/footerVisible state as the desktop version.
-            z-70 (not z-40) so it sits above MobileMainNav's z-[65] progressive
-            blur, matching SectionNavigation/MobileCasestudyNav's convention —
-            otherwise that blur (which extends 80px above the nav bar) reads
-            through and blurs the card itself. */}
+        {/* z-70 (not z-40) so it sits above MobileMainNav's z-[65] progressive
+            blur — otherwise that blur (extending 80px above the nav bar)
+            reads through and blurs the card itself. */}
         <motion.div
           className="md:hidden fixed z-[70] overflow-hidden"
           style={{ left: 16, right: 16, bottom: STICKY_WIDGET_BOTTOM, backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
@@ -137,7 +132,6 @@ export default function About() {
               <DrinkCard size={130} />
             </div>
 
-            {/* Centered primary content */}
             <div className="relative mx-auto" style={{ maxWidth: 520, paddingBottom: 48 }}>
               <div className="flex flex-col gap-[40px]">
                   <div className="flex flex-col gap-[24px] items-start">
@@ -203,7 +197,6 @@ export default function About() {
             </div>
 
 
-            {/* Centered primary content */}
             <div className="relative mx-auto" style={{ maxWidth: 520, paddingBottom: 48 }}>
               <div className="flex flex-col gap-[40px]">
                 <div className="flex flex-col gap-[24px] items-start">
@@ -287,14 +280,12 @@ export default function About() {
             />
           </motion.div>
 
-          {/* Offline — split into 3 tap-to-cycle mini cards */}
           <div className="flex gap-[16px] animate-[fadeSlideIn_0.5s_ease-out_both]">
             <OfflineMiniCard category="heart" className="flex-1" />
             <OfflineMiniCard category="star" className="flex-1" />
             <OfflineMiniCard category="eye" className="flex-1" />
           </div>
 
-          {/* Drink card + Playlist (2x drink card width) */}
           <MobileDrinkPlaylistRow />
         </div>
       </div>

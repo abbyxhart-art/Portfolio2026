@@ -120,7 +120,7 @@ export default function ArtGallery() {
 
   return (
     <>
-      {/* ── xl: menu left, images right, bordered frame ── */}
+      {/* xl: menu left, images right */}
       <div className="hidden xl:block" style={{ ...frameStyle, padding: 40 }}>
         <SectionTitle />
 
@@ -130,9 +130,9 @@ export default function ArtGallery() {
             <NavButtons />
           </div>
 
-          {/* Fixed width (not flex-1/fit-content) so this column can't
-              collapse during AnimatePresence's exit→enter gap, when neither
-              category's grid is mounted for an instant. */}
+          {/* Fixed width so this column can't collapse during
+              AnimatePresence's exit→enter gap, when neither category's
+              grid is mounted for an instant. */}
           <div style={{ width: 4 * 260 + 3 * 22 }}>
             <AnimatePresence mode="wait">
               <motion.div
@@ -144,11 +144,9 @@ export default function ArtGallery() {
                 className="grid gap-[22px]"
                 style={{ gridTemplateColumns: "repeat(4, 260px)" }}
               >
-                {/* Always render 4 slots, even for categories with fewer
-                    photos, and lay them out on fixed-width grid tracks —
-                    both so the frame never "snaps" narrower for shorter
-                    categories, and so it doesn't momentarily collapse
-                    during the exit/enter gap between category fades. */}
+                {/* Always render 4 slots on fixed-width tracks, even for
+                    categories with fewer photos, so the frame never "snaps"
+                    narrower or collapses during the exit/enter gap. */}
                 {Array.from({ length: 4 }, (_, i) => ART_CATEGORIES[activeIdx].photos[i] ?? null).map((photo, i) => (
                   <div
                     key={i}
@@ -172,12 +170,11 @@ export default function ArtGallery() {
         </div>
       </div>
 
-      {/* ── Mobile: synced left menu / right scroll-pane (Figma 5382:831) ── */}
       <div className="md:hidden">
         <EarlyDaysCard />
       </div>
 
-      {/* ── Tablet (md–xl): tabs + 2×2 squares, bordered frame ── */}
+      {/* Tablet (md–xl): tabs + 2×2 squares */}
       <div className="hidden md:block xl:hidden" style={{ ...frameStyle, padding: 24 }}>
         <SectionTitle />
 
@@ -186,9 +183,8 @@ export default function ArtGallery() {
           <NavButtons />
         </div>
 
-        {/* Fixed width (not fit-content) so this can't collapse during
-            AnimatePresence's exit→enter gap, when neither category's grid
-            is mounted for an instant. */}
+        {/* Fixed width so this can't collapse during AnimatePresence's
+            exit→enter gap, when neither category's grid is mounted. */}
         <div style={{ width: 2 * 190 + 12 }}>
           <AnimatePresence mode="wait">
             <motion.div
@@ -200,11 +196,8 @@ export default function ArtGallery() {
               className="grid gap-[12px]"
               style={{ gridTemplateColumns: "repeat(2, 190px)", marginTop: 24 }}
             >
-              {/* Always render 4 slots (2×2), even for categories with fewer
-                  photos, on fixed-width grid tracks — both so the frame's size
-                  stays constant when switching categories instead of
-                  collapsing to fewer rows, and so it doesn't momentarily
-                  shrink during the exit/enter gap between category fades. */}
+              {/* Always render 4 slots (2×2) on fixed-width tracks so the
+                  frame's size stays constant when switching categories. */}
               {Array.from({ length: 4 }, (_, i) => ART_CATEGORIES[activeIdx].photos[i] ?? null).map((photo, i) => (
                 <div
                   key={i}

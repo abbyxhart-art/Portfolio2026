@@ -2,13 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Muta
 import { createBrowserRouter, useLocation, useOutlet } from "react-router";
 import { motion, AnimatePresence, useIsPresent } from "@/lib/motion";
 import { useLenis } from "./context/LenisContext";
-// Home stays a static import — it's the page almost every visit lands on
-// first, so there's nothing to gain (and a loading flash to lose) from
-// lazily fetching it. Every other route below is code-split via the data
-// router's `lazy` field: react-router fetches and caches each page's chunk
-// only the first time its route is actually visited, instead of every page
-// (case studies included) shipping in one bundle regardless of which page
-// a visitor ever opens.
+// Home stays a static import — nothing to gain from lazily fetching the
+// page almost every visit lands on first. Every other route is code-split
+// via `lazy`, fetched only the first time its route is actually visited.
 import Home from "./pages/Home";
 import DrinkFloater from "./components/drinks/DrinkFloater";
 import Footer from "./components/layout/Footer";
@@ -55,8 +51,8 @@ function PageFade({
         isPresent
           ? undefined
           : {
-              // Freeze the outgoing page exactly where the user left it while
-              // it dissolves, so the incoming page can sit at the top underneath.
+              // Freeze the outgoing page where the user left it while it
+              // dissolves, so the incoming page can sit at the top underneath.
               position: "fixed",
               top: -exitScrollY.current,
               left: 0,
@@ -84,12 +80,10 @@ function RootLayout() {
     prevPathname.current = pathname;
   }
 
-  // window.scrollTo alone only moves the native DOM scroll position — Lenis
-  // (mounted once for the whole app, see LenisProvider) keeps its own
-  // internal target/animated scroll state, and its rAF loop reapplies that
-  // remembered value a frame later, silently undoing a plain scrollTo. Reset
-  // through Lenis itself so nothing fights it back down; fall back to
-  // window.scrollTo for the brief window before Lenis has mounted.
+  // window.scrollTo alone only moves the native DOM position — Lenis's rAF
+  // loop reapplies its own remembered scroll value a frame later, silently
+  // undoing a plain scrollTo. Reset through Lenis itself so nothing fights
+  // it back down; fall back to window.scrollTo before Lenis has mounted.
   const lenis = useLenis();
   useLayoutEffect(() => {
     if (lenis) {
@@ -113,12 +107,9 @@ function RootLayout() {
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  // On the home page's first-ever visit, wait for the hero headline's icon
-  // to start expanding before showing the nav at all — it appears as a ball
-  // and morphs into the full pill (MainNavigation's `ballExpand`) in
-  // lockstep with that same expand. On all other pages (or return visits),
-  // show immediately, already expanded. Nav itself never moves — only the
-  // hero text/card (Home.tsx) get lowered-then-risen.
+  // On the home page's first-ever visit, wait for the hero headline to
+  // start expanding before showing the nav — it morphs from a ball into the
+  // full pill in lockstep with that expand. Other pages show it immediately.
   const [navReady, setNavReady] = useState(pathname !== "/");
 
   useEffect(() => {
@@ -128,11 +119,9 @@ function RootLayout() {
     return () => document.removeEventListener("home:nav:expand", handler);
   }, [navReady]);
 
-  // Publishes MainNavigation's actual rendered right edge as a CSS var so
-  // other fixed-position UI (e.g. each casestudy page's content area) can
-  // stay a precise 16px clear of it — the pill's width is content-driven
-  // ("Lab" count badge + "About", both variable), so this tracks the real
-  // DOM box instead of guessing a static px value.
+  // Publishes MainNavigation's rendered right edge as a CSS var so other
+  // fixed UI can stay a precise 16px clear of it — the pill's width is
+  // content-driven, so this tracks the real DOM box instead of guessing.
   const mainNavShapeRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!isDesktop) return;
@@ -157,10 +146,8 @@ function RootLayout() {
         <motion.div
           initial={false}
           animate={{ opacity: navReady ? 1 : 0 }}
-          // Pops visible fast right as the ball starts expanding — the pill
-          // morph itself (below) is what actually takes the visible time,
-          // not this fade. Nav sits at a constant position — no scroll-linked
-          // movement.
+          // Pops visible fast as the ball starts expanding — the pill morph
+          // itself (below) is what takes the visible time, not this fade.
           transition={{ duration: 0.15, ease: [0.5, 0, 0.5, 1] }}
           className="hidden md:block fixed left-[24px] right-[24px] z-50"
           style={{ top: NAV_TOP_REST }}
@@ -171,10 +158,9 @@ function RootLayout() {
       <AnimatePresence initial={false}>
         <PageFade key={pathname} exitScrollY={exitScrollY}>
           {outlet}
-          {/* Extra scroll distance required before the footer reveal
-              triggers — Footer itself is `position: fixed` and doesn't
-              occupy flow space, so this is the only thing standing between
-              the page's real content and the bottom-of-document check. */}
+          {/* Footer is `position: fixed` and occupies no flow space, so this
+              is the only thing standing between real content and the
+              bottom-of-document check that triggers its reveal. */}
           <div aria-hidden="true" style={{ height: "40vh" }} />
           <Footer />
         </PageFade>

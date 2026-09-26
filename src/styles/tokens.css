@@ -13,7 +13,7 @@
   --color-border-dark: #2F2F32;
   --color-border-default: rgba(174,171,185,0.2);
   --color-border-focus: #D6A2B8;
-  --color-border-light: #B2B0B9;
+  --color-border-light: #B2AFBB;
   --color-border-strong: #737278;
   --color-border-subtle: rgba(88,85,100,0.12);
   --color-button-default-border: #2F2F32;
@@ -53,7 +53,7 @@
   --color-button-secondary-hover-foreground: #FCFBFF;
   --color-interactive-focus-offset: #161617;
   --color-interactive-focus-ring: #D6A2B8;
-  --color-interactive-selection-background: #AE77D5;
+  --color-interactive-selection-background: #B2AFBB;
   --color-interactive-selection-foreground: #161617;
   --color-surface-fill1: rgba(144,142,153,0.50);
   --color-surface-fill2: rgba(144,142,153,0.20);
@@ -113,8 +113,8 @@
   --typography-body-default-intense-font-family: 'Inter Tight', sans-serif;
   --typography-body-default-intense-font-size: 1rem;
   --typography-body-default-intense-font-weight: 450;
-  --typography-body-default-intense-line-height: 1.75;
-  --typography-body-default-line-height: 1.75;
+  --typography-body-default-intense-line-height: 1.5;
+  --typography-body-default-line-height: 1.5;
   --typography-body-large-font-family: 'Inter Tight', sans-serif;
   --typography-body-large-font-size: 1.25rem;
   --typography-body-large-font-weight: 380;
@@ -122,7 +122,7 @@
   --typography-body-small-font-family: 'Inter Tight', sans-serif;
   --typography-body-small-font-size: 0.875rem;
   --typography-body-small-font-weight: 380;
-  --typography-body-small-line-height: 1.75;
+  --typography-body-small-line-height: 1.5;
   --typography-display-hero-font-family: 'Inter Tight', sans-serif;
   --typography-display-hero-font-size: 2.5rem;
   --typography-display-hero-font-weight: 380;
@@ -140,7 +140,7 @@
   --typography-display-title-smallest-font-size: 1.25rem;
   --typography-display-title-smallest-font-weight: 450;
   --typography-display-title-smallest-line-height: 1.45;
-  --typography-label-caption-font-family: 'SF Pro Display', sans-serif;
+  --typography-label-caption-font-family: 'Inter Tight', sans-serif;
   --typography-label-caption-font-size: 0.75rem;
   --typography-label-caption-font-weight: 380;
   --typography-label-caption-line-height: 1.4;
@@ -150,6 +150,9 @@
   --typography-label-default-letter-spacing: 0.08em;
   --typography-label-default-line-height: 1;
   --typography-label-default-text-transform: uppercase;
+  --typography-label-nav-font-family: 'Inter Tight', sans-serif;
+  --typography-label-nav-font-size: 0.75rem;
+  --typography-label-nav-line-height: 1;
   --typography-weight-bold: 500;
   --typography-weight-medium: 450;
   --typography-weight-regular: 380;

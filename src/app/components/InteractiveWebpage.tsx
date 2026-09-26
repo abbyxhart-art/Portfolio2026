@@ -26,41 +26,36 @@ export default function InteractiveWebpage() {
       const scrollTop = container.scrollTop;
       const viewportHeight = container.clientHeight;
       const scrollCenter = scrollTop + (viewportHeight / 2);
-      
-      // Section heights based on updated design
+
       const section1Height = 1400;
       const section2Height = 1400;
       const section3Height = 1400;
-      
-      // Determine current section based on what's at the center of the viewport
+
       if (scrollCenter < section1Height) {
-        // Section 1
         setCurrentSection(1);
         setProgress(Math.min(scrollCenter / section1Height, 1));
       } else if (scrollCenter < section1Height + section2Height) {
-        // Section 2
         setCurrentSection(2);
         setProgress(Math.min((scrollCenter - section1Height) / section2Height, 1));
       } else {
-        // Section 3
         setCurrentSection(3);
         setProgress(Math.min((scrollCenter - section1Height - section2Height) / section3Height, 1));
       }
     };
 
     container.addEventListener('scroll', handleScroll);
-    handleScroll(); // Initial call
+    handleScroll();
 
     return () => container.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Calculate stroke-dashoffset for circular progress
-  // Circle circumference ≈ 2 * π * r where r ≈ 14.5 (32px diameter / 2 - stroke width)
+  // r ≈ 14.5 (32px diameter / 2 - stroke width)
   const radius = 14.5;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference * (1 - progress);
 
-  // Check if section changed to disable transition during reset
+  // Disables the transition during reset so the ring doesn't visibly sweep
+  // backward when the progress value snaps between sections.
   const sectionChanged = prevSectionRef.current !== currentSection;
   if (sectionChanged) {
     prevSectionRef.current = currentSection;
@@ -68,8 +63,7 @@ export default function InteractiveWebpage() {
 
   return (
     <div className="relative size-full">
-      {/* Dropdown Menu - 8px above the nav button */}
-      <div 
+      <div
         className="fixed left-[24px] bottom-[82px] w-[250px] h-[130px] z-10 overflow-hidden transition-all duration-500 ease-in-out origin-bottom"
         style={{ 
           opacity: isMenuOpen ? 1 : 0,
@@ -86,8 +80,7 @@ export default function InteractiveWebpage() {
         />
       </div>
       
-      {/* Fixed Progress Nav Button */}
-      <button 
+      <button
         onClick={() => setIsMenuOpen(!isMenuOpen)}
         className="fixed left-[24px] bottom-[24px] w-[250px] h-[50px] z-10 group cursor-pointer"
       >
@@ -152,7 +145,6 @@ export default function InteractiveWebpage() {
         </div>
       </button>
 
-      {/* Scrollable content */}
       <div ref={containerRef} className="size-full overflow-y-auto">
         <Webpage />
       </div>

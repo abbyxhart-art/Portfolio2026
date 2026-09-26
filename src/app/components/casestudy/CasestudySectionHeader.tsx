@@ -11,10 +11,8 @@ type Props = {
 export default function CasestudySectionHeader({ id, eyebrow, headline, subtitle, accentColor, dividerGap = 100, divider = true }: Props) {
   return (
     <div id={id} style={{ position: "relative", width: "100%", paddingTop: divider ? 60 : 0, paddingBottom: divider ? 32 : 0 }}>
-      {/* Divider */}
       {divider && <div style={{ width: "100%", height: 1, background: "#302f34" }} />}
 
-      {/* Content */}
       <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 40, alignItems: "center", paddingTop: divider ? dividerGap : 0 }}>
         {accentColor && (
           <div style={{

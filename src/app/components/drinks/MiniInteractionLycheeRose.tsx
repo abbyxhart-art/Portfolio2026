@@ -31,7 +31,6 @@ export default function MiniInteractionLycheeRose() {
     >
       <div className="h-[62px] relative shrink-0 w-[42px]">
         <div className="absolute bg-[#7e7c87] h-[53px] left-[20px] top-0 w-[4px]" />
-        {/* White boba dots */}
         <div className={`absolute bg-white left-[6px] size-[4px] top-[42px] ${sipCount === 4 ? "opacity-0" : ""}`} />
         <div className={`absolute bg-white left-[14px] size-[4px] top-[42px] ${sipCount === 4 ? "opacity-0" : ""}`} />
         <div className={`absolute bg-white left-[10px] size-[4px] top-[34px] ${is3Or4 ? "opacity-0" : ""}`} />
@@ -45,7 +44,6 @@ export default function MiniInteractionLycheeRose() {
         <div className={`absolute bg-white left-[27px] size-[4px] top-[42px] ${sipCount === 4 ? "opacity-0" : ""}`} />
         <div className={`absolute bg-white left-[27px] size-[4px] top-[50px] ${sipCount === 4 ? "opacity-0" : ""}`} />
         <div className={`absolute bg-white left-[10px] size-[4px] top-[50px] ${sipCount === 4 ? "opacity-0" : ""}`} />
-        {/* Purple fill — shrinks with each sip */}
         {lychee && (
           <div
             className="absolute bg-[rgba(193,112,255,0.63)] left-[3px] rounded-bl-[24px] rounded-br-[24px] w-[37px]"

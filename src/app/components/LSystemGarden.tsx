@@ -37,7 +37,6 @@ function LSystemGarden({ onHasFlowers, active = true }, ref) {
     const [plantStates, setPlantStates] = useState([])
     const [plantOpacities, setPlantOpacities] = useState([])
 
-    // L-System patterns
     const patterns = {
         a: { n: 5, angle: 25.7, axiom: "F", rules: { F: "F[+F]F[-F]F" } },
         d: {
@@ -54,7 +53,6 @@ function LSystemGarden({ onHasFlowers, active = true }, ref) {
         },
     }
 
-    // Generate random plant row on mount - ONLY ONCE
     useEffect(() => {
         // "a" and "f" are common; "d" is rare
         const patternKeys = ["a", "f", "a", "f", "a", "a", "f", "d"]
@@ -81,7 +79,6 @@ function LSystemGarden({ onHasFlowers, active = true }, ref) {
         setPlantOpacities(Array(numPlants).fill(1))
     }, [])
 
-    // Generate L-System string
     const generateLSystem = (axiom, rules, iterations) => {
         let current = axiom
         for (let i = 0; i < iterations; i++) {
@@ -100,7 +97,6 @@ function LSystemGarden({ onHasFlowers, active = true }, ref) {
         return x - Math.floor(x)
     }
 
-    // Draw a small leaf
     const drawLeaf = (ctx, x, y, direction, size, side, stemColor) => {
         ctx.save()
         ctx.translate(x, y)
@@ -114,7 +110,6 @@ function LSystemGarden({ onHasFlowers, active = true }, ref) {
         ctx.restore()
     }
 
-    // Draw a minimalistic flower
     const drawFlower = (ctx, x, y, size, color, stemColor) => {
         ctx.fillStyle = color
         ctx.strokeStyle = stemColor
@@ -130,7 +125,6 @@ function LSystemGarden({ onHasFlowers, active = true }, ref) {
         ctx.stroke()
     }
 
-    // Draw a segment marker
     const drawSegment = (ctx, x, y, direction, size, stemColor) => {
         ctx.save()
         ctx.translate(x, y)
@@ -148,7 +142,6 @@ function LSystemGarden({ onHasFlowers, active = true }, ref) {
         ctx.restore()
     }
 
-    // Draw using turtle graphics with decorative elements
     const drawLSystem = (
         ctx,
         lSystem,
@@ -270,7 +263,6 @@ function LSystemGarden({ onHasFlowers, active = true }, ref) {
         ctx.globalAlpha = 1
     }
 
-    // Animate plant growth based on mouse proximity
     useEffect(() => {
         if (plantRow.length === 0) return
 
@@ -328,7 +320,6 @@ function LSystemGarden({ onHasFlowers, active = true }, ref) {
         return () => clearInterval(interval)
     }, [mouseX, isMouseOver, plantRow])
 
-    // Draw effect
     useEffect(() => {
         const canvas = canvasRef.current
         if (!canvas || plantRow.length === 0) return
@@ -396,7 +387,6 @@ function LSystemGarden({ onHasFlowers, active = true }, ref) {
 
             const plantOpacity = plantOpacities[index] || 0
 
-            // Draw from the very bottom of the frame
             drawLSystem(
                 ctx,
                 partialLSystem,
@@ -453,7 +443,6 @@ function LSystemGarden({ onHasFlowers, active = true }, ref) {
         onHasFlowers?.(hasFlowers)
     }, [plantGrowthLevels, plantRow, onHasFlowers])
 
-    // Expose reset() to parent
     useImperativeHandle(ref, () => ({
         reset() {
             const count = plantRow.length

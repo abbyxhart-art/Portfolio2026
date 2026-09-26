@@ -3,10 +3,9 @@ import { motion, AnimatePresence } from "@/lib/motion";
 import icons from "../../../assets/icons/icons.json";
 import { useIsMobile } from "../ui/use-mobile";
 
-// Shared between Home and About (both mobile and desktop) — Figma node
-// 5399:584 "Section Navigation" is this card's expanded mobile layout; the
-// collapsed/drag-to-dismiss mobile interaction is a follow-up, so for now
-// every caller just toggles collapsed/expanded via the chevron.
+// Shared between Home and About (both mobile and desktop). The collapsed/
+// drag-to-dismiss mobile interaction is a follow-up, so for now every
+// caller just toggles collapsed/expanded via the chevron.
 const PILL_PHRASES = [
   "Like the playlist?",
   "Got a cool project?",
@@ -51,7 +50,6 @@ export default function ResumeCard({ collapsed, onToggle, isDark }: { collapsed:
       setIsAnimating(true);
       let curr = displayRef.current;
 
-      // Delete phase — backspace char by char
       while (curr.length > 0 && !cancelled) {
         curr = curr.slice(0, -1);
         displayRef.current = curr;
@@ -59,7 +57,6 @@ export default function ResumeCard({ collapsed, onToggle, isDark }: { collapsed:
         await delay(28);
       }
 
-      // Type phase — char by char
       while (curr.length < target.length && !cancelled) {
         curr = target.slice(0, curr.length + 1);
         displayRef.current = curr;
@@ -100,7 +97,6 @@ export default function ResumeCard({ collapsed, onToggle, isDark }: { collapsed:
         transition: "border-radius 0.35s ease",
       }}
     >
-      {/* Chevron toggle — absolutely positioned at top center */}
       <button
         onClick={onToggle}
         className="absolute top-[2px] left-1/2 -translate-x-1/2 flex items-center justify-center cursor-pointer bg-transparent border-0 p-0 z-10"
@@ -125,7 +121,6 @@ export default function ResumeCard({ collapsed, onToggle, isDark }: { collapsed:
         </motion.svg>
       </button>
 
-      {/* Header pill — always visible */}
       <div
         className="flex items-center justify-between w-full px-[12px] py-[4px] cursor-none"
         style={{
@@ -147,7 +142,6 @@ export default function ResumeCard({ collapsed, onToggle, isDark }: { collapsed:
           <p className="font-['Inter_Tight',sans-serif] text-[14px] leading-[1.5] whitespace-nowrap" style={{ color: "#302f34", width: isMobile ? "auto" : 63 }}>NYC/SF</p>
         </div>
 
-        {/* Right side: scramble phrase + copy label inline */}
         <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
           <p style={{
             fontFamily: "'Inter Tight', sans-serif",
@@ -176,7 +170,6 @@ export default function ResumeCard({ collapsed, onToggle, isDark }: { collapsed:
           </p>
         </div>
 
-        {/* Custom cursor tooltip */}
         {pillHovered && (
           <div
             style={{
@@ -199,7 +192,6 @@ export default function ResumeCard({ collapsed, onToggle, isDark }: { collapsed:
         )}
       </div>
 
-      {/* Collapsible content */}
       <motion.div
         animate={{
           height: collapsed ? 0 : contentHeight,
@@ -211,7 +203,6 @@ export default function ResumeCard({ collapsed, onToggle, isDark }: { collapsed:
         className="w-full"
       >
             <div ref={contentRef} className="flex flex-col gap-[17px]">
-              {/* Education */}
               <div className="flex flex-col gap-[12px] w-full">
                 <p className="font-['Inter_Tight',sans-serif] text-[12px] leading-[1.5]" style={{ color: isDark ? "#908e99" : "#847f90" }}>Rochester Institute of Technology</p>
                 <div className="flex flex-col gap-[2px]">
@@ -226,7 +217,6 @@ export default function ResumeCard({ collapsed, onToggle, isDark }: { collapsed:
                 </div>
               </div>
 
-              {/* Experience */}
               <div className="flex flex-col gap-[12px] w-full">
                 <p className="font-['Inter_Tight',sans-serif] text-[12px] leading-[1.5]" style={{ color: isDark ? "#908e99" : "#847f90" }}>Experience</p>
                 <div className="flex flex-col gap-[12px]">

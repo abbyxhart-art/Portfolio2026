@@ -71,7 +71,6 @@ export default function ThemeToggle() {
         transition: "background-color 0.15s ease",
       }}
     >
-      {/* Sliding pill */}
       <span
         style={{
           position: "absolute",
@@ -87,7 +86,6 @@ export default function ThemeToggle() {
         }}
       />
 
-      {/* Moon icon */}
       <span
         onMouseEnter={() => setHoveredIcon("moon")}
         onMouseLeave={() => setHoveredIcon(null)}
@@ -114,7 +112,6 @@ export default function ThemeToggle() {
         </svg>
       </span>
 
-      {/* Sun icon */}
       <span
         onMouseEnter={() => setHoveredIcon("sun")}
         onMouseLeave={() => setHoveredIcon(null)}

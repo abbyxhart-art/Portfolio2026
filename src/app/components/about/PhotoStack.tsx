@@ -1,9 +1,8 @@
 import { useState, useRef, useLayoutEffect } from "react";
 import { motion } from "@/lib/motion";
 
-// Figma node 5224:1705 — container 200×134, cards 200×100
 // Index 0 = front, index N = back
-const TOPS   = [28, 20, 12,  5,  0];          // y offset (px at Figma scale)
+const TOPS   = [28, 20, 12,  5,  0];          // y offset (px at reference scale)
 const SCALES = [1.0, 0.93, 0.86, 0.79, 0.72]; // depth scale per position
 
 const CARD_H_F      = 100;

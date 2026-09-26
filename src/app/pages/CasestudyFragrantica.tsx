@@ -38,16 +38,13 @@ export default function CasestudyFragrantica() {
       >
         <div className="flex flex-col gap-[110px] items-center w-full">
 
-          {/* ── Overview ── */}
           <div id="cs-overview" className="flex flex-col gap-[75px] items-start w-full">
 
-            {/* Hero */}
             <div
               className="aspect-[3/2] bg-[#1c1b1f] w-full overflow-hidden"
               style={{ borderRadius: "24px" }}
             />
 
-            {/* Title + metadata */}
             <div className="flex flex-col gap-[32px] items-start w-full">
               <div className="border-b border-[#302f34] flex flex-col gap-[8px] items-start pb-[32px] w-full">
                 <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
@@ -59,7 +56,6 @@ export default function CasestudyFragrantica() {
               </div>
 
               <div className="flex font-['SF_Pro_Display',sans-serif] gap-[57px] items-start w-full">
-                {/* Left: Tools + Timeline */}
                 <div className="flex flex-col gap-[32px] items-start shrink-0">
                   <div className="flex flex-col gap-[12px] items-start">
                     <p className="leading-none text-[color:var(--text\/tertiary,#585564)] text-[12px] md:text-[14px]">Tools</p>
@@ -74,7 +70,6 @@ export default function CasestudyFragrantica() {
                   </div>
                 </div>
 
-                {/* Right: Problem */}
                 <div className="flex flex-1 flex-col gap-[12px] items-start min-w-0">
                   <p className="leading-none text-[color:var(--text\/tertiary,#585564)] text-[12px] md:text-[14px]">Problem</p>
                   <div className="font-regular leading-[1.65] text-[color:var(--text\/secondary,#908e99)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
@@ -91,17 +86,14 @@ We laughed and I wondered how the experience could feel more curated, expressive
             </div>
           </div>
 
-          {/* ── Checkpoint: Redesign ── */}
           <CasestudySectionHeader
             eyebrow="Redesign"
             headline="Making it feel more you"
             subtitle="Repackaging Fragrantica for people who love scent"
           />
 
-          {/* ── Redesign sections ── */}
           <div id="cs-redesign" className="flex flex-col gap-[40px] w-full">
 
-            {/* Before / Afters */}
             <div className="bg-gradient-to-b from-[rgba(88,85,100,0.15)] to-[rgba(22,22,23,0.1)] border border-[#302f34] flex flex-col gap-[75px] items-start p-[24px] rounded-[8px] w-full">
               <div className="flex flex-col gap-[8px] items-start pb-[18px] w-full">
                 <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
@@ -176,7 +168,6 @@ We laughed and I wondered how the experience could feel more curated, expressive
               ))}
             </div>
 
-            {/* Redesigning the two main pages */}
             <div className="bg-gradient-to-b from-[rgba(88,85,100,0.15)] to-[rgba(22,22,23,0.1)] border border-[#302f34] flex flex-col gap-[75px] items-start p-[24px] rounded-[8px] w-full">
               <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] pb-[18px] max-w-[65ch] w-full">
                 Redesigning the two main pages
@@ -210,17 +201,14 @@ We laughed and I wondered how the experience could feel more curated, expressive
             </div>
           </div>
 
-          {/* ── Checkpoint: Reflection ── */}
           <CasestudySectionHeader
             eyebrow="Reflection"
             headline="What I would do differently"
             subtitle="Looking back at the process"
           />
 
-          {/* ── Reflection ── */}
           <div id="cs-reflection" className="flex flex-col gap-[75px] items-start w-full">
 
-            {/* Discovery */}
             <div className="flex flex-col gap-[24px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Discovery</p>
@@ -235,7 +223,6 @@ We laughed and I wondered how the experience could feel more curated, expressive
               </p>
             </div>
 
-            {/* Simplify */}
             <div className="flex flex-col gap-[24px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">The overall takeaway</p>
@@ -245,7 +232,7 @@ We laughed and I wondered how the experience could feel more curated, expressive
               <div className="bg-[rgba(219,189,254,0.05)] border border-[#302f34] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[2.05] text-[color:var(--text\/secondary,#908e99)] text-[12px] md:text-[14px] shrink-0">1</p>
                 <div className="flex flex-col gap-[8px] items-start flex-1">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[color:var(--text\/primary,#faf9ff)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Take notes</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[color:var(--text\/primary,#faf9ff)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Take notes</p>
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--text\/secondary,#b8b4c5)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px] max-w-[65ch] w-full">
                     I asked my peers what they liked/disliked, what they thought was confusing! Super helpful and reinforced my design path and decisions as the right ones!
                   </p>

@@ -3,12 +3,10 @@ import { ART_CATEGORIES, GALLERY_SECTION_LABEL, GALLERY_SECTION_SUBTITLE } from 
 
 const MENU_WIDTH = 99;
 
-// Mobile-only "Early Days" card (Figma node 5382:831). Replaces the tab-bar
-// + static grid used on tablet/desktop with a synced left menu / right
-// scroll-pane: scrolling the photo column pages between categories
-// (CSS scroll-snap — one collection per scroll, not a continuous slide), and
-// clicking a menu title scrolls that category into view — both drive the
-// same activeIdx.
+// Mobile-only "Early Days" card. A synced left menu / right scroll-pane:
+// scrolling the photo column pages between categories (CSS scroll-snap),
+// and clicking a menu title scrolls that category into view — both drive
+// the same activeIdx.
 export default function EarlyDaysCard() {
   const [activeIdx, setActiveIdx] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -89,7 +87,6 @@ export default function EarlyDaysCard() {
         background: "var(--color-surface-primary)",
       }}
     >
-      {/* Header */}
       <div className="flex flex-col items-center text-center gap-[4px]" style={{ padding: "15px 34px 0" }}>
         <p className="font-['Inter_Tight',sans-serif] font-normal text-[12px] leading-[1.5]" style={{ color: "var(--color-text-primary)" }}>
           {GALLERY_SECTION_LABEL}
@@ -117,7 +114,6 @@ export default function EarlyDaysCard() {
           ))}
         </div>
 
-        {/* Divider */}
         <div className="shrink-0" style={{ width: 1, background: "var(--color-border-dark)" }} />
 
         {/* Scrollable photo column — snaps one full category at a time */}

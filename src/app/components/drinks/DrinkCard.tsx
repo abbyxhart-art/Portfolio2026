@@ -205,7 +205,6 @@ function CycleDrinkCard({ size, labelSize }: { size: number; labelSize: number }
         transition: "width 0.5s cubic-bezier(0.33, 0, 0, 1)",
       }}
     >
-      {/* Header — single line, crossfades on hover */}
       <div className="absolute top-[12px] inset-x-0 flex justify-center" style={{ height: "1em" }}>
         <p
           className="absolute font-['Inter_Tight',sans-serif] leading-none text-foreground whitespace-nowrap"
@@ -221,7 +220,7 @@ function CycleDrinkCard({ size, labelSize }: { size: number; labelSize: number }
         </p>
       </div>
 
-      {/* Drink — arrows (either side) cycle through drinks; tapping the drink itself selects it */}
+      {/* Arrows cycle through drinks; tapping the drink itself selects it. */}
       <div
         className="absolute flex items-center justify-center"
         style={{
@@ -287,7 +286,6 @@ function GridDrinkCard({ size, labelSize }: { size: number; labelSize: number })
         WebkitBackdropFilter: "blur(5px)",
       }}
     >
-      {/* Header */}
       <div className="absolute top-[12px] inset-x-0 flex justify-center">
         <p
           className="font-['Inter_Tight',sans-serif] leading-none text-foreground whitespace-nowrap"
@@ -297,7 +295,7 @@ function GridDrinkCard({ size, labelSize }: { size: number; labelSize: number })
         </p>
       </div>
 
-      {/* 2x2 grid — all 4 drinks at once, locked ones shown as a mystery cup */}
+      {/* Locked drinks show as a mystery cup. */}
       <div
         className="absolute inset-0 grid grid-cols-2 grid-rows-2 place-items-center"
         style={{ paddingTop: 40, paddingBottom: 16 }}

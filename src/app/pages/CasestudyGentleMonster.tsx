@@ -73,14 +73,12 @@ export default function CasestudyGentleMonster() {
         className="flex flex-col items-center px-[16px] md:pl-[calc(var(--main-nav-right,240px)_+_24px)] md:pr-[16vw] pt-[20vh] pb-[15vh] relative z-[1]"
       >
 
-        {/* Segment 1: Title + Hero */}
         <div className="flex flex-col gap-[40px] items-center w-full">
 
           <motion.div
             className="flex flex-col md:flex-row items-start justify-between md:gap-[24px] w-full font-['SF_Pro_Display',sans-serif]"
           >
 
-            {/* Left side */}
             <div className="flex flex-col gap-[16px] items-start w-full md:w-[460px] shrink-0">
               <p className="font-medium leading-[1.65] text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                 Gentle Monster Kiosk
@@ -95,7 +93,6 @@ export default function CasestudyGentleMonster() {
               </div>
             </div>
 
-            {/* Right side */}
             <div className="flex flex-col gap-[32px] items-start justify-center max-w-[65ch] w-full md:w-[323px] shrink-0 font-regular text-[length:var(--typography-body-default-font-size)]">
               <div className="flex flex-col gap-[16px] items-start">
                 <p className="leading-[1.65] font-medium text-[#faf9ff]">Scope</p>
@@ -109,7 +106,6 @@ export default function CasestudyGentleMonster() {
 
           </motion.div>
 
-          {/* ── Hero + Hero row 2 — even 16px gaps. ── */}
           <div className="flex flex-col gap-[16px] items-center w-full">
             <div className="aspect-[3/2] bg-[#505050] w-full overflow-hidden relative" style={{ borderRadius: "var(--radius-component-image)" }}>
               <video ref={heroVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={vidFlowBestMatchHero} />
@@ -150,15 +146,11 @@ export default function CasestudyGentleMonster() {
 
         </div>
 
-        {/* Segment 2: rest of content */}
         <div className="flex flex-col gap-[var(--gap-section)] items-center w-full mt-[var(--gap-section)]">
 
-          {/* ── 4. Section: Flow ── */}
           <div id="cs-flow" className="flex flex-col gap-[var(--gap-section)] items-start w-full scroll-mt-[100px]">
 
-            {/* Flows container */}
             <div className="flex flex-col gap-[75px] items-start w-full font-['SF_Pro_Display',sans-serif]">
-              {/* Flow 1/5 */}
               <div className="flex flex-col gap-[40px] items-start w-full">
                 <div className="flex flex-col gap-[24px] items-start w-full">
                   <p className="font-regular leading-none text-[#908e99] text-[14px] tracking-[0.126px]">Core Flow + Concept</p>
@@ -178,7 +170,6 @@ export default function CasestudyGentleMonster() {
                 </div>
               </div>
 
-              {/* Flow 2/5 */}
               <div className="flex flex-col gap-[40px] items-start w-full">
                 <div className="flex flex-col gap-[24px] items-start w-full">
                   <p className="font-regular leading-[1.5] text-[#908e99] text-[14px]">Flow 1/4 : The Profile</p>
@@ -198,7 +189,6 @@ export default function CasestudyGentleMonster() {
                 </div>
               </div>
 
-              {/* Flow 3/5 */}
               <div className="flex flex-col gap-[40px] items-start w-full">
                 <div className="flex flex-col gap-[24px] items-start w-full">
                   <p className="font-regular leading-none text-[#908e99] text-[14px] tracking-[0.126px]">Flow 2/4</p>
@@ -218,7 +208,6 @@ export default function CasestudyGentleMonster() {
                 </div>
               </div>
 
-              {/* Flow 4/5 */}
               <div className="flex flex-col gap-[40px] items-start w-full">
                 <div className="flex flex-col gap-[24px] items-start w-full">
                   <p className="font-regular leading-none text-[#908e99] text-[14px] tracking-[0.126px]">Flow 3/4</p>
@@ -232,7 +221,6 @@ export default function CasestudyGentleMonster() {
                 <div className="aspect-[3/2] bg-[#d9d9d9] rounded-[var(--radius-component-image)] w-full overflow-hidden relative" />
               </div>
 
-              {/* Flow 5/5 */}
               <div className="flex flex-col gap-[40px] items-start w-full">
                 <div className="flex flex-col gap-[24px] items-start w-full">
                   <p className="font-regular leading-none text-[#908e99] text-[14px] tracking-[0.126px]">Snippet / Flow 2 / Glasses Customization</p>
@@ -256,10 +244,8 @@ export default function CasestudyGentleMonster() {
 
           </div>
 
-          {/* ── 5. Section: Research ── */}
           <div id="cs-research" className="flex flex-col gap-[var(--gap-section)] items-start w-full scroll-mt-[100px] font-['SF_Pro_Display',sans-serif]">
 
-            {/* Research Stage 1 */}
             <div className="flex flex-col gap-[38px] items-start w-full">
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <p className="font-regular leading-[1.65] text-[#908e99] text-[length:0.875rem]">Research Stage 1</p>
@@ -275,7 +261,6 @@ export default function CasestudyGentleMonster() {
               </div>
             </div>
 
-            {/* Research Stage 2 */}
             <div className="flex flex-col gap-[38px] items-start w-full">
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <p className="font-regular leading-[1.65] text-[#908e99] text-[length:0.875rem]">Research Stage 2</p>
@@ -291,7 +276,6 @@ export default function CasestudyGentleMonster() {
               </div>
             </div>
 
-            {/* Research Insight Fixes */}
             <div className="flex flex-col md:flex-row items-start md:items-stretch gap-[24px] md:gap-[16px] w-full">
               <div className="flex flex-col md:justify-between gap-[24px] w-full md:flex-1 md:min-w-0">
                 <div className="flex flex-col gap-[16px] items-start w-full">
@@ -321,7 +305,6 @@ export default function CasestudyGentleMonster() {
               </div>
             </div>
 
-            {/* Card Highlight */}
             <div className="flex flex-col gap-[24px] items-start p-[24px] rounded-[8px] w-full" style={{ background: "#242326" }}>
               <div className="leading-[1.65] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                 <p className="font-medium text-[#c4c3cb]">After this, I went out to test two kiosks.</p>
@@ -329,7 +312,6 @@ export default function CasestudyGentleMonster() {
               </div>
             </div>
 
-            {/* Feedback */}
             <div className="flex flex-col md:flex-row gap-[24px] md:gap-[16px] items-start w-full">
               <div className="flex flex-col gap-[24px] items-start w-full md:flex-1 md:min-w-0">
                 <div className="flex flex-col gap-[16px] items-start w-full">
@@ -355,7 +337,6 @@ export default function CasestudyGentleMonster() {
               </div>
             </div>
 
-            {/* Brand Research */}
             <div className="flex flex-col gap-[24px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
                 <p className="font-regular leading-[1.65] text-[#908e99] text-[length:0.875rem]">Brand Considerations</p>
@@ -371,7 +352,6 @@ export default function CasestudyGentleMonster() {
 
           </div>
 
-          {/* ── 6. Section: Heuristic Research ── */}
           <div id="cs-heuristics" className="flex flex-col gap-[var(--gap-section)] items-start w-full scroll-mt-[100px]">
 
             <CasestudySectionHeader
@@ -381,7 +361,6 @@ export default function CasestudyGentleMonster() {
               divider={false}
             />
 
-            {/* Title block */}
             <div className="flex flex-col gap-[16px] items-start w-full">
               <p className="font-['SF_Pro_Display',sans-serif] leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
                 General Kiosk Research and Heuristics
@@ -389,49 +368,44 @@ export default function CasestudyGentleMonster() {
               <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--text\/primary,#eeedf5)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">
                 Clarity from asking questions
               </p>
-              <p className="font-['SF_Pro_Display',sans-serif]font-normal leading-[1.65] text-[color:var(--text\/tertiary,#7e7c87)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px]">
+              <p className="font-['SF_Pro_Display',sans-serif]font-normal leading-[1.65] text-[color:var(--text\/tertiary,#7e7c87)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px] max-w-[65ch]">
                 I went out in search of what makes kiosks so frustrating to users by testing the heuristics of 2 kiosks and interviewing GenZ peers (the group most familiar with kiosks)
               </p>
             </div>
 
-            {/* Two-column location cards */}
             <div className="flex gap-[16px] items-center w-full">
-              {/* Hi-Rise Dispensary */}
               <div className="flex flex-col gap-[16px] items-start flex-1 min-w-0">
                 <img src={imgHirise} alt="Hi-Rise Dispensary" className="aspect-[2/1] w-full object-cover rounded-[var(--radius-component-image)]" />
                 <div className="flex flex-col gap-[4px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.5] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.5] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                     Hi-Rise Dispensary
                   </p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.65] text-[#b8b4c5] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.65] text-[#b8b4c5] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                     Organization and Introducing new information
                   </p>
                 </div>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                   Studying the structure of information; great feedback and organized sections for beginners
                 </p>
               </div>
-              {/* Taichi Tea */}
               <div className="flex flex-col gap-[16px] items-start flex-1 min-w-0">
                 <img src={imgTaichi} alt="Taichi Tea" className="aspect-[2/1] w-full object-cover rounded-[var(--radius-component-image)]" />
                 <div className="flex flex-col gap-[4px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.5] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.5] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                     Taichi Tea
                   </p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.65] text-[#b8b4c5] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.65] text-[#b8b4c5] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                     Customization options
                   </p>
                 </div>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                   Viewing customization steps for what works and what definitely doesn't  [scrolling &gt;:(]
                 </p>
               </div>
             </div>
 
-            {/* Problem + Gaps + Solution — unified stack */}
             <div className="flex flex-col gap-[8px] items-start w-full">
 
-              {/* Problem card */}
               <div className="flex flex-col gap-[16px] items-start overflow-clip p-[24px] relative rounded-tl-[24px] rounded-tr-[24px] rounded-bl-[4px] rounded-br-[4px] w-full border border-[#302f34]" style={{ background: "rgba(88,85,100,0.15)" }}>
                 <div className="absolute pointer-events-none" style={{ width: "528px", height: "306px", right: "531px", top: "calc(50% - 108px)", transform: "translateY(-50%)" }}>
                   <div style={{ width: "100%", height: "100%", background: "radial-gradient(ellipse at center, rgba(175,164,216,0.2) 0%, rgba(175,164,216,0) 70%)" }} />
@@ -447,37 +421,33 @@ export default function CasestudyGentleMonster() {
                 </p>
               </div>
 
-              {/* Gap 1 */}
               <div className="flex items-start p-[24px] relative rounded-[4px] w-full border border-[#302f34]" style={{ background: "rgba(88,85,100,0.15)" }}>
                 <div className="flex flex-col gap-[16px]">
                   <p className="font-['SF_Pro_Display',sans-serif] leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Gap 1</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                     Large product categories = scrolls and decision confusion. Present only a few options!
                   </p>
                 </div>
               </div>
 
-              {/* Gap 2 */}
               <div className="flex items-start p-[24px] relative rounded-[4px] w-full border border-[#302f34]" style={{ background: "rgba(88,85,100,0.15)" }}>
                 <div className="flex flex-col gap-[16px]">
                   <p className="font-['SF_Pro_Display',sans-serif] leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Gap 2</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                     Inconsistent menu placement popped up and often too high to be in good click zone
                   </p>
                 </div>
               </div>
 
-              {/* Gap 3 */}
               <div className="flex items-start p-[24px] relative rounded-[4px] w-full border border-[#302f34]" style={{ background: "rgba(88,85,100,0.15)" }}>
                 <div className="flex flex-col gap-[16px]">
                   <p className="font-['SF_Pro_Display',sans-serif] leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Gap 3</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                     Large kiosks utilize full width and height, ignoring fatigue from full range of motion
                   </p>
                 </div>
               </div>
 
-              {/* Solution card */}
               <div className="flex flex-col gap-[16px] items-start overflow-clip p-[24px] relative rounded-bl-[24px] rounded-br-[24px] rounded-tl-[8px] rounded-tr-[8px] w-full border border-[#302f34]" style={{ background: "rgba(88,85,100,0.15)" }}>
                 <div className="absolute pointer-events-none" style={{ width: "528px", height: "306px", right: "196px", top: "calc(50% + 99px)", transform: "translateY(-50%)" }}>
                   <div style={{ width: "100%", height: "100%", background: "radial-gradient(ellipse at center, rgba(175,164,216,0.2) 0%, rgba(175,164,216,0) 70%)" }} />
@@ -494,7 +464,6 @@ export default function CasestudyGentleMonster() {
 
           </div>
 
-          {/* ── 7. Section: Specs + Modelling ── */}
           <div id="cs-specs" className="flex flex-col gap-[var(--gap-section)] items-start w-full scroll-mt-[100px]">
 
             <CasestudySectionHeader
@@ -506,7 +475,6 @@ export default function CasestudyGentleMonster() {
 
             <div className="flex flex-col gap-[75px] items-start w-full">
 
-              {/* Header */}
               <div className="flex flex-col gap-[16px] items-start w-full pb-[42px]">
                 <p className="font-['SF_Pro_Display',sans-serif] leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
                   Modelling for...
@@ -516,7 +484,6 @@ export default function CasestudyGentleMonster() {
                 </p>
               </div>
 
-              {/* Kiosk */}
               <div className="flex flex-col gap-[40px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start">
                   <p className="font-['SF_Pro_Display',sans-serif] leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
@@ -531,22 +498,20 @@ export default function CasestudyGentleMonster() {
                   <p className="leading-[1.65] mb-[16px]">I wanted the kiosk to be shaped like lenses, round and soft, and be inspired by the 2024 jewelry collection, which uses pearls and purple gems.</p>
                   <p className="leading-[1.65]">I also tested buttons, important interactive cards, and text in the real world!</p>
                 </div>
-                {/* Full-width image + caption */}
                 <div className="flex flex-col gap-[10px] items-start w-full">
                   <div className="aspect-[3/2] w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[#d9d9d9]">
                     <img src={imgKioskBuild} alt="Kiosk build" className="w-full h-full object-cover" />
                   </div>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.5] text-[#908e99] text-[12px] md:text-[14px]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.5] text-[#908e99] text-[12px] md:text-[14px] max-w-[65ch]">
                     A summary of the kiosk! More in the design document.
                   </p>
                 </div>
-                {/* Two-column images + captions */}
                 <div className="flex gap-[24px] items-start w-full">
                   <div className="flex flex-col gap-[10px] items-start flex-1 min-w-0">
                     <div className="aspect-[2/1] w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[#d9d9d9]">
                       <img src={imgKioskSpace} alt="Kiosk space" className="w-full h-full object-cover" />
                     </div>
-                    <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.5] text-[#908e99] text-[12px] md:text-[14px]">
+                    <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.5] text-[#908e99] text-[12px] md:text-[14px] max-w-[65ch]">
                       Kiosk Space, designed for experiential flow of people
                     </p>
                   </div>
@@ -562,7 +527,6 @@ export default function CasestudyGentleMonster() {
                 </div>
               </div>
 
-              {/* Glasses */}
               <div className="flex flex-col gap-[40px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start">
                   <p className="font-['SF_Pro_Display',sans-serif] leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
@@ -572,11 +536,10 @@ export default function CasestudyGentleMonster() {
                     Modelling a pair in C4D.
                   </p>
                 </div>
-                <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.65] text-[#b8b4c5] text-[14px] md:text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.65] text-[#b8b4c5] text-[14px] md:text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px] max-w-[65ch]">
                   Luckily, Gentle Monster has beautiful side and front shots of each and every product so I was able to replicate everything within C4D pretty accurately!
                 </p>
                 <div className="flex gap-[24px] items-start w-full">
-                  {/* Left: glasses video */}
                   <div className="flex flex-col gap-[10px] items-start flex-1 min-w-0">
                     <div className="aspect-[2/1] w-full rounded-[var(--radius-component-image)] overflow-hidden bg-[#d9d9d9] relative">
                       <video
@@ -585,11 +548,10 @@ export default function CasestudyGentleMonster() {
                       />
                       <VideoControls videoRef={ojo01Ref} />
                     </div>
-                    <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.5] text-[#908e99] text-[12px] md:text-[14px]">
+                    <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.5] text-[#908e99] text-[12px] md:text-[14px] max-w-[65ch]">
                       Ojo 01 Glasses (Black Acetate)
                     </p>
                   </div>
-                  {/* Right: GM scene */}
                   <div className="flex flex-col gap-[10px] items-start flex-1 min-w-0">
                     <div className="aspect-[2/1] w-full rounded-[var(--radius-component-image)] overflow-hidden bg-[#d9d9d9] relative">
                       <video
@@ -598,7 +560,7 @@ export default function CasestudyGentleMonster() {
                       />
                       <VideoControls videoRef={gmSceneRef} />
                     </div>
-                    <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.5] text-[#908e99] text-[12px] md:text-[14px]">
+                    <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.5] text-[#908e99] text-[12px] md:text-[14px] max-w-[65ch]">
                       GM Scene and Kiosks
                     </p>
                   </div>
@@ -608,7 +570,6 @@ export default function CasestudyGentleMonster() {
             </div>
           </div>
 
-          {/* ── 8. Section: Reflection ── */}
           <div id="cs-reflection" className="flex flex-col gap-[24px] items-start w-full scroll-mt-[100px]">
             <div className="flex flex-col gap-[16px] items-start w-full">
               <p className="font-['SF_Pro_Display',sans-serif] leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
@@ -619,46 +580,43 @@ export default function CasestudyGentleMonster() {
               </p>
             </div>
 
-            {/* Card 1 */}
             <div className="flex gap-[16px] items-start p-[16px] rounded-[8px] border border-[#302f34] w-full" style={{ background: "rgba(219,189,254,0.05)" }}>
               <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[2.05] text-[#908e99] text-[12px] md:text-[14px] shrink-0">
                 1
               </p>
               <div className="flex flex-col gap-[8px] items-start flex-1 min-w-0">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                   Balancing a lot of moving pieces
                 </p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.65] text-[#b8b4c5] text-[14px] md:text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.65] text-[#b8b4c5] text-[14px] md:text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px] max-w-[65ch]">
                   I got the opportunity to explore my love of design systems and branding, but also use my muscles in 3D / motion! Every decision had weight, consideration, and heavy documentation! I loved it :D
                 </p>
               </div>
             </div>
 
-            {/* Card 2 */}
             <div className="flex gap-[16px] items-start p-[16px] rounded-[8px] border border-[#302f34] w-full" style={{ background: "rgba(219,189,254,0.05)" }}>
               <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[2.05] text-[#908e99] text-[12px] md:text-[14px] shrink-0">
                 2
               </p>
               <div className="flex flex-col gap-[8px] items-start flex-1 min-w-0">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                   Time Saver + Art Installation? Say less!
                 </p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.65] text-[#b8b4c5] text-[14px] md:text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.65] text-[#b8b4c5] text-[14px] md:text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px] max-w-[65ch]">
                   Exploring heuristics and problem solving to then blend it with a luxury experience/art installation was super exciting!
                 </p>
               </div>
             </div>
 
-            {/* Card 3 */}
             <div className="flex gap-[16px] items-start p-[16px] rounded-[8px] border border-[#302f34] w-full" style={{ background: "rgba(219,189,254,0.05)" }}>
               <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[2.05] text-[#908e99] text-[12px] md:text-[14px] shrink-0">
                 3
               </p>
               <div className="flex flex-col gap-[8px] items-start flex-1 min-w-0">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                   Motion, the start of something new
                 </p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.65] text-[#b8b4c5] text-[14px] md:text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-normal leading-[1.65] text-[#b8b4c5] text-[14px] md:text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px] max-w-[65ch]">
                   It was so fun to learn, I'd love to build a more fully realized concept next and dive deeper into what C4D can do. Definitely a new hobby, and so rewarding staying up into the AM's figuring things out!
                 </p>
                 <div className="w-[119px] h-[119px] rounded-[var(--radius-component-image)] overflow-hidden shrink-0">

@@ -1,6 +1,5 @@
-// Toggle this to true to disable all Framer Motion animations for debugging.
-// When enabled, motion components render as plain HTML elements with no
-// initial/animate/transition/layout props — identical markup, zero GPU layers.
+// Toggle to disable all Framer Motion animations for debugging — motion
+// components then render as plain HTML elements with no motion props.
 export const DEBUG_DISABLE_MOTION = false;
 
 import * as React from 'react';
@@ -19,7 +18,6 @@ export {
   useDragControls,
 } from 'motion/react';
 
-// Props that are motion-specific and should be stripped in static mode
 const MOTION_KEYS = new Set([
   'initial', 'animate', 'exit',
   'whileHover', 'whileTap', 'whileFocus', 'whileInView', 'whileDrag',
@@ -43,7 +41,6 @@ function makeStatic(tag: string) {
   return Static;
 }
 
-// Proxy returns a static component for any motion.X tag
 const staticMotion = new Proxy({} as typeof _motion, {
   get(_, tag: string) {
     return makeStatic(tag);

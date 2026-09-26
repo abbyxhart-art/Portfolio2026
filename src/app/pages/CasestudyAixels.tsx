@@ -49,13 +49,11 @@ export default function CasestudyAixels() {
       >
         <div className="flex flex-col gap-[var(--gap-section)] items-center w-full">
 
-          {/* ── Title + Hero — fixed 32px between them regardless of scale. ── */}
           <div className="flex flex-col gap-[32px] items-center w-full">
 
             <motion.div
               className="flex flex-col md:flex-row items-start justify-between md:gap-[24px] w-full font-['SF_Pro_Display',sans-serif]"
             >
-              {/* Left side */}
               <div className="flex flex-col gap-[16px] items-start w-full md:w-[565px] shrink-0">
                 <p className="font-medium leading-[1.65] text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                   Aixels
@@ -66,7 +64,6 @@ export default function CasestudyAixels() {
                 </div>
               </div>
 
-              {/* Right side */}
               <div className="flex items-center gap-[32px] self-stretch shrink-0 font-regular text-[length:var(--typography-body-default-font-size)]">
                 <div className="flex flex-col gap-[16px] items-start h-full">
                   <p className="leading-[1.65] font-medium text-[#faf9ff]">Team</p>
@@ -85,7 +82,6 @@ export default function CasestudyAixels() {
               </div>
             </motion.div>
 
-            {/* Hero video */}
             <div
               className="aspect-[3/2] bg-[#505050] w-full overflow-hidden relative"
               style={{ borderRadius: "var(--radius-component-image)" }}
@@ -101,10 +97,8 @@ export default function CasestudyAixels() {
 
           </div>
 
-          {/* ── Section: Overview ── */}
           <div id="cs-overview" className="flex flex-col gap-[var(--gap-section)] items-center w-full">
 
-            {/* The result — 5 hours of nonstop fun */}
             <div className="flex flex-col gap-[24px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[15px]">
@@ -122,7 +116,6 @@ export default function CasestudyAixels() {
               </div>
             </div>
 
-            {/* Section Overview — creative collision quote card */}
             <div
               className="flex gap-[24px] items-start p-[24px] rounded-[8px] w-full h-[132px]"
               style={{ backgroundColor: "#242326" }}
@@ -144,7 +137,6 @@ export default function CasestudyAixels() {
             </div>
           </div>
 
-          {/* ── Section: Process Work ── */}
           <div id="cs-process" className="flex flex-col gap-[var(--gap-section)] items-start w-full">
 
             <div className="flex flex-col gap-[16px] items-center w-full font-['SF_Pro_Display',sans-serif]">
@@ -161,7 +153,6 @@ export default function CasestudyAixels() {
 
             <div className="flex flex-col gap-[var(--gap-section)] items-start w-full">
 
-              {/* Container: Pixels + Interactions */}
               <div
                 className="border border-[#302f34] flex flex-col gap-[var(--gap-section)] items-start p-[24px] relative rounded-[8px] w-full"
                 style={{ background: "linear-gradient(to bottom, rgba(55,54,61,0.1) 0%, rgba(22,22,23,0.1) 50%)" }}
@@ -170,7 +161,6 @@ export default function CasestudyAixels() {
                   Pixels + Interactions
                 </p>
 
-                {/* Pixel color + Pixel size — two independent columns, each with its own header above its own media */}
                 <div className="flex gap-[24px] items-start w-full">
                   <div className="flex flex-col gap-[24px] items-start flex-1 min-w-0">
                     <div className="flex flex-col gap-[16px] items-start w-full">
@@ -200,7 +190,6 @@ export default function CasestudyAixels() {
                   </div>
                 </div>
 
-                {/* User inputs */}
                 <div className="flex flex-col gap-[24px] items-start w-full">
                   <div className="flex flex-col gap-[16px] items-start w-full">
                     <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[15px]">
@@ -218,7 +207,6 @@ export default function CasestudyAixels() {
                   </div>
                 </div>
 
-                {/* Layers */}
                 <div className="flex flex-col gap-[24px] items-start w-full">
                   <div className="flex flex-col gap-[16px] items-start w-full">
                     <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[15px]">
@@ -237,7 +225,6 @@ export default function CasestudyAixels() {
                 </div>
               </div>
 
-              {/* Container: Testing the grid */}
               <div
                 className="border border-[#302f34] flex flex-col gap-[var(--gap-section)] items-start p-[24px] relative rounded-[8px] w-full"
                 style={{ background: "linear-gradient(to bottom, rgba(55,54,61,0.1) 0%, rgba(22,22,23,0.1) 50%)" }}
@@ -278,7 +265,6 @@ export default function CasestudyAixels() {
                 </div>
               </div>
 
-              {/* Final Setup — sits directly in the flow, no card wrapper */}
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[15px]">
@@ -300,17 +286,14 @@ export default function CasestudyAixels() {
 
           </div>
 
-          {/* ── Section: Results + Reflections ── */}
           <div id="cs-review" className="flex flex-col gap-[16px] items-start w-full">
 
             <p className="font-['SF_Pro_Display',sans-serif] font-regular text-[12px] tracking-[0.08em] leading-[16.5px] uppercase text-[#908e99] text-center max-w-[65ch] w-full">
               Results + Reflections
             </p>
 
-            {/* Replay */}
             <div className="flex flex-col gap-[16px] items-start w-full">
 
-              {/* Point 1 */}
               <div className="bg-[#242326] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
                 <p className="font-['SF_Pro_Display',sans-serif] leading-[2.05] text-[color:var(--text\/tertiary,#585564)] text-[14px] w-[10px] shrink-0">1</p>
                 <div className="flex flex-col items-start flex-1 min-w-0">
@@ -321,7 +304,6 @@ export default function CasestudyAixels() {
                 </div>
               </div>
 
-              {/* Point 2 */}
               <div className="bg-[#242326] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
                 <p className="font-['SF_Pro_Display',sans-serif] leading-[2.05] text-[color:var(--text\/tertiary,#585564)] text-[14px] w-[10px] shrink-0">2</p>
                 <div className="flex flex-col items-start flex-1 min-w-0">
@@ -333,7 +315,6 @@ export default function CasestudyAixels() {
                 </div>
               </div>
 
-              {/* Point 3 */}
               <div className="bg-[#242326] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
                 <p className="font-['SF_Pro_Display',sans-serif] leading-[2.05] text-[color:var(--text\/tertiary,#585564)] text-[14px] w-[10px] shrink-0">3</p>
                 <div className="flex flex-col items-start flex-1 min-w-0">

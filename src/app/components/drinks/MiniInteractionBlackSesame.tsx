@@ -2,11 +2,7 @@ import { useState } from "react";
 
 type SipCount = 0 | 1 | 2 | 3 | 4;
 
-// Each layer disappears progressively. Layers indexed from largest to smallest fill.
-// h-44: visible only at count 0
-// h-36: visible at counts 0–1
-// h-28: visible at counts 0–2
-// h-20: visible at counts 0–3
+// Each layer disappears progressively, indexed from largest to smallest fill.
 const fillLayers = [
   { height: "44px", top: "18px", hideFrom: 1 },
   { height: "36px", top: "26px", hideFrom: 2 },
@@ -33,9 +29,8 @@ export default function MiniInteractionBlackSesame() {
       onClick={handleClick}
     >
       <div className="h-[62px] relative shrink-0 w-[42px]">
-        {/* Straw */}
         <div className="absolute bg-[#7e7c87] h-[53px] left-[20px] top-0 w-[4px]" />
-        {/* Thai Tea fill layers — rendered before boba so dots appear on top */}
+        {/* Rendered before the boba dots so the dots stay on top of the fill. */}
         {fillLayers.map((layer, i) => (
           <div
             key={i}
@@ -43,7 +38,6 @@ export default function MiniInteractionBlackSesame() {
             style={{ height: layer.height, top: layer.top }}
           />
         ))}
-        {/* Boba dots — on top of liquid */}
         <div className={`absolute bg-[#161617] left-[6px] rounded-[10px] size-[4px] top-[42px] ${sipCount === 4 ? "opacity-0" : ""}`} />
         <div className={`absolute bg-[#161617] left-[14px] rounded-[10px] size-[4px] top-[42px] ${sipCount === 4 ? "opacity-0" : ""}`} />
         <div className={`absolute bg-[#161617] left-[10px] rounded-[10px] size-[4px] top-[34px] ${is3Or4 ? "opacity-0" : ""}`} />
@@ -57,9 +51,7 @@ export default function MiniInteractionBlackSesame() {
         <div className={`absolute bg-[#161617] left-[27px] rounded-[10px] size-[4px] top-[42px] ${sipCount === 4 ? "opacity-0" : ""}`} />
         <div className={`absolute bg-[#161617] left-[27px] rounded-[10px] size-[4px] top-[50px] ${sipCount === 4 ? "opacity-0" : ""}`} />
         <div className={`absolute bg-[#161617] left-[10px] rounded-[10px] size-[4px] top-[50px] ${sipCount === 4 ? "opacity-0" : ""}`} />
-        {/* Cup outline */}
         <div className="absolute border-[#7e7c87] border-[0.75px] border-solid h-[53px] left-[3px] rounded-bl-[24px] rounded-br-[24px] top-[9px] w-[37px]" />
-        {/* Lid */}
         <div className="absolute bg-[#7e7c87] h-[4px] left-0 rounded-[10px] top-[6px] w-[42px]" />
       </div>
 

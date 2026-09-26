@@ -100,7 +100,6 @@ export default function EthosMiniCard() {
         WebkitBackdropFilter: "blur(5px)",
       }}
     >
-      {/* Fixed header */}
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, zIndex: 3, padding: "10px 12px 0" }}>
         <div className="flex items-center justify-between">
           <p className="font-['Inter_Tight',sans-serif] leading-none text-foreground" style={{ fontSize: 14 }}>
@@ -112,7 +111,7 @@ export default function EthosMiniCard() {
         </div>
       </div>
 
-      {/* Scrolling quotes area — masked so text fades in/out at the top and bottom edges */}
+      {/* Masked so text fades in/out at the top and bottom edges. */}
       <div
         style={{
           position: "absolute",

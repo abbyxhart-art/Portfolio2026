@@ -34,10 +34,8 @@ const MINI_TITLES: Record<MiniCategory, (string | null)[]> = {
 };
 
 // Mobile-only: 3 of these sit side by side in place of the single
-// pill-switcher OfflineCard — each is locked to one category and just
-// cycles its own images on tap, per the Figma "Early Days" mobile redesign.
-// Label matches "Hello from SF!" (12px) for consistency across every square
-// in this row: idle reads "Tap to cycle", then shows each photo's own
+// pill-switcher OfflineCard, each locked to one category, cycling its own
+// images on tap. Idle reads "Tap to cycle", then shows each photo's own
 // caption once tapped (falling back to "Tap to cycle" if a photo has none).
 export function OfflineMiniCard({ category, className }: { category: MiniCategory; className?: string }) {
   const [index, setIndex] = useState(0);
@@ -140,7 +138,6 @@ export default function OfflineCard() {
     setIndex((i) => (i + 1) % ALL_IMAGES.length);
   }
 
-  // Single label — "Offline" at rest, current image caption on hover
   function renderLabel() {
     if (!hovered) return "Offline";
     if (index === CAFE_INDEX) return renderCafeLink();
@@ -182,7 +179,6 @@ export default function OfflineCard() {
       onMouseLeave={() => setHovered(false)}
       onClick={handleCardClick}
     >
-      {/* All images, crossfaded by click-through index */}
       {ALL_IMAGES.map((src, i) => (
         <img key={i} src={src} alt={ALL_TITLES[i] ?? ""}
           className="absolute inset-0 w-full h-full object-cover"
@@ -190,7 +186,6 @@ export default function OfflineCard() {
         />
       ))}
 
-      {/* Progressive blur */}
       <div
         className="absolute inset-x-0 top-0 h-[72px] pointer-events-none"
         style={{
@@ -200,13 +195,11 @@ export default function OfflineCard() {
           WebkitMaskImage: "linear-gradient(to bottom, black 0%, transparent 100%)",
         }}
       />
-      {/* Dark gradient overlay */}
       <div
         className="absolute inset-x-0 top-0 h-[100px] pointer-events-none"
         style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 100%)" }}
       />
 
-      {/* Caption — single line, crossfades between "Offline" and the image caption */}
       <div className="absolute top-[16px] left-[16px]">
         <p
           className="font-['Inter_Tight',sans-serif] font-regular text-[#faf9ff] text-[14px] leading-none"

@@ -1,8 +1,7 @@
 // Shared layout numbers for the mobile bottom bars — MobileMainNav's
 // permanent row and SectionNavigation's pill row are separate fixed-position
-// components, so the only way "Back to top" (SectionNavigation) reliably lines
-// up left-edge-to-left-edge with the Social Media chip (MobileMainNav) is
-// for both to be built from these same numbers.
+// components, so lining "Back to top" up with the Social Media chip requires
+// both to be built from these same numbers.
 
 // Drink illustration is drawn at 42x62 natively (see SipCupInner/EmptyCup);
 // scaled so its rendered height matches the Social Media chip's 34px height.

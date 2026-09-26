@@ -2,11 +2,9 @@ import { useEffect, useState } from "react";
 import type { RefObject } from "react";
 import icons from "../../assets/icons/icons.json";
 
-// Same glassy round pill shape as the About page's Spotify player
-// (src/app/components/about/SpotifyPlayer.tsx), but filled with the
-// surface/fill1 token (#908E99 @ 50%) instead of that component's
-// hardcoded lavender, since these sit over arbitrary video content
-// across both themes rather than one fixed dark album-art background.
+// Same glassy round pill shape as SpotifyPlayer, but filled with the
+// surface/fill1 token instead of that component's hardcoded lavender, since
+// these sit over arbitrary video content across both themes.
 function PillButton({ onClick, ariaLabel, children }: { onClick: (e: React.MouseEvent) => void; ariaLabel: string; children: React.ReactNode }) {
   const [hovered, setHovered] = useState(false);
   return (
@@ -34,10 +32,9 @@ function PillButton({ onClick, ariaLabel, children }: { onClick: (e: React.Mouse
   );
 }
 
-// Bottom-right play/pause + restart-from-beginning overlay for any <video>.
-// Self-contained: listens to the video element's own play/pause events
-// rather than tracking clicks, so it stays in sync whether playback is
-// driven by this button, autoplay, or an IntersectionObserver elsewhere.
+// Listens to the video element's own play/pause events rather than tracking
+// clicks, so it stays in sync whether playback is driven by this button,
+// autoplay, or an IntersectionObserver elsewhere.
 export default function VideoControls({ videoRef }: { videoRef: RefObject<HTMLVideoElement | null> }) {
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
@@ -75,9 +72,8 @@ export default function VideoControls({ videoRef }: { videoRef: RefObject<HTMLVi
   };
 
   return (
-    // Covers the whole video (its parent is always the video's own relative
-    // wrapper) purely to detect hover — the button cluster below is what's
-    // actually visible/positioned, this layer itself has no visuals.
+    // Covers the whole video purely to detect hover — the button cluster
+    // below is what's actually visible, this layer has no visuals of its own.
     <div
       className="absolute inset-0"
       onMouseEnter={() => setHovered(true)}

@@ -105,14 +105,12 @@ export default function Footer() {
   const gardenRef = useRef<LSystemGardenHandle>(null);
   const footerRef = useRef<HTMLElement>(null);
 
-  // Typewriter animation state
   const [phraseIdx, setPhraseIdx] = useState(0);
   const [displayText, setDisplayText] = useState(FOOTER_PHRASES[0]);
   const [isAnimating, setIsAnimating] = useState(false);
   const displayRef = useRef(FOOTER_PHRASES[0]);
   const [inView, setInView] = useState(false);
 
-  // Cursor hover state
   const [pillHovered, setPillHovered] = useState(false);
   const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
   const [copied, setCopied] = useState(false);
@@ -129,14 +127,12 @@ export default function Footer() {
     return () => window.removeEventListener("keydown", handleKey);
   }, [clearGarden]);
 
-  // Track whether footer is visible
   useEffect(() => {
     const el = footerRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          // Reset to first phrase each time footer enters view
           setPhraseIdx(0);
           displayRef.current = FOOTER_PHRASES[0];
           setDisplayText(FOOTER_PHRASES[0]);
@@ -152,7 +148,6 @@ export default function Footer() {
     return () => observer.disconnect();
   }, []);
 
-  // Cycle through phrases only when in view
   useEffect(() => {
     if (!inView) return;
     const interval = setInterval(() => {
@@ -161,7 +156,6 @@ export default function Footer() {
     return () => clearInterval(interval);
   }, [inView]);
 
-  // Typewriter effect on phrase change
   useEffect(() => {
     const target = FOOTER_PHRASES[phraseIdx];
     if (target === displayRef.current) return;
@@ -291,18 +285,15 @@ export default function Footer() {
       }}
     >
 
-      {/* Garden background — desktop only */}
       <div className="hidden md:block absolute inset-0">
         <LSystemGarden ref={gardenRef} onHasFlowers={setHasFlowers} active={open} />
       </div>
 
-      {/* Purple Gradient — mobile: recentered further below the box's own
-          bottom edge (rather than exactly on it) so the visible slice at the
-          footer's true bottom sits well inside the gradient's full-intensity
-          belly instead of right at its tapering edge. Radius widened (420px
-          -> 600px) so the belly stays visible far enough up to still glow
-          behind the fixed Casestudies Nav pill, instead of tapering to
-          nothing above it. */}
+      {/* Mobile: recentered further below the box's bottom edge (not exactly
+          on it) so the visible slice at the footer's true bottom sits inside
+          the gradient's full-intensity belly, not its tapering edge. Radius
+          widened (420px -> 600px) so it still glows behind the fixed
+          Casestudies Nav pill instead of tapering to nothing above it. */}
       <div
         className="absolute inset-x-0 bottom-0 h-[600px] pointer-events-none"
         style={{
@@ -312,12 +303,9 @@ export default function Footer() {
         }}
       />
 
-      {/* Desktop: 4 columns in a row, bottom-aligned, evenly spaced —
-          matches the Figma frame's exact x-offsets (42 / 624 / 1119 / 1603
-          on a 1728px frame), which work out to a plain justify-between. */}
+      {/* Desktop: 4 columns, bottom-aligned, evenly spaced. */}
       <div className="hidden md:flex flex-row items-end justify-between relative shrink-0 w-full">
 
-        {/* Column 1: Social pills + contact phrase */}
         <div className="flex flex-col gap-[16px] items-start shrink-0">
           <div className="flex gap-[8px] items-center shrink-0">
             {socialLinks.map((s) => (
@@ -325,7 +313,6 @@ export default function Footer() {
             ))}
           </div>
           <div className="flex flex-col gap-[8px] items-start font-['Inter_Tight',sans-serif] font-regular leading-none text-[14px]">
-            {/* Animated cycling phrase */}
             <p
               className="cursor-none select-none"
               style={{ color: "var(--color-text-primary)", minWidth: 200 }}
@@ -340,7 +327,6 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Column 2: Play around */}
         <div className="flex flex-col gap-[4px] items-start shrink-0 font-['Inter_Tight',sans-serif] font-regular leading-none text-[14px] whitespace-nowrap">
           <p style={{ color: "var(--color-text-primary)" }}>Play around!</p>
           <div className="flex gap-[4px] items-center shrink-0">
@@ -351,7 +337,6 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Column 3: Made with */}
         <div className="flex flex-col gap-[4px] items-start shrink-0 font-['Inter_Tight',sans-serif] font-regular leading-none text-[14px]">
           <p style={{ color: "var(--color-text-primary)" }}>Made with</p>
           <p style={{ color: "var(--color-text-secondary)" }}>
@@ -390,7 +375,6 @@ export default function Footer() {
 
       {hasFlowers && <ClearGardenButton onClick={clearGarden} />}
 
-      {/* Custom cursor tooltip */}
       {pillHovered && (
         <div
           style={{

@@ -9,7 +9,7 @@ import aixelsVideo from "../../assets/project/aixels/Aixels_1920x960_29.99fps.mp
 import gmVideo from "../../assets/project/gentlemonster/gentlemonster-cover-01.mp4";
 import figbuildVideo from "../../assets/project/figbuild/figbuild-cover-01.mp4";
 import capitolVideo from "../../assets/project/capitol/Demo_1920x960_V1.mp4";
-import texasIdVideo from "../../assets/project/texasid/FullPrototype_1200x600_30fps.mp4";
+import texasIdVideo from "../../assets/project/texasid/texasid-cover-01.mp4";
 import gentlemonsterCover from "../../assets/project/gentlemonster/gentlemonster-cover.jpg";
 import capitolCover from "../../assets/project/capitol/captiol-cover.jpg";
 import figbuildCover from "../../assets/project/figbuild/figbuild-cover.jpg";
@@ -19,9 +19,8 @@ import texasIdCover from "../../assets/project/texasid/texid-cover.jpg";
 import MobileCasestudyNav from "../components/layout/MobileCasestudyNav";
 import { NAV_TOP_REST } from "../navPosition";
 
-// Fires `onComplete` once a two-key sequence (e.g. "c" then "v") is typed in
-// order, anywhere on the page — mirrors the keycap badges the masthead's
-// shortcut buttons display below.
+// Fires `onComplete` once `first` then `second` are typed in order, anywhere
+// on the page — mirrors the keycap badges the shortcut buttons display.
 function useKeySequence(first: string, second: string, onComplete: () => void) {
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -114,48 +113,26 @@ const CARD_DATA: CardData[] = [
   },
 ];
 
-// Shared "title lives inside the card" header -- Figma node 5745:642
-// ("Image"): a logo-tile slot beside a title/description column, both 24px
-// inset from the card's top-left corner. `showFigmaLogo` swaps the empty
-// reserved-slot placeholder for a fixed 40x40 black tile with the Figma
-// brand mark -- on for every real casestudy card, off for row 3's blank
-// placeholder tiles (nothing to mark yet). Used by every
-// card in the grid (StyledCard's Gentle Monster hero card and every
-// EditorialGridTile) so the title treatment -- and the read-time animation
-// -- is identical everywhere. Title and description share the body/default
-// text style (size and weight both), told apart only by color -- title is
-// #fff, description sits at 80% opacity. Both description and the
-// hover-fade read-time below it are
-// text/primary at 80% opacity (not a flat text/secondary color) -- read-time
-// keeps its own smaller size and sits left-aligned with title/description
-// as a third stacked line in the same column, rather than an indented row
-// offset to clear the logo tile beside them.
+// Shared "title lives inside the card" header, reused by both StyledCard's
+// hero card and every EditorialGridTile so the treatment is identical
+// everywhere. `showFigmaLogo` swaps the empty reserved-slot placeholder for
+// a fixed 48x48 tile with the brand mark.
 function CardTitleBlock({ title, description, readTime, hovered, showFigmaLogo = false, brandIcon }: { title: string; description?: string; readTime?: string; hovered?: boolean; showFigmaLogo?: boolean; brandIcon?: { viewBox?: string; d?: string; background: string; transform?: string; letter?: string } }) {
   const secondaryTextColor = "rgba(252, 251, 255, 0.55)"; // --color-text-primary at 55%, shared by description and read-time
   return (
-    <div style={{ position: "absolute", top: 16, left: 16, right: 16, display: "flex", flexDirection: "column", gap: 2 }}>
-      {/* This row holds only the logo + title/description -- read-time
-          (when the logo is the fixed-size Figma tile) renders as a separate
-          line below instead of a third child in the column here, so the
-          tile centers (alignItems: "center") against just title+description
-          instead of stretching to match a taller column that includes
-          read-time too. Non-figma cards keep the original single-row
-          layout (alignItems: "stretch") since their placeholder tile relies
-          on stretching to the full column, read-time included. */}
+    <div style={{ position: "absolute", top: 16, left: 16, right: 16, display: "flex", flexDirection: "column", gap: 6 }}>
+      {/* Figma-tile cards render read-time as a separate line below (so the
+          tile centers against just title+description); non-figma cards keep
+          it in this row so their placeholder tile stretches to match. */}
       <div style={{ display: "flex", alignItems: showFigmaLogo ? "center" : "stretch", gap: 16 }}>
         {showFigmaLogo ? (
-          /* Figma brand mark -- a fixed 40x40 surface/primary tile.
-             Uses icons.json's own viewBox (0 0 24 24) unmodified -- the
-             glyph itself just sits off-center within that box (bounding
-             box x:[0.75,14.75], y:[0.75,21.75], not symmetric around the
-             24x24 center), so instead of cropping the viewBox, the path's
-             own transform recenters its bounding-box center (7.75, 11.25)
-             onto the viewBox's actual center (12, 12) -- a (4.25, 0.75)
-             shift. */
-          <div style={{ width: 40, height: 40, borderRadius: 8, background: brandIcon ? brandIcon.background : "#4E4AFD", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          /* icons.json's figma glyph sits off-center in its own 24x24
+             viewBox (bounding box x:[0.75,14.75], y:[0.75,21.75]) — the path
+             transform below recenters it rather than cropping the viewBox. */
+          <div style={{ width: 48, height: 48, borderRadius: 8, background: brandIcon ? brandIcon.background : "#4E4AFD", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
             {brandIcon ? (
               brandIcon.letter ? (
-                <span style={{ fontFamily: "'SF Pro Display', sans-serif", fontSize: 18, fontWeight: 600, lineHeight: 1, color: "#fff" }}>
+                <span style={{ fontFamily: "'SF Pro Display', sans-serif", fontSize: 22, fontWeight: 600, lineHeight: 1, color: "#fff" }}>
                   {brandIcon.letter}
                 </span>
               ) : brandIcon.d ? (
@@ -170,17 +147,13 @@ function CardTitleBlock({ title, description, readTime, hovered, showFigmaLogo =
             )}
           </div>
         ) : (
-          /* Logo tile -- reserved slot for a future per-project mark, not
-             wired up yet. Square (aspect-ratio: 1/1), height stretched to
-             match the title+description+read-time column's own height
-             (align-items: stretch above) with width following from that
-             via the aspect ratio. */
+          /* Reserved slot for a future per-project mark, not wired up yet. */
           <div style={{ aspectRatio: "1 / 1", borderRadius: 8, background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.16)", flexShrink: 0 }} />
         )}
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 0, minWidth: 0, maxWidth: "min(480px, 100%)" }}>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 4, minWidth: 0, maxWidth: "min(480px, 100%)" }}>
           <p style={{ margin: 0, color: "#fff", fontSize: "var(--typography-body-default-font-size)", fontWeight: "var(--typography-body-default-font-weight)", lineHeight: 1.4 }}>{title}</p>
           {description && (
-            <p style={{ margin: 0, marginTop: -2, color: secondaryTextColor, fontSize: "var(--typography-body-default-font-size)", fontWeight: 400, lineHeight: 1.4 }}>
+            <p style={{ margin: 0, color: secondaryTextColor, fontSize: "var(--typography-body-default-font-size)", fontWeight: 400, lineHeight: 1.4 }}>
               {description}
             </p>
           )}
@@ -204,15 +177,14 @@ function CardTitleBlock({ title, description, readTime, hovered, showFigmaLogo =
           )}
         </div>
       </div>
-      {/* Read-time, Figma-tile cards only -- a separate line below the row
-          above, marginLeft matched to that row's fixed 40px tile + 16px gap
-          so it still lands flush under title/description's left edge. */}
+      {/* marginLeft matches the tile's 48px width + 16px gap above, so this
+          still lands flush under title/description's left edge. */}
       {showFigmaLogo && readTime && (
         <motion.p
           animate={hovered ? "visible" : "hidden"}
           initial="hidden"
           variants={{ visible: { transition: { staggerChildren: 0.03 } }, hidden: {} }}
-          style={{ margin: 0, marginLeft: 56, color: secondaryTextColor, fontSize: 12, fontWeight: 400, lineHeight: 1.4, whiteSpace: "nowrap" }}
+          style={{ margin: 0, marginLeft: 64, color: secondaryTextColor, fontSize: 12, fontWeight: 400, lineHeight: 1.4, whiteSpace: "nowrap" }}
         >
           {readTime.split("").map((char, i) => (
             <motion.span
@@ -229,13 +201,9 @@ function CardTitleBlock({ title, description, readTime, hovered, showFigmaLogo =
   );
 }
 
-// StyledCard is only ever used for CARD_DATA[0] (Gentle Monster) now, as
-// row 1's standalone full-width hero card -- HERO_ROW_HEIGHT (below) matches
-// row 2/3's own cell height. On mobile there's no `height`
-// at all: the video renders at its own natural size (position: static,
-// height: auto) instead of being cover-cropped into a fixed box, so it
-// keeps its real aspect ratio rather than being forced into a shape tuned
-// for desktop's 3-column grid.
+// Only ever used for CARD_DATA[0] (Gentle Monster), as row 1's standalone
+// full-width hero card. On mobile there's no `height` — the video renders at
+// its natural size instead of being cover-cropped into desktop's fixed box.
 function StyledCard({ initialHovered = false, onInitialLeave, data, isMobile = false, showFigmaLogo, brandIcon }: { initialHovered?: boolean; onInitialLeave?: () => void; data: CardData; isMobile?: boolean; showFigmaLogo?: boolean; brandIcon?: { viewBox?: string; d?: string; background: string; transform?: string; letter?: string } }) {
   const [hovered, setHovered] = useState(initialHovered);
   const initialHoverActive = useRef(initialHovered);
@@ -278,40 +246,23 @@ function StyledCard({ initialHovered = false, onInitialLeave, data, isMobile = f
   );
 }
 
-// Shared gutter for the editorial grid below (row-to-row and column-to-
-// column) so every gap in the system — vertical and horizontal — matches.
 const GRID_GUTTER = 16;
 
-// Row 1 (Gentle Monster) matches row 2/3's own height: a 1/3-width cell is
-// GRID_CELL_ASPECT_RATIO (3/4) tall relative to its own width, so this
-// derives the same height from the full-width row's content width (viewport
-// minus the page's 24px side padding, minus the two 16px gutters a 1/3 cell
-// sits between) instead of hardcoding a separate value that could drift out
-// of sync with the grid below.
+// Row 1 (Gentle Monster) matches row 2/3's own height: derives that height
+// from the full-width row's own content width (viewport minus side padding
+// and gutters) rather than hardcoding a value that could drift out of sync.
 const HERO_ROW_HEIGHT = `calc((100vw - ${24 * 2 + GRID_GUTTER * 2}px) * 4 / 9)`;
 
-// Base unit for rows 2/3's grid: every 1/3-width cell is exactly a 300x400
-// (3:4) box. A 2/3-width cell (Capitol) gets no aspect-ratio of its own --
-// it's left to CSS Grid's default `align-items: stretch`, which fills it to
-// match whatever height the row's 1/3 cells establish. That's deliberate:
-// a fixed aspect-ratio for the 2/3 cell would have to bake in GRID_GUTTER's
-// exact px value to land on the same height as a 300x400 cell (width scales
-// 2x + one gap, but height should only scale by the gap-free 2x), which
-// drifts at any viewport width other than the one it was tuned for. Letting
-// it stretch is exact at every width instead of merely close.
+// Every 1/3-width cell in rows 2/3 is a 300x400 (3:4) box. The 2/3-width
+// cell (Capitol) gets no aspect-ratio of its own — left to CSS Grid's
+// default `align-items: stretch` to match the 1/3 cells' height exactly at
+// any viewport width, rather than baking in GRID_GUTTER's exact px value.
 const GRID_CELL_ASPECT_RATIO = "3 / 4";
 
-// Editorial grid tile -- a bare image/video block (no card padding or
-// hover-expand frame, unlike the old StyledCard) whose title sits inside
-// the card via the same CardTitleBlock treatment as the Gentle Monster hero
-// card (Figma node 5745:642), instead of a caption below the media. Reused
-// for every cell in the rows-2/3 grid, so a tile's look never depends on
-// which column span it happens to be sitting in. On mobile, media falls
-// back to its own natural aspect ratio (position: static, height: auto)
-// instead of being cover-cropped into a fixed box -- or, if there's no
-// media at all (Row 3's blank cells), a fixed 3:4 placeholder ratio, since
-// there's no intrinsic ratio to fall back to. `video`/`cover`/`onSelect`
-// are all optional so the same component can render those blank cells too.
+// A bare image/video block (no card padding/hover-expand frame, unlike
+// StyledCard) reused for every cell in the rows-2/3 grid. `video`/`cover`/
+// `onSelect` are optional so this also renders Row 3's blank placeholder
+// cells.
 function EditorialGridTile({ video, cover, title, description, readTime, aspectRatio, isMobile, onSelect, showFigmaLogo, brandIcon }: { video?: string; cover?: string; title: string; description?: string; readTime?: string; aspectRatio?: string; isMobile?: boolean; onSelect?: () => void; showFigmaLogo?: boolean; brandIcon?: { viewBox?: string; d?: string; background: string; transform?: string; letter?: string } }) {
   const [hovered, setHovered] = useState(false);
   const mediaStyle = !isMobile
@@ -325,13 +276,10 @@ function EditorialGridTile({ video, cover, title, description, readTime, aspectR
       style={{
         position: "relative",
         width: "100%",
-        // Capitol (the 2/3 cell) is passed no `aspectRatio` at all, relying
-        // on the grid's own `align-items: stretch` to size its *wrapper*
-        // to the row's height (see the render below). But this div's own
-        // content is entirely absolutely-positioned, so without an
-        // explicit height it has zero intrinsic size of its own and
-        // collapses to nothing even inside a correctly-stretched wrapper --
-        // height: 100% is what actually makes it fill that wrapper.
+        // Capitol (no aspectRatio) relies on the grid stretching its
+        // wrapper to the row's height, but this div's content is entirely
+        // absolutely-positioned — without height:100% it has no intrinsic
+        // size and collapses even inside a correctly-stretched wrapper.
         height: !isMobile && !aspectRatio ? "100%" : undefined,
         aspectRatio: !isMobile ? aspectRatio : (!video && !cover ? GRID_CELL_ASPECT_RATIO : undefined),
         backgroundColor: "#35353b",
@@ -350,64 +298,41 @@ function EditorialGridTile({ video, cover, title, description, readTime, aspectR
   );
 }
 
-// Bar fades from white to the same gray as the card's own hover-frame
-// background (--color-surface-layer1) as it dissolves. Hardcoded rather than
-// var(...) since framer-motion can't interpolate raw custom-property
-// references — same reason ThemeContext.tsx duplicates SURFACE_PRIMARY as a
-// literal. Site is dark-only right now (light mode's toggle is off); keep in
-// sync with tokens.css's dark values if that ever changes.
+// Hardcoded rather than var(...) since framer-motion can't interpolate raw
+// custom-property references. Site is dark-only right now; keep in sync
+// with tokens.css's dark values if that ever changes.
 const BAR_COLOR_LOADING = "#FAF9FF"; // --color-text-primary, dark
 const BAR_COLOR_FADE = "rgba(46,45,50,0.9)"; // --color-surface-layer1, dark
 
-// How "thick" the hero card is treated as, in px, for the loading-bar phase.
 // A flat (zero-thickness) plane rotated to near-90° under CSS perspective
-// doesn't foreshorten evenly — the pivot edge stays full width while the far
-// edge recedes in Z and gets perspective-scaled down, so the sliver you'd
-// see is a tapered trapezoid, not a clean rectangle. Giving the card a real
-// box thickness sidesteps that: the loading "bar" is a separate face
-// (EDGE_THICKNESS tall) pre-rotated 90° in local space so the group's own
-// rotation cancels it out near rotateX -90 — it's viewed dead-on, not at a
-// raking angle, so it renders as a clean rectangle instead of a taper.
+// foreshortens unevenly into a tapered trapezoid, not a clean rectangle.
+// Giving the card a real box thickness sidesteps that — the loading "bar"
+// is a separate face, pre-rotated 90° in local space, viewed dead-on when
+// closed instead of at a raking angle.
 const CARD_EDGE_THICKNESS = 4;
 
-// How long the card's loading bar holds its initial flat-growth phase
-// before it starts flipping open (see RevealCard's rotateX delay below).
+// How long the card's loading bar holds its flat-growth phase before it
+// starts flipping open (see RevealCard's rotateX delay below).
 const BAR_FLAT_DURATION = 0.4;
-// The card's own reveal (rotateX unfold, below) takes this long. Name
-// plate/subtext/LinkedIn all start fading in the moment it begins and fade
-// over this same duration, landing together with the reveal's own end.
+// The reveal (rotateX unfold) duration — name plate/subtext/LinkedIn fade in
+// over this same span, landing together with the reveal's own end.
 const CARD_REVEAL_DURATION = 1.2;
-// Mirrors MainNavigation.tsx's own BALL_EXPAND_DURATION (a separate file
-// this task doesn't otherwise touch) — kept in sync by hand. Used by
-// Masthead's INTRO_START_DELAY to time Introduction's start off how long
-// the nav's own morph actually takes, not the card reveal.
+// Mirrors MainNavigation.tsx's own BALL_EXPAND_DURATION — kept in sync by
+// hand. Times Masthead's Introduction start off the nav morph, not the card.
 const NAV_BALL_EXPAND_DURATION = 0.5;
-// Standard "easeInOutCubic" — a punchier, more pronounced cubic ease-in-out,
-// used only for the reveal ensemble above (card flip, hero-group rise, and
-// the chrome that lands with them).
 const CARD_REVEAL_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
 
 // Each card is a thin 3D box with two faces sharing one rotateX timeline: an
-// edge face (the bar) and the real card content as the front face. Closed
-// (rotateX ~-90°), the edge face faces the camera dead-on and reads as the
-// bar; open (rotateX 0°), the front face does. Only one face is ever meant
-// to be visible at a time, and which one is just a function of the same
-// rotation both share — so the bar isn't handing off to the card, it's the
-// same box the whole time, seen from a different side. transformOrigin is
-// pinned to the left edge (rather than centered) so both the bar's own
-// growth and the flip's pivot read as loading left-to-right instead of
-// expanding outward from the middle.
+// edge face (the bar) and the real card content as the front face. Only one
+// is ever visible, as a function of the same shared rotation — the bar isn't
+// handing off to the card, it's the same box seen from a different side.
 function RevealCard({ start, revealed, children }: { start: boolean; revealed: boolean; children: ReactNode }) {
   return (
     <div style={{ perspective: "1200px", perspectiveOrigin: "0% 0%" }}>
-      {/* scaleX and rotateX are each ONE continuous tween triggered once by
-          `start`, not a phase machine re-triggering a fresh animation
-          partway through — that restart (plus rotateX's old ease, which had
-          a fast initial ramp rather than a true zero-velocity start) is what
-          read as "loading bar, [snap], card" instead of one motion.
-          rotateX's own `delay` is what holds it flat for the bar's full
-          width-growth before it starts easing open, all inside a single
-          tween. */}
+      {/* scaleX and rotateX are each ONE continuous tween, not a phase
+          machine re-triggering partway through — a restart there read as
+          "loading bar, [snap], card" instead of one motion. rotateX's
+          `delay` holds it flat for the bar's growth before easing open. */}
       <motion.div
         initial={{ scaleX: 0, rotateX: -89.5 }}
         animate={{ scaleX: start ? 1 : 0, rotateX: start ? 0 : -89.5 }}
@@ -417,13 +342,10 @@ function RevealCard({ start, revealed, children }: { start: boolean; revealed: b
         }}
         style={{ position: "relative", transformStyle: "preserve-3d", transformOrigin: "top left" }}
       >
-        {/* Front face — the real card, pushed forward by half the box's
-            thickness. Hidden via opacity rather than left to
-            backface-visibility: at rotateX -89.5 it hasn't crossed the 90°
-            cutoff that would cull it, so left alone it would render as the
-            same tapered sliver the edge face exists to avoid, doubled up
-            underneath it. Fades in with a delay so it only becomes visible
-            once the box is already mostly open. */}
+        {/* Front face. Hidden via opacity rather than backface-visibility:
+            at rotateX -89.5 it hasn't crossed the 90° cull cutoff, so left
+            alone it would render as the same tapered sliver the edge face
+            exists to avoid, doubled up underneath it. */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: revealed ? 1 : 0 }}
@@ -433,15 +355,9 @@ function RevealCard({ start, revealed, children }: { start: boolean; revealed: b
           {children}
         </motion.div>
 
-        {/* Edge face — the box's actual top edge, a real flat surface
-            pre-rotated 90° in local space so the group's rotation cancels it
-            out right when the group is closed. That's what keeps it a clean
-            rectangle instead of a raking near-90° view of a zero-thickness
-            plane: it's only ever seen dead-on (closed) or rotating away
-            (opening), never held at an oblique angle. Fades white -> gray in
-            the tail of the bar's own growth (delay tuned to land exactly as
-            BAR_FLAT_DURATION ends), so it's already gray by the time
-            the unfold starts, rather than fading mid-rotation. */}
+        {/* Edge face — pre-rotated 90° in local space so the group's own
+            rotation cancels it out while closed. Fades white -> gray timed
+            to land exactly as BAR_FLAT_DURATION ends, not mid-rotation. */}
         <motion.div
           initial={{ backgroundColor: BAR_COLOR_LOADING }}
           animate={{ backgroundColor: start ? BAR_COLOR_FADE : BAR_COLOR_LOADING }}
@@ -464,27 +380,18 @@ function RevealCard({ start, revealed, children }: { start: boolean; revealed: b
 
 function IntroCard({ data, isMobile, start, onReveal }: { data: CardData; isMobile: boolean; start: boolean; onReveal: () => void }) {
   const [staysHovered, setStaysHovered] = useState(true);
-  // True once the unfold (rotateX) actually begins — BAR_FLAT_DURATION
-  // after `start`, matching where the single continuous scaleX/rotateX track
-  // in RevealCard crosses from "still a flat bar" into "now visibly
-  // opening". Driven by a timer rather than onAnimationComplete because that
-  // track is one uninterrupted animation (see RevealCard) that never
-  // re-triggers partway through, so there's no natural JS callback at that
-  // internal crossover.
+  // True once the unfold (rotateX) actually begins, BAR_FLAT_DURATION after
+  // `start`. Driven by a timer rather than onAnimationComplete since the
+  // scaleX/rotateX track (RevealCard) is one uninterrupted tween with no JS
+  // callback at that internal crossover.
   const [revealed, setRevealed] = useState(false);
 
-  // Kicks off the instant the hero headline above starts expanding (Figma's
-  // "Home Page Start"/"Middle" intro) — same trigger, same
-  // BAR_FLAT_DURATION, so both land their own end at the same moment.
   useEffect(() => {
     if (!start) return;
     const t = setTimeout(() => setRevealed(true), BAR_FLAT_DURATION * 1000);
     return () => clearTimeout(t);
   }, [start]);
 
-  // Nav/name-plate/subtext start fading in the instant the card begins its
-  // reveal — their own duration is tuned to land at the same moment the
-  // reveal itself finishes, so everything ends together.
   useEffect(() => {
     if (revealed) onReveal();
   }, [revealed, onReveal]);
@@ -515,112 +422,115 @@ function SocialIcon({ icon, viewBox }: { icon: { viewBox: string; paths: { d: st
   );
 }
 
-// Masthead lands MASTHEAD_TOP below the viewport's top edge, roughly
-// matching the nav's own resting top (NAV_TOP_REST) plus half its row
-// height, so its text baseline reads level with "Home"/"Lab"/"About" in
-// the nav beside it. Now that the masthead is position: fixed (see below),
-// this is also its clearance from the viewport, not just from a scrolling
-// parent.
-const MASTHEAD_TOP = NAV_TOP_REST + 12;
+// Masthead lands MASTHEAD_TOP below the viewport's top edge — equal to
+// NAV_TOP_REST so its text's top line lands flush with the nav pill's own
+// top edge, rather than matching its baseline.
+const MASTHEAD_TOP = NAV_TOP_REST;
 
-// Figma node 5839:3004 "Top Screen": every section's 2nd row starts exactly
-// MASTHEAD_ROW below that section's own top, regardless of how tall its
-// row 1 content happens to be — each row 1 sits in its own fixed-height
-// slot (row1Style, below) rather than being spaced by a gap computed from
-// its own content, which is what keeps every section's row 2 landing on
-// the same line as its neighbors'.
-const MASTHEAD_ROW = 50;
-// Figma states 98px for its tallest sections (Introduction/Experience), but
-// Introduction's subtitle here is long enough to wrap past what Figma's
-// flat mock assumed — padded well past 98 so the intro card below always
-// clears it regardless of exactly how many lines that wraps to.
+// Every section's 2nd row starts exactly MASTHEAD_ROW below that section's
+// own top — each row 1 sits in its own fixed-height slot (row1Style, below)
+// instead of a gap computed from content. Sized to the tallest thing any
+// section puts in that slot — Introduction's name line — via the
+// type scale itself, rather than a flat px guess that could fall short.
+const MASTHEAD_ROW = "calc(var(--typography-body-default-font-size) * var(--typography-body-default-line-height) * 2)";
+// Pre-measurement estimate of the masthead's own content height, used only
+// as the intro card's marginTop for the very first paint, before Masthead's
+// ResizeObserver (onContentHeight) reports the real, viewport-dependent
+// height.
 const MASTHEAD_CONTENT_HEIGHT = 140;
 const MASTHEAD_BOTTOM_PAD = 24;
-// Total fixed masthead height — content below it needs at least this much
-// clearance so it doesn't sit underneath the fixed masthead.
-const MASTHEAD_HEIGHT = MASTHEAD_TOP + MASTHEAD_CONTENT_HEIGHT + MASTHEAD_BOTTOM_PAD;
+// Masthead grid's side padding — same as the card grid below.
+const GRID_SIDE_PAD = 24;
+// Space between Experience and the Next year block when it stacks below.
+const NEXTYEAR_STACKED_GAP = 24;
 
-// Multi-line labels use a `lineHeight: 0` wrapper around per-line <p>s
-// (each given their own explicit line-height, margins zeroed) rather than
-// a single <p> with <br /> — the same technique Figma itself uses for every
-// multi-line label in the masthead. A <br />-joined paragraph left a
-// visibly larger gap between its two lines than this (the extra
-// half-leading a zero-line-height wrapper cancels out). Module-level (not
-// local to Masthead) so IntroductionReveal, a separate component below,
-// can share them too.
-const stackStyle: CSSProperties = { lineHeight: 0 };
-const lineStyle: CSSProperties = { margin: 0, lineHeight: 1.3 };
-// Row 1 of every masthead section sits in its own fixed-height slot, so
-// row 2 — regardless of how tall row 1's own content turns out to be —
-// always starts at exactly MASTHEAD_ROW.
+// Multi-line labels use per-line <p>s (each given an explicit line-height,
+// margins zeroed) rather than a single <p> with <br />.
+const lineStyle: CSSProperties = { margin: 0, lineHeight: "var(--typography-body-default-line-height)" };
 const row1Style: CSSProperties = { height: MASTHEAD_ROW };
 
-// Introduction/Experience's shared letter-by-letter reveal timing (see
-// useLineRevealAnimation).
+// Experience rows sit 28px apart (Figma: 16px leading-none lines, 12px gap).
+// Lines keep the body line-height (24px) instead of leading-none so
+// SplitText's overflow-hidden line masks don't clip descenders — the 4px gap
+// makes up the rest of the 28px pitch.
+const EXPERIENCE_ROW_GAP = 4;
+// Two rows tall (56px) — "Earlier" and the Introduction's lines start level
+// with the first earlier-years row.
+const EXPERIENCE_ROW1_SLOT = `calc(${MASTHEAD_ROW} + ${EXPERIENCE_ROW_GAP * 2}px)`;
+const experienceListStyle: CSSProperties = { display: "flex", flexDirection: "column", gap: EXPERIENCE_ROW_GAP };
+// Figma: rows start 78px in; their right-aligned years end 365px in.
+const EXPERIENCE_LABEL_COLUMN_WIDTH = 78;
+const EXPERIENCE_ROW_WIDTH = 287;
+// Years sit inside their own row (baseline-aligned) so they can't drift off
+// it, but reveal on the Earlier toggle rather than with the row's text — the
+// class lets the row reveals skip them and ExperienceReveal pick them up.
+const EXPERIENCE_YEAR_CLASS = "experience-year";
+const experienceRowStyle: CSSProperties = {
+  display: "flex",
+  alignItems: "baseline",
+  justifyContent: "space-between",
+  width: EXPERIENCE_ROW_WIDTH,
+};
+const yearStyle: CSSProperties = {
+  margin: 0,
+  fontSize: "var(--typography-label-default-font-size)",
+  lineHeight: 1,
+  color: "var(--color-text-tertiary)",
+};
+
+// "Role / Company — year": role primary, slash light, company secondary,
+// 4px apart; year tertiary, right-aligned.
+function ExperienceLine({ role, company, year }: { role: string; company: string; year: string }) {
+  return (
+    <div style={experienceRowStyle}>
+      <p style={lineStyle}>
+        <span style={{ color: "var(--color-text-primary)" }}>{role}</span>
+        <span style={{ color: "var(--color-text-light)", margin: "0 4px" }}>/</span>
+        <span style={{ color: "var(--color-text-secondary)" }}>{company}</span>
+      </p>
+      <p className={EXPERIENCE_YEAR_CLASS} style={yearStyle}>
+        {year}
+      </p>
+    </div>
+  );
+}
+
 const LETTER_DURATION = 0.3;
 const LETTER_STAGGER = 0.015;
 const LINE_STAGGER = 0.06;
 const LETTER_START_ROTATION = 10;
 const LETTER_EASE = "power4.out";
 
-// Sequencing between the nav's own ball-into-pill morph and the masthead's
-// reveals: nav starts essentially immediately (see Home()'s nav-morph
-// effect), Introduction starts INTRO_START_DELAY after that — nav's own
-// duration minus 100ms, so Introduction begins while the nav morph is
-// still finishing rather than waiting for it — Experience starts
-// EXPERIENCE_TRAIL_MS after Introduction (both counted from the same
-// INTRO_START_DELAY point), so it trails just slightly rather than
-// waiting for Introduction to nearly finish. The shortcut buttons + Next
-// year are still keyed off Experience's own *actual* GSAP timeline
-// duration at runtime (see Masthead's handleExperienceDuration) rather
-// than a fixed trail — NEXTYEAR_LEAD_MS before Experience's own reveal
-// ends, since unlike the fixed Introduction/Experience gap, guessing a
-// fixed offset here would drift with how Experience's own content happens
-// to size at the current viewport width.
+// Introduction starts INTRO_START_DELAY after the nav morph begins (its
+// duration minus 100ms, so Introduction begins while the morph is still
+// finishing). Experience trails Introduction by a fixed EXPERIENCE_TRAIL_MS.
+// The shortcut buttons + Next year, by contrast, are keyed off Experience's
+// own *actual* GSAP timeline duration at runtime (handleExperienceDuration)
+// — NEXTYEAR_LEAD_MS before it ends — since a fixed offset would drift with
+// how Experience's content happens to size at the current viewport width.
 const INTRO_START_DELAY = NAV_BALL_EXPAND_DURATION - 0.1;
 const EXPERIENCE_TRAIL_MS = 50;
 const NEXTYEAR_LEAD_MS = 425;
 
-// Splits every <p> inside containerRef into lines (each auto-masked by
-// SplitText's `overflow: hidden` wrapper) and, within each line, into
-// individual characters, then reveals them with the masthead's shared
-// letter-by-letter animation (see the timing constants above). Every
-// character starts translated fully below its own mask (yPercent: 100,
-// hidden), rotated LETTER_START_ROTATION degrees, and transparent; each
-// rises, un-rotates, and fades in, staggered left-to-right within its line
-// (LETTER_STAGGER) and line-to-line (LINE_STAGGER, layered on top so line 2
-// starts while line 1 is still mid-reveal rather than waiting for it to
-// finish). GSAP + SplitText (bundled free with GSAP 3.13+) rather than
-// hand-splitting into spans, since SplitText's line detection is wrap-aware
-// — several of the lines using this wrap across multiple rendered lines
-// depending on viewport width, and only a real per-rendered-line
-// measurement (not a per-<p> assumption) keeps each line's mask sized and
-// positioned correctly.
+// Splits every <p> inside containerRef into lines then characters (GSAP
+// SplitText, whose line detection is wrap-aware — plain per-<p> splitting
+// isn't, and several of these lines wrap depending on viewport width), and
+// reveals them staggered (LETTER_STAGGER within a line, LINE_STAGGER
+// layered across lines).
 //
-// Every component that calls this must be wrapped in memo and isolated
-// from any state that isn't `show` itself (see IntroductionReveal and
-// ExperienceTitleText/ExperienceListText below for the pattern) — SplitText
-// mutates the DOM directly (replacing the plain text with its own
-// line/char markup), and if React re-rendered these <p> tags afterward for
-// an unrelated reason, reconciliation would reset them back to plain text,
-// undoing the split. This was the exact bug an earlier, non-isolated
-// version of this reveal hit: any unrelated state change nearby (a hover, a
-// scroll-driven prop) re-rendered the split subtree and reset it to hidden.
-// onTimelineReady, if given, fires once with the built timeline's own total
-// duration (seconds) — used by Masthead to schedule the shortcut buttons +
-// Next year NEXTYEAR_LEAD_MS before Experience's *actual* reveal ends,
-// since that depends on SplitText's runtime line/char count, not a fixed
-// guess (Introduction -> Experience, by contrast, is a fixed trail —
-// EXPERIENCE_TRAIL_MS — not tied to a reported duration at all). Not
-// listed in the effect's deps — this is a one-shot reveal keyed only on
-// `show`, and the callback identity is expected to stay stable (memoized
-// with useCallback by the caller) for exactly that reason.
-// Module-level so every caller shares one fetch, and so it can be kicked
-// off well before any of them actually needs it (see preloadGsapModules
-// and its call in Masthead) — otherwise the dynamic import's own
-// fetch-and-parse time lands *after* the reveal's start delay instead of
-// overlapping it, which was adding a visible extra gap on top of
-// INTRO_START_DELAY before anything appeared.
+// Every caller must be wrapped in memo and isolated from any state besides
+// `show` (see IntroductionReveal/ExperienceTitleText/ExperienceListText) —
+// SplitText mutates the DOM directly, and an unrelated re-render would have
+// React reconciliation reset it back to plain text, undoing the split.
+// onTimelineReady, if given, fires once with the built timeline's total
+// duration — used to schedule the shortcut buttons + Next year relative to
+// Experience's *actual* reveal length, not a fixed guess. Its identity must
+// stay stable (useCallback by the caller) since it's not in the effect's
+// deps.
+// Module-level so every caller shares one fetch, and callers can kick it off
+// before they actually need it (see Masthead) so the dynamic import's own
+// fetch-and-parse time overlaps the reveal's start delay instead of adding
+// to it.
 let gsapModulesPromise: Promise<[typeof import("gsap"), typeof import("gsap/SplitText")]> | null = null;
 function preloadGsapModules() {
   gsapModulesPromise ??= Promise.all([import("gsap"), import("gsap/SplitText")]);
@@ -634,7 +544,7 @@ function useLineRevealAnimation(
 ) {
   useEffect(() => {
     if (!show || !containerRef.current) return;
-    const paragraphs = containerRef.current.querySelectorAll("p");
+    const paragraphs = containerRef.current.querySelectorAll(`p:not(.${EXPERIENCE_YEAR_CLASS})`);
     let cancelled = false;
     let ctx: { revert: () => void } | undefined;
     let split: { revert: () => void } | undefined;
@@ -647,28 +557,17 @@ function useLineRevealAnimation(
           mask: "lines",
           charsClass: "char",
         });
-        // SplitText's own line-wrap detection is measured on the ORIGINAL
-        // text; the char spans that replace it can sum to a fractionally
-        // different width (font kerning/sub-pixel rounding), occasionally
-        // making a line's last word just barely re-wrap a second time
-        // *inside* its own mask — which, since the mask isn't height-
-        // constrained, silently grows to fit that extra row and visually
-        // overlaps the next line's mask right below it. Forcing each mask
-        // to a single row closes that gap: by definition every mask is
-        // already exactly one detected line, so nothing legitimate should
-        // ever need to wrap inside one.
+        // SplitText's line-wrap detection is measured on the original text;
+        // the char spans that replace it can sum to a fractionally different
+        // width and re-wrap a second time inside their own (unconstrained)
+        // mask, overlapping the next line. Forcing nowrap closes that gap.
         (split as unknown as { masks: HTMLElement[] }).masks.forEach(mask => {
           mask.style.whiteSpace = "nowrap";
         });
-        // The container starts at opacity: 0 (see each caller's own root
-        // style) specifically so there's nothing to reveal here: without
-        // this, the plain, not-yet-split text would already be fully
-        // visible the moment the container's own (separate, faster)
-        // opacity fade finishes — SplitText only replaces it with the
-        // hidden-by-default char spans once this dynamic import resolves,
-        // which is slower. Flipping it back on right here, in the same
-        // tick the split/timeline are actually ready, means visible text
-        // and "ready to animate" always happen together.
+        // Container starts at opacity:0 (each caller's root style) so the
+        // plain, not-yet-split text never flashes visible before SplitText's
+        // hidden-by-default char spans are ready — flip it back on here, the
+        // same tick the split/timeline are actually ready.
         containerRef.current!.style.opacity = "1";
         const tl = gsap.timeline();
         (split as unknown as { lines: HTMLElement[] }).lines.forEach((line, i) => {
@@ -702,20 +601,16 @@ const IntroductionReveal = memo(function IntroductionReveal({ show }: { show: bo
   useLineRevealAnimation(containerRef, show);
 
   return (
-    // Starts invisible — see useLineRevealAnimation's own comment on why —
-    // and stays that way until SplitText/GSAP are actually ready to
-    // reveal it properly, rather than briefly showing the plain,
-    // not-yet-split text first. Safe as a plain style prop (not fought by
-    // React re-renders) since this component is memoized on stable props
-    // and, having no state of its own, never re-renders after mount.
     <div ref={containerRef} style={{ transform: "translateX(3px)", opacity: 0 }}>
-      <div style={row1Style}>
+      {/* Slot and line gap match Experience's rows so these three lines sit
+          level with the previous-year list beside them. */}
+      <div style={{ height: EXPERIENCE_ROW1_SLOT }}>
         <p style={{ margin: 0, fontSize: 24, lineHeight: 1.25 }}>Abby Hart</p>
       </div>
-      <div style={stackStyle}>
-        <p style={{ ...lineStyle, color: "var(--color-text-secondary)" }}>Product designer testing ideas.</p>
+      <div style={experienceListStyle}>
+        <p style={{ ...lineStyle, color: "var(--color-text-secondary)" }}>Product Designer</p>
         <p style={{ ...lineStyle, color: "var(--color-text-secondary)" }}>
-          I specialize in prototypes, movement, and new technology.
+        Prototypes, research, new technology
         </p>
         <p style={{ ...lineStyle, color: "var(--color-text-secondary)" }}>Design is empathy.</p>
       </div>
@@ -723,26 +618,22 @@ const IntroductionReveal = memo(function IntroductionReveal({ show }: { show: bo
   );
 });
 
-// Experience's "This year" title — its own small reveal target, isolated
-// from the toggle beside it (PrevYearToggle) so that toggle's own state
-// changes (hover/click) never re-render this and reset its split.
+// Isolated from PrevYearToggle beside it so that toggle's hover/click state
+// never re-renders this and resets its split.
 const ExperienceTitleText = memo(function ExperienceTitleText({ show }: { show: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   useLineRevealAnimation(containerRef, show);
 
   return (
-    // See IntroductionReveal's own comment on starting hidden.
-    <div ref={containerRef} style={{ ...row1Style, opacity: 0 }}>
-      <p style={{ margin: 0, color: "var(--color-text-secondary)" }}>This year</p>
+    <div ref={containerRef} style={{ height: EXPERIENCE_ROW1_SLOT, opacity: 0 }}>
+      <p style={{ ...lineStyle, color: "var(--color-text-secondary)" }}>This Year</p>
     </div>
   );
 });
 
-// Experience's "This year" list (Communities/Games) — same isolation as
-// ExperienceTitleText, kept separate from PrevYearsList beside it.
-// onRevealDuration reports this column's own reveal duration (the longer
-// of Experience's two SplitText targets) up to Masthead, which uses it to
-// schedule the shortcut buttons + Next year — see NEXTYEAR_LEAD_MS.
+// onRevealDuration reports this column's own reveal duration (the longer of
+// Experience's two SplitText targets) up to Masthead, which schedules the
+// shortcut buttons + Next year off it — see NEXTYEAR_LEAD_MS.
 const ExperienceListText = memo(function ExperienceListText({
   show,
   onRevealDuration,
@@ -754,29 +645,34 @@ const ExperienceListText = memo(function ExperienceListText({
   useLineRevealAnimation(containerRef, show, onRevealDuration);
 
   return (
-    // See IntroductionReveal's own comment on starting hidden.
-    <div ref={containerRef} style={{ ...stackStyle, ...row1Style, opacity: 0 }}>
-      <p style={lineStyle}>Communities, Figma Campus</p>
-      <p style={lineStyle}>Games, Magic Spell Studios</p>
+    <div ref={containerRef} style={{ ...experienceListStyle, opacity: 0 }}>
+      <ExperienceLine role="Communities" company="Figma Campus" year="2026" />
+      <ExperienceLine role="Games" company="Magic Studios" year="2026" />
     </div>
   );
 });
 
-// The Last Year toggle (icon + "Prev." label). Its own component, separate
-// from ExperienceTitleText/ExperienceListText, since it owns real
-// interactive state (the click-driven `active`/`onToggle`) and needs to
-// re-render freely on hover/click without disturbing its SplitText'd
-// siblings. The hover color on "Prev." itself is a real CSS :hover rule
-// (not React state) for the same reason — a JS-driven hover state here
-// would just reintroduce the same re-render-resets-the-split problem one
-// level down. `show` is a plain opacity fade (not SplitText'd, so no
-// isolation concerns) timed to the same experienceShow as its siblings, so
-// it appears alongside the rest of Experience instead of earlier, via the
-// masthead's own container fade.
+// Its own component, separate from ExperienceTitleText/ExperienceListText,
+// since it owns real interactive state and needs to re-render freely on
+// hover/click without disturbing its SplitText'd siblings. The "Prev." hover
+// color is a real CSS :hover rule rather than React state for the same
+// reason — a JS-driven hover state here would reintroduce that same
+// re-render-resets-the-split problem one level down.
 function PrevYearToggle({ active, onToggle, show }: { active: boolean; onToggle: () => void; show: boolean }) {
   return (
     <>
-      <style>{`.prev-toggle-row:hover .prev-toggle-label { color: var(--color-text-between); }`}</style>
+      {/* The row owns the toggle's highlight: it stays unhighlighted (even
+          while active) until the row — toggle or label — is hovered, then
+          both light up together. Doubled class outranks the module's
+          [data-active] rules. */}
+      <style>{`
+        .prev-toggle-row .prev-toggle-btn.prev-toggle-btn { background: transparent; }
+        .prev-toggle-row .prev-toggle-btn.prev-toggle-btn svg { color: var(--color-text-secondary); }
+        .prev-toggle-row:hover .prev-toggle-btn.prev-toggle-btn { background: var(--color-button-default-fill); }
+        .prev-toggle-row:hover .prev-toggle-btn.prev-toggle-btn svg { color: var(--color-text-primary); }
+        .prev-toggle-label { color: var(--color-text-secondary); }
+        .prev-toggle-row:hover .prev-toggle-label { color: var(--color-text-primary); }
+      `}</style>
       <div
         className="prev-toggle-row"
         onClick={onToggle}
@@ -789,45 +685,35 @@ function PrevYearToggle({ active, onToggle, show }: { active: boolean; onToggle:
           transition: "opacity var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing)",
         }}
       >
-        {/* No onClick here — the row above already handles it, and this
-            button's own native click (mouse or keyboard Enter/Space) bubbles
-            up to trigger it, so hovering/clicking "Prev." works the same as
-            hovering/clicking the icon itself. */}
+        {/* No onClick here — the row above already handles it via bubbling. */}
         <ToggleIconButton
+          className="prev-toggle-btn"
           active={active}
           aria-pressed={active}
-          aria-label="Show last year's experience"
+          aria-label="Show earlier experience"
         />
         <span
           className="prev-toggle-label"
           style={{
-            color: "var(--color-text-secondary)",
             transition: "color var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing)",
           }}
         >
-          Prev.
+          Earlier
         </span>
       </div>
     </>
   );
 }
 
-// Previous years' list, revealed by PrevYearToggle — the same per-line,
-// per-character reveal as ExperienceListText/useLineRevealAnimation
-// (SplitText lines/chars, LINE_STAGGER between lines, LETTER_STAGGER within
-// a line), just built as a paused timeline kept across toggles (via
-// timelineRef) instead of useLineRevealAnimation's one-shot `tl.from`, so
-// flipping `shown` back off can .reverse() it rather than snapping straight
-// to hidden. SplitText's own per-line mask wrappers (mask: "lines") reserve
-// each line's layout space regardless of play state, so no manual
-// overflow-hidden wrapper is needed here. Opening plays at
-// PREV_YEARS_OPEN_SPEED (faster than the shared LETTER_DURATION/EASE);
-// closing resets to normal speed first so the reverse keeps the same pace
-// as every other line reveal.
+// Same per-line, per-character reveal as ExperienceListText, but built as a
+// paused timeline kept across toggles (rather than useLineRevealAnimation's
+// one-shot `tl.from`) so flipping `shown` off can .reverse() it instead of
+// snapping to hidden. Opens at PREV_YEARS_OPEN_SPEED, then resets to normal
+// speed before reversing so the close matches every other line reveal's
+// pace.
 const PREV_YEARS_OPEN_SPEED = 1.4;
 
-function PrevYearsList({ shown }: { shown: boolean }) {
-  const containerRef = useRef<HTMLDivElement>(null);
+function useToggleLineReveal(containerRef: React.RefObject<HTMLElement | null>, shown: boolean, selector = "p") {
   const timelineRef = useRef<{ play: () => void; reverse: () => void; timeScale: (scale: number) => unknown } | null>(
     null
   );
@@ -838,7 +724,7 @@ function PrevYearsList({ shown }: { shown: boolean }) {
       if (cancelled || !containerRef.current) return;
       if (!timelineRef.current) {
         gsap.registerPlugin(SplitText);
-        const split = SplitText.create(containerRef.current.querySelectorAll("p"), {
+        const split = SplitText.create(containerRef.current.querySelectorAll(selector), {
           type: "lines,chars",
           mask: "lines",
           charsClass: "char",
@@ -873,23 +759,26 @@ function PrevYearsList({ shown }: { shown: boolean }) {
       cancelled = true;
     };
   }, [shown]);
+}
+
+function PrevYearsList({ shown }: { shown: boolean }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  useToggleLineReveal(containerRef, shown, `p:not(.${EXPERIENCE_YEAR_CLASS})`);
 
   return (
-    <div ref={containerRef} style={stackStyle}>
-      <p style={{ ...lineStyle, color: "var(--color-text-primary)" }}>Visuals, RIT COS</p>
-      <p style={{ ...lineStyle, color: "var(--color-text-primary)" }}>Systems, Capitol</p>
-      <p style={{ ...lineStyle, color: "var(--color-text-primary)" }}>Brands, KaleidoscopeME</p>
+    <div ref={containerRef} style={{ ...experienceListStyle, marginTop: EXPERIENCE_ROW_GAP }}>
+      <ExperienceLine role="Visuals" company="RIT COS" year="2023 - 2026" />
+      <ExperienceLine role="Product & Systems" company="Capitol" year="2024" />
+      <ExperienceLine role="Brands" company="KaleidoscopeME" year="2022" />
     </div>
   );
 }
 
-// Experience as a whole (column 4) — owns prevYearShown (the only state
-// this section needs now that "Prev."'s hover is pure CSS) and lays out
-// the title/list sub-columns. Deliberately NOT memoized like its children:
-// this component's own re-renders (from prevYearShown) are cheap since none
-// of ITS OWN JSX is SplitText'd — only ExperienceTitleText/ExperienceListText
-// are, and being memoized on `show` alone, they skip re-rendering when this
-// re-renders for an unrelated reason.
+// Deliberately NOT memoized like its children: its own re-renders (from
+// prevYearShown) are cheap since none of its own JSX is SplitText'd — only
+// ExperienceTitleText/ExperienceListText are, and being memoized on `show`
+// alone, they skip re-rendering when this re-renders for an unrelated
+// reason.
 function ExperienceReveal({
   show,
   onRevealDuration,
@@ -898,14 +787,17 @@ function ExperienceReveal({
   onRevealDuration?: (durationSec: number) => void;
 }) {
   const [prevYearShown, setPrevYearShown] = useState(false);
+  // Every row's year, this year's included — hidden until Earlier is on.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useToggleLineReveal(rootRef, prevYearShown, `.${EXPERIENCE_YEAR_CLASS}`);
 
   return (
-    <div style={{ display: "flex", gap: 16, transform: "translateX(-3px)" }}>
-      <div style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
+    <div ref={rootRef} style={{ display: "flex", transform: "translateX(-3px)" }}>
+      <div style={{ width: EXPERIENCE_LABEL_COLUMN_WIDTH, flexShrink: 0, whiteSpace: "nowrap" }}>
         <ExperienceTitleText show={show} />
         <PrevYearToggle active={prevYearShown} onToggle={() => setPrevYearShown(v => !v)} show={show} />
       </div>
-      <div style={{ whiteSpace: "nowrap" }}>
+      <div style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
         <ExperienceListText show={show} onRevealDuration={onRevealDuration} />
         <PrevYearsList shown={prevYearShown} />
       </div>
@@ -913,16 +805,11 @@ function ExperienceReveal({
   );
 }
 
-// The shortcut buttons' own reveal — not text, so it can't be SplitText'd,
-// but built to move the same way one of the text reveal's lines does: a
-// single GSAP tween (not a per-character stagger, since there's only one
-// "line" here) using the exact same yPercent/rotation/opacity values,
-// duration, and ease as a letter's own tween, wrapped in the same
-// overflow-hidden mask technique. `fromTo` (not `from`) sets both ends
-// explicitly through GSAP itself rather than trusting a plain CSS
-// transform string as the implicit start state. Isolated/memoized on
-// `show` alone, same reasoning as every other reveal here.
-const ShortcutButtonsReveal = memo(function ShortcutButtonsReveal({ show }: { show: boolean }) {
+// Not text, so it can't be SplitText'd — built to move the same way a
+// single reveal line does: one GSAP tween with the same yPercent/rotation/
+// opacity/duration/ease as a letter's own tween, in the same overflow-hidden
+// mask.
+const ShortcutButtonsReveal = memo(function ShortcutButtonsReveal({ show, alignStart }: { show: boolean; alignStart: boolean }) {
   const innerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -949,7 +836,7 @@ const ShortcutButtonsReveal = memo(function ShortcutButtonsReveal({ show }: { sh
     <div style={{ overflow: "hidden" }}>
       <div
         ref={innerRef}
-        style={{ display: "flex", justifyContent: "flex-end", alignItems: "flex-start", gap: 8, opacity: 0 }}
+        style={{ display: "flex", justifyContent: alignStart ? "flex-start" : "flex-end", alignItems: "flex-start", gap: 8, opacity: 0 }}
       >
         <ShortcutButton
           surface="background"
@@ -965,11 +852,9 @@ const ShortcutButtonsReveal = memo(function ShortcutButtonsReveal({ show }: { sh
           keys={["A", "X"]}
           aria-label="Instagram"
           onClick={() => window.open("https://instagram.com/abbyxhart", "_blank", "noopener,noreferrer")}
-          // icons.json declares this path against a 24x24 viewBox, but its
-          // glyph only actually fills a centered 18x18 area within that —
-          // rendered at the stated 24x24 it reads noticeably smaller than
-          // the LinkedIn glyph beside it, whose path does fill its own
-          // declared box.
+          // icons.json declares this path against a 24x24 viewBox, but the
+          // glyph only fills a centered 18x18 area — at 24x24 it reads
+          // noticeably smaller than the LinkedIn glyph beside it.
           icon={<SocialIcon icon={icons.social.instagram} viewBox="0 0 18 18" />}
         />
       </div>
@@ -977,20 +862,17 @@ const ShortcutButtonsReveal = memo(function ShortcutButtonsReveal({ show }: { sh
   );
 });
 
-// "Next year: Seeking 2027 ft / pt roles" — same letter-by-letter reveal
-// and isolation pattern as Introduction/Experience (see IntroductionReveal
-// and useLineRevealAnimation's own comments). The two labels sit side by
-// side (a flex row, not stacked), but SplitText treats each <p> as its own
-// line regardless of layout, so "Next year" and "Seeking..." still reveal
-// with their own LINE_STAGGER offset.
-const NextYearText = memo(function NextYearText({ show }: { show: boolean }) {
+// SplitText treats each <p> as its own line regardless of layout, so
+// "Next year" and "Seeking..." (a flex row, not stacked) still reveal with
+// their own LINE_STAGGER offset.
+const NextYearText = memo(function NextYearText({ show, alignStart }: { show: boolean; alignStart: boolean }) {
   const containerRef = useRef<HTMLDivElement>(null);
   useLineRevealAnimation(containerRef, show);
 
   return (
     <div
       ref={containerRef}
-      style={{ display: "flex", justifyContent: "flex-end", gap: 8, whiteSpace: "nowrap", opacity: 0 }}
+      style={{ display: "flex", justifyContent: alignStart ? "flex-start" : "flex-end", gap: 8, whiteSpace: "nowrap", opacity: 0 }}
     >
       <p style={{ margin: 0, color: "var(--color-text-secondary)" }}>Next year</p>
       <p style={{ margin: 0 }}>Seeking 2027 ft / pt roles</p>
@@ -998,39 +880,69 @@ const NextYearText = memo(function NextYearText({ show }: { show: boolean }) {
   );
 });
 
-// Masthead — Figma node 5839:3004 "Top Screen". A 6-column grid at the same
-// gap as the 3-column card grid below (GRID_GUTTER, defined below) — with
-// an unchanged gap, every adjacent pair of these 6 columns (1&2, 3&4, 5&6)
-// sums to exactly one of that grid's column widths, so this still lines up
-// with it even though it's now twice as fine-grained. Content fills
-// columns 3 (Introduction), 4 (Experience), and 6 (Next year + the
-// shortcut buttons) — column 1 is the nav's own space (a separate,
-// globally-fixed element, not part of this grid) and columns 2/5 are left
-// empty as breathing room. Fixed to the top of the viewport, like the nav
-// beside it, rather than scrolling away with the page.
-function Masthead({ show, cardVisible }: { show: boolean; cardVisible: boolean }) {
+// A 6-column grid at the same gap as the 3-column card grid below
+// (GRID_GUTTER) — every adjacent pair of these 6 columns sums to exactly one
+// of that grid's column widths, so it still lines up despite being twice as
+// fine-grained. Column 1 is the nav's own space; 2/5 are empty breathing
+// room. Fixed to the top of the viewport, like the nav beside it.
+function Masthead({ show, cardVisible, onContentHeight }: { show: boolean; cardVisible: boolean; onContentHeight: (height: number) => void }) {
   useKeySequence("c", "v", () => window.open("https://linkedin.com/in/abbyxhart", "_blank", "noopener,noreferrer"));
   useKeySequence("a", "x", () => window.open("https://instagram.com/abbyxhart", "_blank", "noopener,noreferrer"));
 
-  // Starts fetching GSAP/SplitText the moment the masthead mounts — well
-  // before `show` (introStart) even fires, let alone INTRO_START_DELAY
-  // after it — so the actual reveal effects below almost always find the
-  // modules already loaded instead of paying their fetch-and-parse cost
-  // on top of the intended start delay.
+  // Reports this layer's real content height up to Home (ResizeObserver's
+  // default contentRect excludes the div's own padding), which mirrors it
+  // as the intro card's bottom margin so it matches MASTHEAD_TOP exactly
+  // instead of a hardcoded guess. Re-fires on any resize that reflows text.
+  // Takes the taller of the two layers, since the Next year block (overlay
+  // layer) can sit below Experience when stacked (see nextYearStacked).
+  const contentLayerRef = useRef<HTMLDivElement>(null);
+  const overlayLayerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const layers = [contentLayerRef.current, overlayLayerRef.current].filter((el): el is HTMLDivElement => !!el);
+    if (!layers.length) return;
+    const observer = new ResizeObserver(() => {
+      const height = Math.max(...layers.map(el => el.getBoundingClientRect().height - MASTHEAD_TOP - MASTHEAD_BOTTOM_PAD));
+      if (height > 0) onContentHeight(height);
+    });
+    layers.forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, [onContentHeight]);
+
+  // Experience's fixed-width rows overflow its grid column at narrower
+  // widths; once they'd run into the right-aligned Next year block, that
+  // block moves under Experience instead. Both sides are measured at their
+  // natural (max-content) widths, which don't change with the stacking, so
+  // this can't flip back and forth.
+  const experienceRef = useRef<HTMLDivElement>(null);
+  const nextYearRef = useRef<HTMLDivElement>(null);
+  const [nextYearStacked, setNextYearStacked] = useState(false);
+  const [experienceHeight, setExperienceHeight] = useState(0);
+  useEffect(() => {
+    const measure = () => {
+      const experience = experienceRef.current;
+      const nextYear = nextYearRef.current;
+      const layer = contentLayerRef.current;
+      if (!experience || !nextYear || !layer) return;
+      const experienceRight = experience.getBoundingClientRect().left + experience.scrollWidth;
+      const nextYearLeft = layer.getBoundingClientRect().right - GRID_SIDE_PAD - nextYear.offsetWidth;
+      setNextYearStacked(experienceRight + GRID_GUTTER > nextYearLeft);
+      setExperienceHeight(experience.offsetHeight);
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
+
+  // Starts fetching GSAP/SplitText the moment the masthead mounts, well
+  // before `show`/INTRO_START_DELAY fire, so the reveal effects below almost
+  // always find the modules already loaded.
   useEffect(() => {
     preloadGsapModules();
   }, []);
 
-  // Introduction starts INTRO_START_DELAY after `show` (the nav's own morph
-  // starts right on `show` too — see Home()) so it begins while the nav is
-  // still mid-morph rather than after. Experience starts on that same
-  // clock, just EXPERIENCE_TRAIL_MS behind it — a fixed, small trail
-  // rather than waiting for Introduction to nearly finish.
   const [introShow, setIntroShow] = useState(false);
   const [experienceShow, setExperienceShow] = useState(false);
-  // The shortcut buttons + Next year — the sequence's last stage, once
-  // Experience reports its own actual reveal duration (via
-  // ExperienceListText/handleExperienceDuration) minus NEXTYEAR_LEAD_MS.
   const [nextYearShow, setNextYearShow] = useState(false);
   const nextYearTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -1045,19 +957,16 @@ function Masthead({ show, cardVisible }: { show: boolean; cardVisible: boolean }
     };
   }, [show]);
 
-  // Stable identity (empty deps) — see useLineRevealAnimation's own comment
-  // on why onTimelineReady/onRevealDuration must not change identity across
-  // renders (ExperienceListText is memoized on `show` alone; a fresh
-  // function reference here every render would break that memoization and
-  // reintroduce the reset-on-re-render bug this whole structure exists to
-  // avoid).
+  // Stable identity (empty deps) — ExperienceListText is memoized on `show`
+  // alone, so a fresh function reference here every render would break that
+  // memoization and reset its split (see useLineRevealAnimation).
   const handleExperienceDuration = useCallback((durationSec: number) => {
     const delayMs = Math.max(0, durationSec * 1000 - NEXTYEAR_LEAD_MS);
     nextYearTimeoutRef.current = setTimeout(() => setNextYearShow(true), delayMs);
   }, []);
 
-  // Shared by both layers below (see the comment above their return) so
-  // their 6 columns land on identical positions.
+  // Shared by both layers below so their 6 columns land on identical
+  // positions.
   const gridStyle: CSSProperties = {
     position: "fixed",
     top: 0,
@@ -1069,13 +978,13 @@ function Masthead({ show, cardVisible }: { show: boolean; cardVisible: boolean }
     // Same side padding as the card grid below, so column 6's right edge —
     // and the shortcut buttons pinned to it — line up with that grid's
     // edge instead of the raw viewport edge.
-    paddingLeft: 24,
-    paddingRight: 24,
+    paddingLeft: GRID_SIDE_PAD,
+    paddingRight: GRID_SIDE_PAD,
     paddingTop: MASTHEAD_TOP,
     paddingBottom: MASTHEAD_BOTTOM_PAD,
     fontFamily: "'SF Pro Display', sans-serif",
-    fontSize: "1rem",
-    lineHeight: 1.3,
+    fontSize: "var(--typography-body-default-font-size)",
+    lineHeight: "var(--typography-body-default-line-height)",
     color: "var(--color-text-primary)",
   };
 
@@ -1083,6 +992,7 @@ function Masthead({ show, cardVisible }: { show: boolean; cardVisible: boolean }
     <>
   
       <motion.div
+        ref={contentLayerRef}
         initial={{ opacity: 0 }}
         animate={{ opacity: show && cardVisible ? 1 : 0 }}
         transition={{ duration: 0.4, ease: CARD_REVEAL_EASE }}
@@ -1092,47 +1002,46 @@ function Masthead({ show, cardVisible }: { show: boolean; cardVisible: boolean }
         <div />
         <div />
 
-        {/* Column 3 — Introduction. Nudged 3px right (inside
-            IntroductionReveal's own root) — at this grid's exact math it
-            should land flush with the case-study grid's middle column, but
-            rendered a couple px past its left edge; this and Experience's
-            opposite nudge below correct that. */}
+        {/* Nudged 3px right/left (Introduction/Experience) — at this grid's
+            exact math each should land flush with the case-study grid's
+            middle columns, but rendered a couple px off; these correct it. */}
         <IntroductionReveal show={introShow} />
-
-        {/* Column 4 — Experience: a title sub-column ("This year" / the
-            Prev. toggle) beside a list sub-column, each row landing on the
-            same MASTHEAD_ROW slot as the title beside it. Nudged 3px left
-            (see Introduction's opposite nudge above, inside
-            ExperienceReveal's own root). */}
-        <ExperienceReveal show={experienceShow} onRevealDuration={handleExperienceDuration} />
+        <div ref={experienceRef}>
+          <ExperienceReveal show={experienceShow} onRevealDuration={handleExperienceDuration} />
+        </div>
 
         <div />
         <div />
       </motion.div>
 
-      {/* Foreground layer — the shortcut buttons + "Next year" text
-          (column 6 only). Stays above scrolling content, like the nav
-          beside it (z-index 40). The layer itself ignores pointer events
-          (it's otherwise empty across 5 of its 6 columns, and would
-          otherwise block clicks on cards scrolling underneath it) — only
-          column 6's real content re-enables them. No layer-level fade —
-          each piece inside animates itself, on nextYearShow. */}
-      <div className="hidden md:grid w-full" style={{ ...gridStyle, zIndex: 40, pointerEvents: "none" }}>
-        <div />
-        <div />
-        <div />
-        <div />
-        <div />
-
-        {/* Column 6 — shortcut buttons (row 1) then "Next year: Seeking..."
-            (row 2), both right-aligned to the column's own edge — the
-            page's true right edge, since this is the last column. Both
-            are the sequence's last stage (nextYearShow, above). */}
-        <div style={{ pointerEvents: "auto" }}>
-          <div style={row1Style}>
-            <ShortcutButtonsReveal show={nextYearShow} />
+      {/* Column 6 only (or column 4, under Experience, when stacked), above
+          scrolling content (z-index 40). Ignores pointer events across its
+          empty columns so it doesn't block clicks on cards scrolling
+          underneath — only the Next year block re-enables them. */}
+      <div
+        ref={overlayLayerRef}
+        className="hidden md:grid w-full"
+        style={{ ...gridStyle, zIndex: 40, pointerEvents: "none" }}
+      >
+        <div
+          style={
+            nextYearStacked
+              ? {
+                  gridColumn: 4,
+                  justifySelf: "start",
+                  marginTop: experienceHeight + NEXTYEAR_STACKED_GAP,
+                  transform: "translateX(-3px)",
+                  pointerEvents: "auto",
+                }
+              : { gridColumn: 6, justifySelf: "end", pointerEvents: "auto" }
+          }
+        >
+          <div ref={nextYearRef} style={{ width: "max-content" }}>
+            <div style={row1Style}>
+              <ShortcutButtonsReveal show={nextYearShow} alignStart={nextYearStacked} />
+            </div>
+            <NextYearText show={nextYearShow} alignStart={nextYearStacked} />
           </div>
-          <NextYearText show={nextYearShow} />
         </div>
       </div>
     </>
@@ -1146,29 +1055,23 @@ export default function Home() {
   const navigate = useNavigate();
   const introCardWrapperRef = useRef<HTMLDivElement>(null);
   const [introCardVisible, setIntroCardVisible] = useState(true);
+  // Masthead's own real content height (see its onContentHeight); starts at
+  // MASTHEAD_CONTENT_HEIGHT's estimate so the very first paint (before the
+  // ResizeObserver has measured anything) has a sensible clearance rather
+  // than collapsing to 0.
+  const [mastheadContentHeight, setMastheadContentHeight] = useState(MASTHEAD_CONTENT_HEIGHT);
 
-  // The masthead has no letter-by-letter intro to cue off of (unlike the
-  // old GSAP headline), so the card's own reveal chain — loading bar, flip
-  // open, nav ball-into-pill morph — just starts a beat after mount instead.
-  // Everything downstream (nav's morph, the masthead's Introduction ->
-  // Experience cascade) is timed off this one moment, so this is the real
-  // lever for "the whole thing starts sooner."
+  // Everything downstream (nav morph, masthead Introduction -> Experience
+  // cascade) is timed off this one moment.
   useEffect(() => {
     const t = setTimeout(() => setIntroStart(true), 100);
     return () => clearTimeout(t);
   }, []);
 
-  // Tracks the Gentle Monster card's scroll position to drive Masthead's
-  // own Intro/Experience text fade (its cardVisible prop) — the card itself
-  // always stays visible; this doesn't touch its own opacity. Flips false
-  // the moment the card's top edge hits the top of the viewport (rather
-  // than waiting for it to scroll fully past), since the masthead text sits
-  // underneath the card from that point on anyway. Coming back uses a
-  // different, later threshold on the way up (at least half the card back
-  // in view) rather than just the reverse of the hide check — a deliberate
-  // gap between the two so it doesn't flicker right at a single boundary.
-  // Desktop only — the masthead this is working around is itself
-  // desktop-only (see Masthead).
+  // Drives Masthead's cardVisible text fade: false once the card's top edge
+  // hits the viewport top; back true only once at least half the card is
+  // back in view — an asymmetric threshold so it doesn't flicker at one
+  // boundary.
   useEffect(() => {
     if (isMobile) {
       setIntroCardVisible(true);
@@ -1185,11 +1088,8 @@ export default function Home() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isMobile]);
 
-  // Nav's own ball-into-pill morph (MainNavigation's `ballExpand`) now
-  // leads the whole masthead sequence — it fires the instant the loading
-  // bar itself starts (introStart), rather than waiting on the card's own
-  // reveal. The masthead's Introduction/Experience reveals are timed off
-  // this same moment too (see Masthead's INTRO_START_DELAY).
+  // Nav's ball-into-pill morph fires the instant the loading bar starts,
+  // rather than waiting on the card's own reveal.
   useEffect(() => {
     if (!introStart) return;
     document.dispatchEvent(new CustomEvent("home:nav:expand"));
@@ -1198,18 +1098,14 @@ export default function Home() {
   return (
     <div className="relative min-h-screen">
 
-      {/* Casestudy menu — mobile only; appears as soon as the page loads
-          (introReady), matching the rest of the fixed mobile chrome. */}
       <MobileCasestudyNav show={introReady} />
 
-      {/* Scrollable content */}
       <div style={{ position: "relative", zIndex: 1 }}>
 
-      <Masthead show={introStart} cardVisible={introCardVisible} />
+      <Masthead show={introStart} cardVisible={introCardVisible} onContentHeight={setMastheadContentHeight} />
 
-      {/* Mobile name plate — the masthead above is desktop-only (it leans on
-          the 3-column grid and the nav's fixed top-left position); mobile
-          keeps a simple centered name + tagline in its place. */}
+      {/* Masthead above is desktop-only (leans on the 3-column grid and the
+          nav's fixed position); mobile gets a simple centered name+tagline. */}
       {isMobile && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -1235,7 +1131,10 @@ export default function Home() {
         style={{
           paddingLeft: 24,
           paddingRight: 24,
-          marginTop: isMobile ? 0 : MASTHEAD_HEIGHT + 4,
+          // MASTHEAD_TOP twice: once for the masthead's own top clearance,
+          // once mirrored below its real (measured) content, so the card's
+          // top margin matches the masthead text's exactly.
+          marginTop: isMobile ? 0 : MASTHEAD_TOP * 2 + mastheadContentHeight,
         }}
       >
         <div style={{ position: "relative", width: "100%" }}>
@@ -1293,10 +1192,8 @@ export default function Home() {
               aspectRatio={GRID_CELL_ASPECT_RATIO}
               isMobile={isMobile}
               showFigmaLogo
-              // No icon exists for Aixels -- pass a brandIcon with no
-              // d/letter so the tile renders blank instead of falling back
-              // to the generic Figma mark (which the other two do only
-              // because they have no brandIcon at all).
+              // No icon for Aixels — a brandIcon with no d/letter renders
+              // blank instead of falling back to the generic Figma mark.
               brandIcon={{ background: "var(--color-surface-primary)" }}
               onSelect={() => navigate(CARD_DATA[3].path)}
             />

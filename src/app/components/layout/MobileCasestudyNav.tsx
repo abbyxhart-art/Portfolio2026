@@ -9,37 +9,25 @@ import { STICKY_WIDGET_BOTTOM } from "./mobileNavLayout";
 const VISITED_KEY = "visited_casestudies";
 
 // ── Spawn / entrance ──────────────────────────────────────────────────────
-// Figma "Casestudy Navigation — Motion" (node 5380:1158; the 430x932 frame
-// itself is that file's viewport placeholder, not implemented here). Its
-// "Popover Menu Casestudy" child plays a one-shot mount entrance: a small FAB
-// assembles into the closed pill. Trigger text renamed from Figma's
-// "Lab Navigation" placeholder to "Casestudies (N)". The Already Visited /
-// Casestudies column list sits behind the pill at opacity 0 in that frame —
-// Figma has no keyframes for revealing it, so the open/close toggle below
-// (a separate frame) supplies that motion instead.
+// A small FAB assembles into the closed pill as a one-shot mount entrance.
 const SPAWN_DURATION = 0.3;
 const SPAWN_EASE: [number, number, number, number] = [0.457, 0, 0.58, 1];
 const SPAWN_COLOR_EASE: [number, number, number, number] = [0.5, 0, 0.5, 1];
 
 // ── Open / close ──────────────────────────────────────────────────────────
-// Figma "Casestudy Navigation — Motion" (node 5341:4702) authors this as a
-// COLLAPSE: open panel -> closed pill. We open in the opposite direction, so
-// every keyframe pair below is that spec's initial/animate swapped — but the
-// eased curve itself is reused verbatim (not time-inverted): applying the
-// exact same forward ease to both directions keeps the feel ease-in/ease-out
-// both ways, rather than the ease-out/ease-in a literal (mirrored) reversal
-// of the curve would produce.
+// The same forward ease is applied to both open and close directions
+// (rather than time-inverting it for close) so the feel stays ease-in/
+// ease-out both ways, not the ease-out/ease-in a mirrored reversal would give.
 const TOGGLE_EASE: [number, number, number, number] = [0.457, 0, 0.58, 1];
 const TOGGLE_TRANSITION = { duration: 0.3, ease: TOGGLE_EASE };
 
-const CLOSED_HEIGHT = 40; // a little taller than Figma's 32 — no longer floats with equal margins on every side
-const OPEN_HEIGHT = 311; // Figma's authored open-panel height
+const CLOSED_HEIGHT = 40;
+const OPEN_HEIGHT = 311;
 const WIDGET_MARGIN = 16; // left/right margin while closed; the open panel goes edge-to-edge instead
 
-// Dark chrome, always — matches the rest of this bottom UI (MobileMainNav's
-// drink/social chrome), not the light/dark theme tokens. rgb(22,22,23) is
-// --color-surface-primary's dark value (#161617), reused literally rather
-// than via var() for the same reason.
+// Dark chrome, always — matches MobileMainNav's own drink/social chrome, not
+// the light/dark theme tokens. rgb(22,22,23) is --color-surface-primary's
+// dark value, reused literally rather than via var() for the same reason.
 const SURFACE_PRIMARY_RGB = "22,22,23";
 
 // Home page only — see MobileMainNav for the persistent Home/About/Lab chrome
@@ -86,11 +74,9 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
     } catch {}
   }, [isOpen]);
 
-  // Locks background scroll while open — otherwise a drag-down gesture on the
-  // sheet is ambiguous with a page-scroll gesture, and Lenis's own smooth
-  // scroll (which drives this page independent of native overflow) wins,
-  // swallowing the drag before Framer's drag handler sees it. Same treatment
-  // as SectionNavigation's mobile sheet.
+  // Locks background scroll while open — otherwise a drag-down gesture is
+  // ambiguous with a page-scroll gesture, and Lenis's own smooth scroll wins,
+  // swallowing the drag before Framer's handler sees it.
   useEffect(() => {
     if (!isOpen) return;
     const previousHtmlOverflow = document.documentElement.style.overflow;
@@ -105,17 +91,13 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
     };
   }, [isOpen, lenis]);
 
-  // Tap-outside-to-close: capture phase so a tap that lands on a link/card
-  // underneath the widget closes the widget instead of activating that link.
-  // Mounted once (not re-attached per isOpen change): a tap fires pointerdown
-  // then click as two separate native events. Two race conditions to avoid:
-  // (1) re-attaching this listener on every isOpen change would tear it down
-  // the instant pointerdown's setIsOpen(false) commits, leaving the trailing
-  // click unblocked — solved by mounting once and reading isOpen from a ref.
-  // (2) checking that same ref fresh on both events has the same failure
-  // mode one step later: pointerdown flips the ref to false, so the click
-  // right behind it would see isOpen already false and wave itself through.
-  // blockNextClickRef bridges exactly that one gesture.
+  // Tap-outside-to-close: capture phase so a tap on a link/card underneath
+  // closes the widget instead of activating that link. Mounted once (not
+  // re-attached per isOpen change) and reads isOpen from a ref — otherwise
+  // re-attaching on every change would tear the listener down the instant
+  // pointerdown's setIsOpen(false) commits, leaving the trailing click
+  // unblocked. blockNextClickRef catches that same click, since by the time
+  // it fires the ref has already flipped to false.
   useEffect(() => {
     const handleOutside = (e: Event) => {
       const outside = !!sheetRef.current && !sheetRef.current.contains(e.target as Node);
@@ -152,19 +134,13 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
   return (
     <AnimatePresence>
       {show && fullWidth > 0 && [
-        // Dims the page while open — reduces it to 40% (i.e. -60% opacity).
-        // MobileMainNav's Home/About/Lab (z-75) and this widget (z-70) both
-        // sit above this layer, so neither dims, only the scrollable page
-        // content does. Visual only: the capture-phase outside-tap handler
-        // above already closes the widget and blocks the tap from reaching
-        // a link underneath. Each of these two is its own direct
-        // AnimatePresence child (not nested in a shared wrapper) — a shared
-        // opacity-animated ancestor would create its own stacking context
-        // partway through the fade and trap these fixed-position, z-indexed
-        // elements inside it, stacking the whole group by the *ancestor's*
-        // (unset, so effectively DOM-order) position instead of their own
-        // z-index — which is what made this widget paint underneath the
-        // scrollable casestudy cards above it.
+        // Dims the page to 40% while open. Visual only — the capture-phase
+        // outside-tap handler above already closes the widget. Each of these
+        // two is its own direct AnimatePresence child (not nested in a
+        // shared wrapper) — a shared opacity-animated ancestor would create
+        // its own stacking context mid-fade and trap these fixed, z-indexed
+        // elements inside it, stacking by DOM order instead of z-index,
+        // which made this widget paint underneath the casestudy cards above it.
         <motion.div
           key="dim"
           className="md:hidden fixed inset-0 z-[69]"
@@ -190,15 +166,11 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
           onDragEnd={(_e, info) => {
             if (info.offset.y > 80 || info.velocity.y > 500) setIsOpen(false);
           }}
-          // Starts already anchored at its resting bottom position — only
-          // size/color animate in, so the spawn grows in place low on the
-          // screen instead of dropping in from high up.
+          // Starts anchored at its resting bottom position — only size/color
+          // animate in, so the spawn grows in place low on the screen.
           initial={{ width: 38, height: 38, bottom: STICKY_WIDGET_BOTTOM, background: "rgba(48,47,52,0)", borderColor: "rgba(174,171,185,0)" }}
-          // Exit (scrolling back up past the show threshold) collapses back
-          // down to the same tiny FAB the spawn grew from — the reverse of
-          // the entrance — rather than a plain fade. Reuses whatever
-          // `transition` is current (TOGGLE_TRANSITION once settled), which
-          // shares its easing/duration with the spawn anyway.
+          // Exit collapses back to the same tiny FAB the spawn grew from —
+          // the reverse of the entrance — rather than a plain fade.
           exit={{ width: 38, height: 38, borderRadius: 24, background: "rgba(48,47,52,0)", borderColor: "rgba(174,171,185,0)", opacity: 0 }}
           animate={
             !entranceDone
@@ -247,8 +219,8 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
             transition: "border-width 0.3s cubic-bezier(0.457,0,0.58,1)",
           }}
         >
-          {/* Drag handle — visible while open, and briefly during the spawn
-              before it settles into the closed pill (same track both times). */}
+          {/* Visible while open, and briefly during the spawn before it
+              settles into the closed pill. */}
           <motion.div
             initial={{ opacity: 1, y: 0 }}
             animate={
@@ -261,12 +233,10 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
                 ? { duration: SPAWN_DURATION, times: [0, 0.5, 1], ease: [SPAWN_COLOR_EASE, "linear"] }
                 : { duration: 0.15 }
             }
-            // Centered via left:50% + a fixed negative margin (half its own
-            // 40px width), not a manual `transform: translateX(-50%)` — this
-            // element also animates `y` via Framer, and Framer writes its own
-            // `transform` for that, silently overwriting a hand-set
-            // transform string rather than composing with it. margin-based
-            // centering sidesteps the conflict entirely.
+            // Centered via left:50% + a fixed negative margin, not
+            // `transform: translateX(-50%)` — this element also animates `y`
+            // via Framer, which writes its own `transform` and would
+            // silently overwrite a hand-set one instead of composing with it.
             style={{ position: "absolute", top: 10, left: "50%", marginLeft: -20, width: 40, height: 3, borderRadius: 2, background: "rgba(144,142,153,0.4)", pointerEvents: "none" }}
           />
 
@@ -301,7 +271,6 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
             </motion.svg>
           </div>
 
-          {/* Expanded content — Already Visited / Casestudies columns. */}
           <AnimatePresence>
             {isOpen && (
               <motion.div
@@ -311,11 +280,6 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
                 transition={{ duration: 0.15, delay: 0.15 }}
                 style={{ position: "absolute", left: 0, right: 0, top: 16, bottom: 0, padding: "8px 16px 16px", boxSizing: "border-box", overflow: "auto" }}
               >
-                {/* Raised closer to the drag handle above; the link columns
-                    below are raised too (they share this block's higher
-                    `top`), but only slightly — this title's own larger
-                    margin-bottom eats back most of that shared rise so the
-                    columns don't move up nearly as much as the title does. */}
                 <p style={{ textAlign: "center", fontFamily: "'Inter Tight', sans-serif", fontSize: 11, color: "#908e99", lineHeight: 1, margin: "0 0 32px" }}>
                   Casestudy Navigation
                 </p>
@@ -347,11 +311,8 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
             )}
           </AnimatePresence>
 
-          {/* Bottom gradient — blends into surface/primary toward the bottom
-              edge once open, so MobileMainNav's Home/About/Lab (rendered
-              above this at z-75, right where this panel's bottom edge sits)
-              reads clearly against a solid backdrop instead of the plain
-              translucent fill. */}
+          {/* Blends toward the bottom edge once open, so MobileMainNav's
+              Home/About/Lab above reads clearly against a solid backdrop. */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: isOpen ? 1 : 0 }}

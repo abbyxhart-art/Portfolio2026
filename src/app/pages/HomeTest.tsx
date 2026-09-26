@@ -16,49 +16,30 @@ import MobileCasestudyNav from "../components/layout/MobileCasestudyNav";
 import { NAV_TOP_REST, NAV_TOP_SCROLLED } from "../navPosition";
 import VideoControls from "../components/VideoControls";
 
-// Bottom-center "N of total" pill tracking which casestudy card is currently
-// in view — desktop only (Figma node 5556:1870, "Mini Casestudy Key").
-// Keyframe track lifted verbatim from Figma node 5556:1870 ("Mini Casestudy
-// Key"): a 34px circle expands to a 64px pill over the first 75% of 0.4s,
-// then holds. Horizontal recentering (Figma's own x: -15) is handled for
-// free here by the flex-centered wrapper instead of a matching x track.
+// Bottom-center "N of total" pill tracking which casestudy card is
+// currently in view — desktop only.
 const INDEX_PILL_EASE: [number, number, number, number] = [0.5, 0, 0.5, 1];
 const INDEX_PILL_DURATION = 0.4;
 const INDEX_PILL_TIMES: [number, number, number] = [0, 0.75, 1];
-// Drop distance: pill settles 16px above the viewport bottom, dropping in
-// from 24px higher than that resting spot.
+// Pill settles 16px above the viewport bottom, dropping in from 24px higher.
 const INDEX_PILL_DROP = 24;
 
-// Popup casestudy menu, opened by clicking the index pill above — Figma
-// "Menu Option" (node 5600:3020, no divider yet; node 5574:597 once
-// something's been visited, which splits the row with a divider instead of
-// an "Already Visited" label). Its motion track (node 5600:3020) loops
-// opacity 0->1 + scaleX/scaleY 0.9->1 over the first 15% of a 2s demo loop;
-// real one-shot duration is 2 * 0.15 = 0.3s against the same ease curve.
 const CASESTUDY_MENU_EASE: [number, number, number, number] = [0.5, 0, 0.5, 1];
 const CASESTUDY_MENU_DURATION = 0.3;
 // Same localStorage key MobileCasestudyNav reads/writes, so "Already
 // Visited" stays in sync between the mobile and desktop menus.
 const CASESTUDY_VISITED_KEY = "visited_casestudies";
 
-// Each cover row's own gap widens as it mounts (Figma node 5600:3024,
-// "Menu"): column-gap 2px -> 2px (hold) -> 8px over the same 15%-of-2s
-// window as the panel's own entrance above, rescaled to real seconds
-// (0.0329/0.15 = 0.2193 of CASESTUDY_MENU_DURATION).
 const ROW_GAP_EASE: [number, number, number, number] = [0.802, 0, 0.656, 1];
 const ROW_GAP_TIMES: [number, number, number] = [0, 0.2193, 1];
 
-// Figma "cover" tag (node 5600:3243): a small dark label that appears above
-// a cover on hover, since the covers themselves carry no text anymore.
 function CasestudyMenuCover({ title, path, cover, tagGap, onSelect }: { title: string; path: string; cover: string; tagGap: number; onSelect: (path: string) => void }) {
   const [hovered, setHovered] = useState(false);
   return (
     <div style={{ position: "relative", flexShrink: 0 }}>
-      {/* Tag — sits tagGap px above this cover's own top edge, centered on
-          it. Top-row covers use a taller gap so the tag clears the panel's
-          own top edge instead of crowding it (the panel allows overflow so
-          it isn't clipped there); bottom-row covers use the tighter default
-          since they land in the gap the divider frees up. */}
+      {/* Top-row covers use a taller tagGap so the tag clears the panel's
+          own top edge; bottom-row covers use the tighter default since they
+          land in the gap the divider frees up. */}
       <AnimatePresence>
         {hovered && (
           <motion.div
@@ -156,24 +137,18 @@ function CasestudyIndexPill({ activeIndex, total, show }: { activeIndex: number;
 
   const rawUnvisited = CARD_DATA.filter(c => !visited.includes(c.path));
   const rawAlreadyVisited = CARD_DATA.filter(c => visited.includes(c.path));
-  // Once every casestudy has been visited, "Already Visited" vs "Casestudies"
-  // stops meaning anything — fall back to the same single unified row the
-  // menu shows before anything's been visited, instead of a lone "Already
-  // Visited" row with nothing to divide it from.
+  // Once everything's visited, fall back to the single unified row instead
+  // of a lone "Already Visited" row with nothing to divide it from.
   const allVisited = rawUnvisited.length === 0 && rawAlreadyVisited.length > 0;
   const unvisited = allVisited ? CARD_DATA : rawUnvisited;
   const alreadyVisited = allVisited ? [] : rawAlreadyVisited;
-  // A divider only makes sense once the row is actually split in two.
   const hasDivider = unvisited.length > 0 && alreadyVisited.length > 0;
 
   return (
     <div className="fixed inset-x-0 z-50 hidden md:flex justify-center pointer-events-none" style={{ bottom: 16 }}>
       <div ref={containerRef} className="relative">
-        {/* Popup menu — sits 8px above the pill (Figma node 5574:597 once
-            something's been visited, adding a divider in place of an
-            "Already Visited" label; single-row 5600:3020 otherwise).
-            overflow left visible so a hover tag on a top-row cover (which
-            has no divider gap to sit in) can float above the panel itself. */}
+        {/* Overflow left visible so a hover tag on a top-row cover (with no
+            divider gap to sit in) can float above the panel itself. */}
         <AnimatePresence>
           {isOpen && (
             <motion.div
@@ -210,18 +185,16 @@ function CasestudyIndexPill({ activeIndex, total, show }: { activeIndex: number;
           {show && (
             <motion.div
               onClick={() => setIsOpen(o => !o)}
-              // The wrapper is pointer-events:none so empty space beside the
-              // pill still passes hover through to the casestudy card behind
-              // it; this shape re-enables hit-testing just over its own
-              // visible bounds.
+              // Parent wrapper is pointer-events:none so empty space beside
+              // the pill still passes hover through to the card behind it;
+              // this shape re-enables hit-testing over its own bounds.
               onMouseEnter={() => setHovered(true)}
               onMouseLeave={() => setHovered(false)}
               initial={{ width: 34, y: -INDEX_PILL_DROP }}
               animate={{ width: [34, 72, 72], y: [-INDEX_PILL_DROP, 0, 0] }}
-              // Faster, decoupled exit: the default `transition` above (built
-              // for the entrance) would otherwise carry its full 0.4s width
-              // tween into the exit too, leaving an empty shrinking "dot"
-              // on screen well after the label's already faded out.
+              // Faster, decoupled exit — the entrance transition's full 0.4s
+              // width tween would otherwise leave a shrinking "dot" on
+              // screen well after the label's already faded out.
               exit={{ width: 34, y: -INDEX_PILL_DROP, transition: { duration: 0.15, ease: INDEX_PILL_EASE } }}
               transition={{
                 width: { duration: INDEX_PILL_DURATION, times: INDEX_PILL_TIMES, ease: [INDEX_PILL_EASE, "linear"] },
@@ -234,7 +207,6 @@ function CasestudyIndexPill({ activeIndex, total, show }: { activeIndex: number;
                 alignItems: "center",
                 justifyContent: "center",
                 borderRadius: 20,
-                // Same hover treatment as LinkedInButton's pills.
                 background: hovered ? "var(--color-surface-fill3)" : "var(--color-button-default-fill)",
                 border: "none",
                 backdropFilter: "blur(12px)",
@@ -246,10 +218,8 @@ function CasestudyIndexPill({ activeIndex, total, show }: { activeIndex: number;
             >
               <motion.p
                 initial={{ opacity: 0 }}
-                // Text fade is deliberately decoupled from the box's own
-                // width/y timing: it appears later on the way in (waits until
-                // the box is mostly expanded) and disappears faster on the
-                // way out (gone well before the box finishes shrinking).
+                // Text fade decoupled from the box's own width/y timing —
+                // appears later on the way in, disappears faster on the way out.
                 animate={{ opacity: 1, transition: { duration: 0.15, delay: 0.25, ease: INDEX_PILL_EASE } }}
                 exit={{ opacity: 0, transition: { duration: 0.1, ease: INDEX_PILL_EASE } }}
                 style={{
@@ -311,17 +281,12 @@ function LinkedInButton({ show, navScrolled }: { show: boolean; navScrolled: boo
     transition: "background-color 0.15s ease",
   };
 
-  // Figma 5402:1342 "Linkedin Button" — a 40px-tall pair matching the nav's
-  // (collapsed, home-page) height: the status ticker and the shortcut button
-  // (93×40, 4/24/24/4 corners, 5402:1080) holding a centered group of 18px
-  // LinkedIn icon + C/V chips (18px, 9px text, 3px radius). Widened from the
-  // original 85px for a bit more breathing room around that centered group —
-  // height stays fixed at 40 to keep matching the nav's own height.
+  // A 40px-tall pair matching the nav's (collapsed, home-page) height: the
+  // status ticker and the shortcut button holding a centered LinkedIn icon
+  // + C/V chips group.
   return (
     <motion.div
       initial={{ opacity: 0 }}
-      // Starts fading in the instant the card begins its reveal and lands
-      // its own end at the same moment that reveal finishes.
       animate={{ opacity: show ? 1 : 0 }}
       transition={{ duration: CARD_REVEAL_DURATION, ease: CARD_REVEAL_EASE }}
       className="hidden md:flex fixed right-[32px] z-[100] items-center gap-[4px]"
@@ -331,8 +296,8 @@ function LinkedInButton({ show, navScrolled }: { show: boolean; navScrolled: boo
         transition: "top 0.4s cubic-bezier(0.33,0,0,1)",
       }}
     >
-      {/* Status ticker — 5402:1165 — shares hover state with the shortcut
-          button beside it so the two read as one paired pill. */}
+      {/* Status ticker shares hover state with the shortcut button beside
+          it so the two read as one paired pill. */}
       <div
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -357,7 +322,6 @@ function LinkedInButton({ show, navScrolled }: { show: boolean; navScrolled: boo
         <style>{`@keyframes statusTicker { from { transform: translateX(0); } to { transform: translateX(-50%); } }`}</style>
       </div>
 
-      {/* Button Shortcut — 5402:1080 */}
       <button
         onClick={() => window.open("https://linkedin.com/in/abbyxhart", "_blank", "noopener,noreferrer")}
         onMouseEnter={() => setHovered(true)}
@@ -372,18 +336,15 @@ function LinkedInButton({ show, navScrolled }: { show: boolean; navScrolled: boo
           outline: "none",
         }}
       >
-        {/* Centered icon + chips group — 5420:3234 */}
         <span
           className="absolute flex items-center"
           style={{ left: "calc(50% - 1.75px)", top: "50%", translate: "-50% -50%", gap: 8 }}
         >
-          {/* linkedin icon — 5402:1162 */}
           <span className="block shrink-0" style={{ width: 18, height: 18 }}>
             <svg width="18" height="18" viewBox={icons.social.linkedin.viewBox} fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d={icons.social.linkedin.paths[0].d} fill="var(--color-text-primary)" />
             </svg>
           </span>
-          {/* C / V chips — 5402:1095 */}
           <span className="flex items-center" style={{ gap: 1.5 }}>
             {["C", "V"].map(key => (
               <span
@@ -461,27 +422,14 @@ const CARD_DATA: CardData[] = [
   },
 ];
 
-// Shared "title lives inside the card" header -- Figma node 5745:642
-// ("Image"): a small logo-tile slot (reserved for a future per-project
-// mark -- no asset exists for any casestudy yet) beside a title/description
-// column, both 24px inset from the card's top-left corner, plus the
-// hover-fade read-time in the opposite top-right corner, in line with the
-// title. Used by every card in the grid (StyledCard's Gentle Monster hero
-// card and every EditorialGridTile) so the title treatment -- and the
-// read-time animation -- is identical everywhere. Title and description
-// share one size (the body/description size, not the larger card-title
-// size) and are told apart by weight instead: title is SF Pro Display
-// Medium ("Intense"), description is Regular and text/secondary.
+// Shared "title lives inside the card" header, used by both StyledCard's
+// Gentle Monster hero card and every EditorialGridTile so the treatment is
+// identical everywhere.
 function CardTitleBlock({ title, description, readTime, hovered }: { title: string; description?: string; readTime?: string; hovered?: boolean }) {
   return (
     <div style={{ position: "absolute", top: 16, left: 16, right: 16, display: "flex", flexDirection: "column", gap: 4 }}>
       <div style={{ display: "flex", alignItems: "stretch", gap: 16 }}>
-        {/* Logo tile -- reserved slot for a per-project mark, not wired up
-            yet. Square (aspect-ratio: 1/1), height stretched to match the
-            title+description pair's own height (align-items: stretch
-            above) with width following from that via the aspect ratio --
-            scoped to just those two lines, not the read-time below, since
-            that's a separate row outside this stretch context. */}
+        {/* Reserved slot for a per-project mark, not wired up yet. */}
         <div style={{ aspectRatio: "1 / 1", borderRadius: 8, background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.16)", flexShrink: 0 }} />
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 2, minWidth: 0, maxWidth: "min(480px, 100%)" }}>
           <p style={{ margin: 0, color: "#fff", fontSize: "var(--text-size\\/body-large)", fontWeight: 500, lineHeight: 1.4 }}>{title}</p>
@@ -512,14 +460,10 @@ function CardTitleBlock({ title, description, readTime, hovered }: { title: stri
   );
 }
 
-// StyledCard is only ever used for CARD_DATA[0] (Gentle Monster) now, as
-// row 1's full-width hero card -- a little taller (HERO_ROW_HEIGHT, below)
-// than a single grid cell's own 300x400-derived height, since at that
-// height the full-width hero reads as too flat a strip for its own video's
-// real proportions. On mobile there's no `height` at all: the video renders at its
-// own natural size (position: static, height: auto) instead of being
-// cover-cropped into a fixed box, so it keeps its real aspect ratio rather
-// than being forced into a shape tuned for desktop's 3-column grid.
+// Only ever used for CARD_DATA[0] (Gentle Monster), as row 1's full-width
+// hero card, deliberately taller than a grid cell's own 300x400-derived
+// height (see HERO_ROW_HEIGHT). On mobile there's no `height` — the video
+// renders at its natural size instead of being cover-cropped.
 function StyledCard({ initialHovered = false, onInitialLeave, data, isMobile = false }: { initialHovered?: boolean; onInitialLeave?: () => void; data: CardData; isMobile?: boolean }) {
   const [hovered, setHovered] = useState(initialHovered);
   const initialHoverActive = useRef(initialHovered);
@@ -567,37 +511,23 @@ function StyledCard({ initialHovered = false, onInitialLeave, data, isMobile = f
   );
 }
 
-// Shared gutter for the editorial grid below (row-to-row and column-to-
-// column) so every gap in the system — vertical and horizontal — matches.
 const GRID_GUTTER = 16;
 
-// Row 1 (Gentle Monster) is deliberately taller than a single grid "cell":
-// at the same height as a 1/3-width column, the full-width hero read as too
-// flat/long a strip for its own video's real proportions.
+// Row 1 (Gentle Monster) is deliberately taller than a single grid "cell" —
+// at that height the full-width hero read as too flat/long a strip for its
+// own video's real proportions.
 const HERO_ROW_HEIGHT = "clamp(320px, 34vw, 560px)";
 
-// Base unit for rows 2/3's grid: every 1/3-width cell is exactly a 300x400
-// (3:4) box. A 2/3-width cell (Capitol) gets no aspect-ratio of its own --
-// it's left to CSS Grid's default `align-items: stretch`, which fills it to
-// match whatever height the row's 1/3 cells establish. That's deliberate:
-// a fixed aspect-ratio for the 2/3 cell would have to bake in GRID_GUTTER's
-// exact px value to land on the same height as a 300x400 cell (width scales
-// 2x + one gap, but height should only scale by the gap-free 2x), which
-// drifts at any viewport width other than the one it was tuned for. Letting
-// it stretch is exact at every width instead of merely close.
+// Every 1/3-width cell in rows 2/3 is a 300x400 (3:4) box. The 2/3-width
+// cell (Capitol) gets no aspect-ratio of its own — left to CSS Grid's
+// default `align-items: stretch` to match the 1/3 cells' height exactly at
+// any viewport width, rather than baking in GRID_GUTTER's exact px value.
 const GRID_CELL_ASPECT_RATIO = "3 / 4";
 
-// Editorial grid tile -- a bare image/video block (no card padding or
-// hover-expand frame, unlike the old StyledCard) whose title sits inside
-// the card via the same CardTitleBlock treatment as the Gentle Monster hero
-// card (Figma node 5745:642), instead of a caption below the media. Reused
-// for every cell in the rows-2/3 grid, so a tile's look never depends on
-// which column span it happens to be sitting in. On mobile, media falls
-// back to its own natural aspect ratio (position: static, height: auto)
-// instead of being cover-cropped into a fixed box -- or, if there's no
-// media at all (Row 3's blank cells), a fixed 3:4 placeholder ratio, since
-// there's no intrinsic ratio to fall back to. `video`/`cover`/`onSelect`
-// are all optional so the same component can render those blank cells too.
+// A bare image/video block (no card padding/hover-expand frame, unlike
+// StyledCard) reused for every cell in the rows-2/3 grid. `video`/`cover`/
+// `onSelect` are optional so this also renders Row 3's blank placeholder
+// cells.
 function EditorialGridTile({ video, cover, title, description, readTime, aspectRatio, isMobile, onSelect }: { video?: string; cover?: string; title: string; description?: string; readTime?: string; aspectRatio?: string; isMobile?: boolean; onSelect?: () => void }) {
   const [hovered, setHovered] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -612,13 +542,10 @@ function EditorialGridTile({ video, cover, title, description, readTime, aspectR
       style={{
         position: "relative",
         width: "100%",
-        // Capitol (the 2/3 cell) is passed no `aspectRatio` at all, relying
-        // on the grid's own `align-items: stretch` to size its *wrapper*
-        // to the row's height (see the render below). But this div's own
-        // content is entirely absolutely-positioned, so without an
-        // explicit height it has zero intrinsic size of its own and
-        // collapses to nothing even inside a correctly-stretched wrapper --
-        // height: 100% is what actually makes it fill that wrapper.
+        // Capitol (no aspectRatio) relies on the grid stretching its
+        // wrapper to the row's height, but this div's content is entirely
+        // absolutely-positioned — without height:100% it has no intrinsic
+        // size and collapses even inside a correctly-stretched wrapper.
         height: !isMobile && !aspectRatio ? "100%" : undefined,
         aspectRatio: !isMobile ? aspectRatio : (!video && !cover ? GRID_CELL_ASPECT_RATIO : undefined),
         backgroundColor: "#35353b",
@@ -641,40 +568,28 @@ function EditorialGridTile({ video, cover, title, description, readTime, aspectR
   );
 }
 
-// Row 3's two intentionally-empty cells (see the render below) -- just a
-// title placeholder and the shared logo-tile slot, no video/click. Kept as
-// data (not hardcoded JSX) so it stays obvious these are meant to be
-// swapped for real casestudies later, not permanent copy.
+// Row 3's two intentionally-empty cells — kept as data (not hardcoded JSX)
+// so it stays obvious these are meant to be swapped for real casestudies
+// later, not permanent copy.
 const GRID_BLANK_TILES = ["Title", "Title"];
 
-// Bar fades from white to the same gray as the card's own hover-frame
-// background (--color-surface-layer1) as it dissolves. Hardcoded rather than
-// var(...) since framer-motion can't interpolate raw custom-property
-// references — same reason ThemeContext.tsx duplicates SURFACE_PRIMARY as a
-// literal. Site is dark-only right now (light mode's toggle is off); keep in
-// sync with tokens.css's dark values if that ever changes.
+// Hardcoded rather than var(...) since framer-motion can't interpolate raw
+// custom-property references. Site is dark-only right now; keep in sync
+// with tokens.css's dark values if that ever changes.
 const BAR_COLOR_LOADING = "#FAF9FF"; // --color-text-primary, dark
 const BAR_COLOR_FADE = "rgba(46,45,50,0.9)"; // --color-surface-layer1, dark
 
-// How "thick" the hero card is treated as, in px, for the loading-bar phase.
 // A flat (zero-thickness) plane rotated to near-90° under CSS perspective
-// doesn't foreshorten evenly — the pivot edge stays full width while the far
-// edge recedes in Z and gets perspective-scaled down, so the sliver you'd
-// see is a tapered trapezoid, not a clean rectangle. Giving the card a real
-// box thickness sidesteps that: the loading "bar" is a separate face
-// (EDGE_THICKNESS tall) pre-rotated 90° in local space so the group's own
-// rotation cancels it out near rotateX -90 — it's viewed dead-on, not at a
-// raking angle, so it renders as a clean rectangle instead of a taper.
+// foreshortens unevenly into a tapered trapezoid, not a clean rectangle.
+// Giving the card a real box thickness sidesteps that — the loading "bar"
+// is a separate face, pre-rotated 90° in local space, viewed dead-on when
+// closed instead of at a raking angle.
 const CARD_EDGE_THICKNESS = 4;
 
-// Hero headline intro (Figma nodes 5085:2273 "Home Page Start" and 5673:1707
-// "Home Page Middle"): the pixel mark grows from nothing up to 66.666x40 at
-// Figma's 42px canvas type size; the ratio below gets rescaled to whatever
-// size this site actually renders the headline at (desktop 36px / mobile
-// 24px). At rest the mark is zero-width and invisible, and the gap around it
-// is small enough to just read as a normal space between "designer" and
-// "who" — both the mark's size and the gap animate open together, landing
-// at a full 16px gap around the fully-grown mark.
+// Hero headline intro: the pixel mark grows from nothing to full size. At
+// rest it's zero-width and invisible, reading as a normal space between
+// "designer" and "who" — the mark's size and the gap around it animate
+// open together, landing at a full 16px gap around the fully-grown mark.
 const HEADLINE_EASE: [number, number, number, number] = [0.5, 0, 0.5, 1];
 const HEADLINE_FIGMA_FONT = 42;
 const HEADLINE_ICON_ASPECT = 13.333 / 8;
@@ -694,40 +609,25 @@ const CARD_REVEAL_DURATION = 1;
 // hero-group rise, and the chrome that lands with them).
 const CARD_REVEAL_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
 
-// The hero card and its loading bar used to be two separate components
-// glued together by boolean flags in Home (cardShouldStart, firstCardDone,
-// cardFullyDone) — three independently-declared transitions that all had to
-// land in sync visually but weren't actually one timeline, which is what
-// caused the occasional glitch. IntroCard now treats the card as a thin 3D
-// box with two faces sharing one rotateX timeline: an edge face (the bar)
-// and the real StyledCard as the front face. Closed (rotateX ~-90°), the
-// edge face faces the camera dead-on and reads as the bar; open (rotateX
-// 0°), the front face does. Only one face is ever meant to be visible at a
-// time, and which one is just a function of the same rotation both share —
-// so the bar isn't handing off to the card, it's the same box the whole
-// time, seen from a different side.
+// The card is a thin 3D box with two faces sharing one rotateX timeline: an
+// edge face (the bar) and the real StyledCard as the front face. Only one
+// is ever visible, as a function of the same shared rotation — the bar
+// isn't handing off to the card, it's the same box seen from a different
+// side.
 function IntroCard({ data, isMobile, start, onReveal }: { data: CardData; isMobile: boolean; start: boolean; onReveal: () => void }) {
   const [staysHovered, setStaysHovered] = useState(true);
-  // True once the unfold (rotateX) actually begins — HEADLINE_EXPAND_DURATION
-  // after `start`, matching where the single continuous scaleX/rotateX track
-  // below crosses from "still a flat bar" into "now visibly opening". Driven
-  // by a timer rather than onAnimationComplete because the core track is now
-  // one uninterrupted animation (see below) that never re-triggers partway
-  // through, so there's no natural JS callback at that internal crossover.
+  // True once the unfold (rotateX) actually begins, HEADLINE_EXPAND_DURATION
+  // after `start`. Driven by a timer rather than onAnimationComplete since
+  // the scaleX/rotateX track below is one uninterrupted tween with no JS
+  // callback at that internal crossover.
   const [revealed, setRevealed] = useState(false);
 
-  // Kicks off the instant the hero headline above starts expanding (Figma's
-  // "Home Page Start"/"Middle" intro) — same trigger, same
-  // HEADLINE_EXPAND_DURATION, so both land their own end at the same moment.
   useEffect(() => {
     if (!start) return;
     const t = setTimeout(() => setRevealed(true), HEADLINE_EXPAND_DURATION * 1000);
     return () => clearTimeout(t);
   }, [start]);
 
-  // Nav/name-plate/subtext start fading in the instant the card begins its
-  // reveal — their own duration is tuned to land at the same moment the
-  // reveal itself finishes, so everything ends together.
   useEffect(() => {
     if (revealed) onReveal();
   }, [revealed, onReveal]);
@@ -735,15 +635,10 @@ function IntroCard({ data, isMobile, start, onReveal }: { data: CardData; isMobi
   return (
     <div style={{ position: "relative", width: "100%" }}>
       <div style={{ perspective: "1200px", perspectiveOrigin: "50% 0%" }}>
-        {/* Rotating group — the shared box both faces live inside. scaleX
-            and rotateX are each ONE continuous tween triggered once by
-            `start`, not a phase machine re-triggering a fresh animation
-            partway through — that restart (plus rotateX's old ease, which
-            had a fast initial ramp rather than a true zero-velocity start)
-            is what read as "loading bar, [snap], card" instead of one
-            motion. rotateX's own `delay` is what holds it flat for the bar's
-            full width-growth before it starts easing open, all inside a
-            single tween. */}
+        {/* scaleX and rotateX are each ONE continuous tween, not a phase
+            machine re-triggering partway through — a restart there read as
+            "loading bar, [snap], card" instead of one motion. rotateX's
+            `delay` holds it flat for the bar's growth before easing open. */}
         <motion.div
           initial={{ scaleX: 0, rotateX: -89.5 }}
           animate={{ scaleX: start ? 1 : 0, rotateX: start ? 0 : -89.5 }}
@@ -753,13 +648,10 @@ function IntroCard({ data, isMobile, start, onReveal }: { data: CardData; isMobi
           }}
           style={{ position: "relative", transformStyle: "preserve-3d", transformOrigin: "top center" }}
         >
-          {/* Front face — the real card, pushed forward by half the box's
-              thickness. Hidden via opacity rather than left to
-              backface-visibility: at rotateX -89.5 it hasn't crossed the
-              90° cutoff that would cull it, so left alone it would render
-              as the same tapered sliver the edge face exists to avoid,
-              doubled up underneath it. Fades in with a delay so it only
-              becomes visible once the box is already mostly open. */}
+          {/* Front face. Hidden via opacity rather than backface-visibility:
+              at rotateX -89.5 it hasn't crossed the 90° cull cutoff, so left
+              alone it would render as the same tapered sliver the edge face
+              exists to avoid, doubled up underneath it. */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: revealed ? 1 : 0 }}
@@ -769,16 +661,10 @@ function IntroCard({ data, isMobile, start, onReveal }: { data: CardData; isMobi
             <StyledCard initialHovered={staysHovered} onInitialLeave={() => setStaysHovered(false)} data={data} isMobile={isMobile} />
           </motion.div>
 
-          {/* Edge face — the box's actual top edge, a real flat surface
-              pre-rotated 90° in local space so the group's rotation
-              cancels it out right when the group is closed. That's what
-              keeps it a clean rectangle instead of a raking near-90° view
-              of a zero-thickness plane: it's only ever seen dead-on
-              (closed) or rotating away (opening), never held at an
-              oblique angle. Fades white -> gray in the tail of the bar's own
-              growth (delay tuned to land exactly as HEADLINE_EXPAND_DURATION
-              ends), so it's already gray by the time the unfold starts,
-              rather than fading mid-rotation. */}
+          {/* Edge face — pre-rotated 90° in local space so the group's own
+              rotation cancels it out while closed. Fades white -> gray timed
+              to land exactly as HEADLINE_EXPAND_DURATION ends, not
+              mid-rotation. */}
           <motion.div
             initial={{ backgroundColor: BAR_COLOR_LOADING }}
             animate={{ backgroundColor: start ? BAR_COLOR_FADE : BAR_COLOR_LOADING }}
@@ -800,8 +686,6 @@ function IntroCard({ data, isMobile, start, onReveal }: { data: CardData; isMobi
   );
 }
 
-// Blob mascot sprite (public/blob/blob-{1,2,3}.png) — replaces the earlier
-// hand-traced SVG so the pixel mark can loop through its real frames.
 // Frame 1 -> 2 and 2 -> 3 each hold 300ms; 3 -> 1 (the wrap back to rest) is
 // a quicker 100ms.
 const BLOB_FRAMES = ["/blob/blob-1.png", "/blob/blob-2.png", "/blob/blob-3.png"];
@@ -822,15 +706,12 @@ function BlobSprite() {
   );
 }
 
-// Hero headline — Figma nodes 5085:2273 ("Home Page Start") and 5673:1707
-// ("Home Page Middle"). Plays before IntroCard's own loading bar: fades in
-// right in its normal resting slot in the hero flex column (no rise), and
-// once that fade is done the pixel mark grows in place (pushing "a
-// designer"/"who engineers" apart) — at the same time, and same duration, as
-// IntroCard's own loading bar (`onExpandStart`) and MainNavigation's own
-// ball-into-pill morph. Phase advances are driven by onAnimationComplete
-// rather than a setTimeout duration that merely approximates the fade's own
-// length, so expanding starts the instant the fade visually finishes.
+// Fades in first, then the pixel mark grows in place (pushing "a
+// designer"/"who engineers" apart) at the same time as IntroCard's own
+// loading bar (`onExpandStart`) and the nav's ball-into-pill morph. Phase
+// advances are driven by onAnimationComplete rather than a setTimeout that
+// merely approximates the fade's length, so expanding starts the instant
+// the fade visually finishes.
 function HeroHeadline({ isMobile, onExpandStart }: { isMobile: boolean; onExpandStart: () => void }) {
   const [phase, setPhase] = useState<"idle" | "compact" | "expanding">("idle");
   const [blobHovered, setBlobHovered] = useState(false);
@@ -856,7 +737,6 @@ function HeroHeadline({ isMobile, onExpandStart }: { isMobile: boolean; onExpand
       initial={{ opacity: 0 }}
       animate={{ opacity: phase === "idle" ? 0 : 1 }}
       transition={{ duration: HEADLINE_FADE_DURATION, ease: HEADLINE_EASE }}
-      // Fade finishing (still "compact") heads straight into expanding.
       onAnimationComplete={() => {
         if (phase === "compact") setPhase("expanding");
       }}
@@ -876,9 +756,7 @@ function HeroHeadline({ isMobile, onExpandStart }: { isMobile: boolean; onExpand
           onMouseLeave={() => setBlobHovered(false)}
           style={{ display: "inline-block", flexShrink: 0, position: "relative" }}
         >
-          {/* Hover tag — same treatment as the casestudy nav's cover tags
-              (CasestudyMenuCover above): small dark label floating just
-              above whatever it names. */}
+          {/* Same treatment as CasestudyMenuCover's hover tags above. */}
           <AnimatePresence>
             {blobHovered && (
               <motion.div
@@ -937,15 +815,10 @@ export default function HomeTest() {
   const heroTextRef = useRef<HTMLDivElement>(null);
   const [groupOffset, setGroupOffset] = useState(0);
 
-  // Name plate/headline/subtext + the first (intro) card are treated as one
-  // rigid block (desktop only — nav itself doesn't move, this is just the
-  // hero copy and the card): the delta below centers the TEXT specifically
-  // (heroTextRef, not the group as a whole), and the card is carried along
-  // by that exact same amount rather than being independently centered —
-  // "lowered the same amount as the text." Both rise to their real resting
-  // positions (y: 0) the instant the card starts its reveal. useLayoutEffect
-  // (not useEffect) so there's no flash of the group at its natural position
-  // before this applies.
+  // The delta below centers the TEXT specifically (heroTextRef, not the
+  // group as a whole); the card is carried along by that same amount rather
+  // than being independently centered. useLayoutEffect (not useEffect) so
+  // there's no flash of the group at its natural position before this applies.
   useLayoutEffect(() => {
     if (isMobile) {
       setGroupOffset(0);
@@ -955,10 +828,9 @@ export default function HomeTest() {
       const el = heroTextRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      // heroTextRef's own box includes its paddingTop: HERO_TOP_GAP — without
-      // subtracting it back out here, "centering" the whole padded box
-      // leaves the actual visible text sitting well below true center (half
-      // of that box is empty padding above the real content).
+      // heroTextRef's box includes its paddingTop: HERO_TOP_GAP — without
+      // subtracting it back out, "centering" the whole padded box leaves the
+      // visible text sitting well below true center.
       const contentTop = rect.top + HERO_TOP_GAP;
       const contentHeight = rect.height - HERO_TOP_GAP;
       const desiredTop = (window.innerHeight - contentHeight) / 2;
@@ -976,8 +848,7 @@ export default function HomeTest() {
       setCardShrunk(y > 50);
 
       // Active card = the last one whose top has crossed the viewport's
-      // vertical midpoint — same "crossed the halfway line" convention
-      // SectionNavigation uses for its own scroll-driven active index.
+      // vertical midpoint, same convention SectionNavigation uses.
       const viewportMid = window.innerHeight * 0.5;
       let active = 0;
       let lastBottom = -Infinity;
@@ -988,8 +859,7 @@ export default function HomeTest() {
         lastBottom = Math.max(lastBottom, rect.bottom);
       });
       setActiveCardIndex(active);
-      // Hidden once the page has scrolled past every card (into the lab
-      // teaser/footer) — this pill only tracks the casestudy cards.
+      // lastBottom > 0: hidden once scrolled past every card into the footer.
       setShowIndexPill(y > 50 && lastBottom > 0);
     };
     window.addEventListener("scroll", handleScroll);
@@ -997,10 +867,9 @@ export default function HomeTest() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [introReady]);
 
-  // Nav's own ball-into-pill morph (MainNavigation's `ballExpand`) plays in
-  // lockstep with the headline's icon growing and the card's loading bar —
-  // all three keyed off the same headlineExpanding moment, not the later
-  // card-reveal one.
+  // Nav's ball-into-pill morph plays in lockstep with the headline's icon
+  // growing and the card's loading bar — all keyed off headlineExpanding,
+  // not the later card-reveal moment.
   useEffect(() => {
     if (headlineExpanding) {
       document.dispatchEvent(new CustomEvent("home:nav:expand"));
@@ -1012,36 +881,20 @@ export default function HomeTest() {
 
       <LinkedInButton show={introReady} navScrolled={navScrolled} />
 
-      {/* Casestudy menu — mobile only; appears as soon as the page loads
-          (introReady), matching the rest of the fixed mobile chrome
-          (LinkedIn button, name plate) instead of waiting on a scroll
-          gesture. Desktop's equivalent is the CasestudyIndexPill below. */}
       <MobileCasestudyNav show={introReady} />
       <CasestudyIndexPill activeIndex={activeCardIndex} total={CARD_DATA.length} show={showIndexPill} />
 
-      {/* Scrollable content */}
       <div style={{ position: "relative", zIndex: 1 }}>
 
-      {/* Hero group — name plate, headline, subtext, and the first (intro)
-          card, rigidly together (see groupOffset/heroTextRef above): the
-          text starts vertically centered on desktop, and the card is
-          lowered by that exact same amount rather than centered on its own.
-          Both rise to their real resting positions the instant the card
-          starts its reveal. Nav itself doesn't move. */}
       <motion.div
         ref={heroGroupRef}
         initial={{ y: 0 }}
         animate={{ y: !isMobile && !introReady ? groupOffset : 0 }}
         transition={{ duration: introReady ? CARD_REVEAL_DURATION : 0, ease: CARD_REVEAL_EASE }}
       >
-      {/* Hero text — sits HERO_TOP_GAP below the nav on desktop, and
-          HERO_BOTTOM_GAP above the first card below (see the card wrapper's
-          marginTop) — a touch tighter, so the header sits slightly lower
-          than dead-center — instead of centering itself in a measured vh
-          box. All three lines share one gap-[32px] flex column so the
-          spacing between them reads as even. The headline (middle line) owns
-          its own intro choreography — see HeroHeadline — so it isn't gated
-          on introReady like the name plate and subtext above/below it. */}
+      {/* The headline (middle line) owns its own intro choreography (see
+          HeroHeadline), so it isn't gated on introReady like the name plate
+          and subtext above/below it. */}
       <div
         ref={heroTextRef}
         className="w-full flex flex-col items-center gap-[32px] px-[4.5vw] md:px-0"
@@ -1074,8 +927,8 @@ export default function HomeTest() {
         </motion.p>
       </div>
 
-      {/* First (intro) card — the rest of the cards live outside the hero
-          group below, unaffected by its centering/rise. */}
+      {/* Rest of the cards live outside the hero group below, unaffected by
+          its centering/rise. */}
       <div
         style={{
           paddingLeft: !isMobile && cardShrunk ? "10vw" : "4.5vw",
@@ -1090,20 +943,9 @@ export default function HomeTest() {
       </div>
       </motion.div>
 
-      {/* Editorial grid — rows 2 and 3 of the same 3-column system whose
-          row 1 is the intro card above (IntroCard is already full-width, so
-          it doesn't need to sit inside an explicit grid to read as the
-          "3/3" row). One persistent tree for the whole page lifetime,
-          outside the hero group so it never shares its centering/rise.
-          Fade-in just layers opacity on top once IntroCard reports back via
-          onReveal. Nothing here unmounts once introReady flips, so the
-          videos already playing never restart. Same horizontal padding as
-          the intro card above, and the same GRID_GUTTER for every gap —
-          row-to-row here and column-to-column within each row below — so
-          every edge lines up on one underlying grid. Row 2/3 stack to a
-          single column on mobile rather than shrinking the desktop layout
-          in place; row 2's first tile keeps a wider aspect ratio there so
-          the "2/3 is more prominent" hierarchy still reads even stacked. */}
+      {/* Rows 2/3 of the same 3-column system as the intro card above. One
+          persistent tree outside the hero group, so it never shares its
+          centering/rise and playing videos never restart once mounted. */}
       <div
         style={{
           paddingLeft: !isMobile && cardShrunk ? "10vw" : "4.5vw",
@@ -1113,20 +955,11 @@ export default function HomeTest() {
           marginBottom: 100,
         }}
       >
-        {/* One locked grid for every cell below the hero -- Capitol
-            (2/3), FigBuild (1/3), Aixels (1/3), and 2 blank cells (1/3
-            each), in that order. CSS Grid auto-flows them into two rows
-            (2/3+1/3, then 1/3+1/3+1/3) on its own, since they add up to
-            exactly 3 columns per row. This used to be two separate grid
-            containers -- one "2fr 1fr", one "1fr 1fr 1fr" -- which looks
-            equivalent but isn't: with the same GRID_GUTTER, a 2-column
-            template only subtracts one gap from the usable width before
-            splitting it 2:1, while a 3-column template subtracts two, so
-            the same visual "2/3" boundary landed at a different x position
-            in each row. One grid with `repeat(3, 1fr)` and Capitol spanning
-            2 columns doesn't have that seam -- every row divides the exact
-            same tracks. Collapses to a single "1fr" column at the mobile
-            breakpoint, stacking every cell full-width in the same order. */}
+        {/* One `repeat(3, 1fr)` grid (not two separate "2fr 1fr" / "1fr 1fr
+            1fr" containers) so the "2/3" boundary lands at the same x in
+            both rows — two grids with the same GRID_GUTTER subtract a
+            different number of gaps before splitting the width, landing
+            that boundary at different positions per row. */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: introReady ? 1 : 0 }}
@@ -1168,9 +1001,6 @@ export default function HomeTest() {
               onSelect={() => navigate(CARD_DATA[3].path)}
             />
           </div>
-          {/* Aixels is the only real casestudy left for row 3; these two
-              stay intentionally blank (title + logo tile, no video/click)
-              instead of being filled with unrelated lab work. */}
           {GRID_BLANK_TILES.map((title, i) => (
             <EditorialGridTile key={`blank-${i}`} title={title} aspectRatio={GRID_CELL_ASPECT_RATIO} isMobile={isMobile} />
           ))}

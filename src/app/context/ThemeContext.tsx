@@ -19,19 +19,17 @@ const ThemeContext = createContext<ThemeContextValue>({
 const SURFACE_PRIMARY: Record<Theme, string> = { light: "#F2F2F6", dark: "#161617" };
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  // Light mode's toggle is temporarily removed from the UI (it looked bad),
-  // so always start dark now — ignoring any "light" a visitor's browser may
-  // still have stored from before, which would otherwise leave them stuck
-  // there with no way back.
+  // Light mode's toggle is temporarily removed from the UI, so always start
+  // dark — ignoring any "light" a visitor's browser may still have stored,
+  // which would otherwise leave them stuck there with no way back.
   const [theme, setTheme] = useState<Theme>("dark");
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
-    // Keeps the iOS status bar / notch safe-area strip matched to the app's
-    // actual active theme — the static media-query meta tags in index.html
-    // only track OS-level prefers-color-scheme, which can disagree with
-    // this in-app toggle and leave that strip on the wrong (near-black) color.
+    // index.html's static meta tags only track OS-level prefers-color-scheme,
+    // which can disagree with this in-app toggle and leave the iOS status
+    // bar on the wrong color.
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", SURFACE_PRIMARY[theme]);
   }, [theme]);
 

@@ -4,60 +4,44 @@ import { motion } from "@/lib/motion";
 import icons from "../assets/icons/icons.json";
 import { LAB_CARD_COUNT } from "../app/labCardCount";
 
-// Figma node 5689:739 "Main Nav Expanded" (non-home rest state) + 5689:753
-// "Main Nav Collapsed" (home rest state), transitions from node 5681:4085
-// "Home Navigation — Expand" (home -> other page), 5681:4637
-// "Home Navigation — Collapse" (other page -> home), and 5688:1236
-// "Home Navigation — Load" (first paint on the home page).
-//
 // Home / Lab / About are laid out with real CSS flexbox (gap + align-items:
-// center) rather than Figma's per-item absolute x offsets — the Home slot's
-// width tween (53 <-> 108) reflows Lab/About automatically, so their motion
-// doesn't need its own x tracks.
+// center) rather than per-item absolute x offsets — the Home slot's width
+// tween (59 <-> 108) reflows Lab/About automatically, no separate x track.
 //
 // Every animated value below is a *scalar* target (never a multi-point
-// keyframes array) driven purely through `transition`'s duration/delay/ease
-// — deliberately, not for simplicity. Figma's raw tracks are mostly a flat
-// "hold" segment followed by one real eased segment (or vice versa); that
-// collapses losslessly into delay+duration+ease. Two motion-array pitfalls
-// made this necessary rather than optional: (1) with `initial={false}`, a
-// component that *mounts* directly into a state (e.g. landing on a non-home
-// route, or first paint on "/") renders at the keyframes array's first
-// literal value, not its resting (last) value — Home text was invisible on
-// a fresh "/" load because its collapsed-direction array started at
-// opacity 0. (2) mid-navigation, if the array's first element doesn't match
-// the element's actual current rendered value, Motion snaps to it instead
-// of tweening from where it really is — the Home icon/pill visibly jumped
-// on the way back to "/" because its collapse array assumed a y of 0 when
-// it was actually resting at the expanded offset. Scalar targets have
-// neither failure mode: Motion always animates from the live current value
-// to the target, and a fresh mount renders directly at the target with no
-// animation.
+// keyframes array), deliberately, not for simplicity. Two pitfalls made
+// this necessary: (1) with `initial={false}`, a component that *mounts*
+// directly into a state renders at a keyframes array's first literal value,
+// not its resting (last) value — Home text was invisible on a fresh "/"
+// load because its collapsed-direction array started at opacity 0. (2)
+// mid-navigation, if the array's first element doesn't match the element's
+// actual current value, Motion snaps to it instead of tweening from where
+// it really is — the Home icon/pill visibly jumped on the way back to "/"
+// for exactly this reason. Scalar targets have neither failure mode: Motion
+// always animates from the live current value to the target.
 const LABEL = {
-  fontSize: 14,
+  fontSize: "1rem",
   lineHeight: "20px",
   letterSpacing: 0,
 } as const;
+// Lab/About drop to 12px off the home page so the expanded pill is smaller.
+const LABEL_FONT_SIZE_OTHER = "0.75rem";
 
-// Collapse (other page -> home) duration. Expand (home -> other page) uses
-// EXPAND_DUR instead (below) — synced to match the load morph's pace so
-// both "the pill reveals itself" moments (first paint, and navigating away
-// from home) feel like the same motion language rather than two different
-// speeds.
+// Collapse (other page -> home) duration. Expand uses EXPAND_DUR instead
+// (below), synced to the load morph's pace so both "pill reveals itself"
+// moments feel like the same motion language.
 const DUR = 0.4;
 const EASE_STD = [0.5, 0, 0.5, 1] as const;
 
 const ROW_HEIGHT = { home: 44, other: 52 };
 const PILL_HEIGHT = 36;
-const PILL_WIDTH = { home: 53, other: 108 };
+const PILL_WIDTH = { home: 59, other: 108 };
 const ROW_GAP = 24;
 const ROW_PADDING_LEFT = 8;
 const ICON_SIZE = 18;
 const ICON_LOCAL_LEFT = 12;
 // Icon/chips park below the pill (invisible) at rest on Home, and rise to
-// true vertical center — (36 - 18) / 2 = 9 — once expanded. Figma's own
-// literal export lands 1px high of true center; corrected here per design
-// feedback rather than copied verbatim.
+// true vertical center — (36 - 18) / 2 = 9 — once expanded.
 const ICON_CHIPS_PARKED_TOP = 29;
 const ICON_CHIPS_CENTERED_TOP = (PILL_HEIGHT - ICON_SIZE) / 2;
 const ICON_CHIPS_RISE = ICON_CHIPS_CENTERED_TOP - ICON_CHIPS_PARKED_TOP;
@@ -65,26 +49,17 @@ const FRAMES_LOCAL_LEFT = 42;
 
 // Intro-only ball -> pill morph, played once on the home page's first load
 // (Home.tsx dispatches "home:nav:expand" once the hero card's own reveal is
-// most of the way done, timed so this morph's own end lands at the same
-// moment the card reveal finishes, which is what `ballExpand` flips true
-// from).
-// Figma's own Load node (5688:1236) times this over 0.4s, but the duration
-// here stays 0.6s / EASE_STD to stay in lockstep with Home.tsx's
-// HEADLINE_EXPAND_DURATION/HEADLINE_EASE (a separate, uncoupled file this
-// task doesn't touch) — only the timing *shape* (Figma's real-growth
-// fraction, 0.5025 of the timeline) is reused, scaled onto the longer
-// duration. Width animates a literal 44 -> "auto" (not a hardcoded end
-// pixel) so it settles on real flex-content size and later route-based
-// expand/collapse tweens can keep driving it from there. Everywhere else
-// `ballExpand` defaults true — already expanded, no morph.
+// mostly done, timed so this morph's own end lands at the same moment).
+// Width animates a literal 44 -> "auto" (not a hardcoded end pixel) so it
+// settles on real flex-content size and later route-based expand/collapse
+// tweens can keep driving it from there. Everywhere else `ballExpand`
+// defaults true — already expanded, no morph.
 const BALL_EXPAND_DURATION = 0.5;
 const BALL_WIDTH_COLLAPSED = 44;
 
-// The Home-pill's "reveal itself" choreography (border/icon/chips/Home-text
-// fade) runs on this duration when going home -> other page — same value as
-// BALL_EXPAND_DURATION, so it's paced identically to the load morph. Every
-// EXPAND_DUR * fraction below keeps Figma's original relative timing shape,
-// just stretched from the raw 0.4s Figma authored it at onto this duration.
+// The Home-pill's "reveal itself" choreography runs on this duration when
+// going home -> other page — same value as BALL_EXPAND_DURATION, so it's
+// paced identically to the load morph.
 const EXPAND_DUR = BALL_EXPAND_DURATION;
 
 const MainNavigation = forwardRef<HTMLDivElement, { ballExpand?: boolean }>(function MainNavigation(
@@ -98,6 +73,9 @@ const MainNavigation = forwardRef<HTMLDivElement, { ballExpand?: boolean }>(func
 
   const expanded = !isHome;
   const [homePillHovered, setHomePillHovered] = useState(false);
+  // Lab/About font-size eases on the same duration/curve as the outer
+  // shape's height tween, so the text resizes in step with the pill.
+  const labelFontSizeTransition = `font-size ${expanded ? EXPAND_DUR : DUR}s cubic-bezier(${EASE_STD.join(",")})`;
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -109,14 +87,10 @@ const MainNavigation = forwardRef<HTMLDivElement, { ballExpand?: boolean }>(func
 
   return (
     <div className="hidden md:flex justify-start w-full">
-      {/* Shape/background. Width is only ever literal during the load morph
-          (there's no real content to reflow from yet) and settles on
-          "auto" — everywhere else it's content-sized so it stays in
-          lockstep with the Home pill's own width tween with no separate
-          track to keep in sync. Height is a plain smooth tween between the
-          Home/other row heights (kept subtle on purpose — Figma's own
-          height track is a near-instant snap, but that read as an abrupt
-          jump next to the pill's own smooth width/border tween). */}
+      {/* Width is only ever literal during the load morph and settles on
+          "auto" — content-sized elsewhere so it stays in lockstep with the
+          Home pill's own width tween. Height is a plain smooth tween
+          between the Home/other row heights, kept subtle on purpose. */}
       <motion.div
         ref={shapeRef}
         initial={false}
@@ -150,24 +124,19 @@ const MainNavigation = forwardRef<HTMLDivElement, { ballExpand?: boolean }>(func
           // outer shape's own animated height exactly, frame by frame.
           style={{ height: "100%", gap: ROW_GAP, paddingLeft: ROW_PADDING_LEFT, paddingRight: ROW_GAP }}
         >
-          {/* Pill Home — 5689:740 / 5689:754. Invisible at rest on the home
-              page; width holds until 37.5% then expands. Flex item (not
-              absolutely positioned) so Lab/About reflow with it, and
-              align-items: center on the row centers its height inside the
-              row exactly, at either row height. */}
+          {/* Invisible at rest on the home page; width holds until 37.5%
+              then expands. Flex item (not absolutely positioned) so
+              Lab/About reflow with it. */}
           <motion.div
             className="relative shrink-0 overflow-hidden"
             style={{
               height: PILL_HEIGHT,
               borderRadius: 24,
-              // Surface 1 styling (Figma node 4723:1667 "Shortcut Button" —
-              // Background Type=Surface One): layer-2 fill, same value as
-              // the hover overlay below it, so the hover overlay's own
-              // opacity toggle becomes a visual no-op instead of needing
-              // its animation removed. Only shown once expanded — on Home
-              // this box is the invisible "Home" text holder, and a fill
-              // there would show through as a stray rectangle inside the
-              // outer shape's own background.
+              // Same value as the hover overlay below it, so the hover
+              // overlay's own opacity toggle becomes a visual no-op. Only
+              // shown once expanded — on Home this box is the invisible
+              // "Home" text holder, and a fill would show through as a
+              // stray rectangle inside the outer shape's background.
               background: expanded ? "var(--color-button-default-hover-fill)" : "transparent",
               transition: expanded
                 ? `background ${EXPAND_DUR * 0.125}s cubic-bezier(0.5,0,0.5,1) ${EXPAND_DUR * 0.375}s`
@@ -184,8 +153,7 @@ const MainNavigation = forwardRef<HTMLDivElement, { ballExpand?: boolean }>(func
             initial={false}
             // No opacity on this box itself — "Home" (below) lives inside
             // it and needs to stay fully visible when collapsed, so the
-            // border/icon/frames each fade independently instead of the
-            // whole box toggling opacity.
+            // border/icon/frames each fade independently instead.
             animate={{ width: expanded ? PILL_WIDTH.other : PILL_WIDTH.home }}
             transition={{
               width: expanded
@@ -193,8 +161,7 @@ const MainNavigation = forwardRef<HTMLDivElement, { ballExpand?: boolean }>(func
                 : { duration: DUR, ease: EASE_STD },
             }}
           >
-            {/* Hover fill — button/hover, same value as layer2 — only shows
-                once the pill is actually interactive (expanded/off-home). */}
+            {/* Only shows once the pill is actually interactive (expanded/off-home). */}
             <span
               aria-hidden
               className="absolute inset-0 pointer-events-none"
@@ -204,8 +171,7 @@ const MainNavigation = forwardRef<HTMLDivElement, { ballExpand?: boolean }>(func
                 transition: "opacity var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing)",
               }}
             />
-            {/* Home Icon — 5689:741 / 5689:755: constant local left, rises
-                into true vertical center as it fades in. */}
+            {/* Constant local left, rises into true vertical center as it fades in. */}
             <motion.span
               className="absolute"
               style={{ left: ICON_LOCAL_LEFT, top: ICON_CHIPS_PARKED_TOP, width: ICON_SIZE, height: ICON_SIZE }}
@@ -234,8 +200,7 @@ const MainNavigation = forwardRef<HTMLDivElement, { ballExpand?: boolean }>(func
                 />
               </svg>
             </motion.span>
-            {/* Frames (shift + A) — 5689:742 / 5689:756: same rise as the
-                icon, on its own slightly different curve. */}
+            {/* Same rise as the icon, on its own slightly different curve. */}
             <motion.span
               className="absolute flex items-center"
               style={{ left: FRAMES_LOCAL_LEFT, top: ICON_CHIPS_PARKED_TOP, gap: 2, height: ICON_SIZE }}
@@ -278,18 +243,17 @@ const MainNavigation = forwardRef<HTMLDivElement, { ballExpand?: boolean }>(func
             </motion.span>
           </motion.div>
 
-          {/* Lab — 5689:747 / 5689:761. Always visible, plain flex child —
-              the row's `gap` keeps it evenly spaced from the pill and from
-              About with no manual position math, in sync with the pill's
-              width tween. */}
+          {/* Always visible, plain flex child — the row's `gap` keeps it
+              evenly spaced with no manual position math. */}
           <NavLink
             to="/lab"
             className="shrink-0 no-underline whitespace-nowrap flex items-center"
             style={({ isActive }) => ({
               ...LABEL,
+              fontSize: expanded ? LABEL_FONT_SIZE_OTHER : LABEL.fontSize,
               gap: 4,
               color: isActive ? "var(--color-text-primary)" : "var(--color-text-secondary)",
-              transition: "color var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing)",
+              transition: `color var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing), ${labelFontSizeTransition}`,
             })}
             onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-text-primary)")}
             onMouseLeave={(e) => (e.currentTarget.style.color = pathname === "/lab" ? "var(--color-text-primary)" : "var(--color-text-secondary)")}
@@ -303,16 +267,16 @@ const MainNavigation = forwardRef<HTMLDivElement, { ballExpand?: boolean }>(func
             </span>
           </NavLink>
 
-          {/* About — 5689:751 / 5689:765. Always visible, plain flex child,
-              last in the row — the row's paddingRight gives it the same
+          {/* Last in the row — the row's paddingRight gives it the same
               edge gap as the gap between items. */}
           <NavLink
             to="/about"
             className="shrink-0 no-underline whitespace-nowrap"
             style={({ isActive }) => ({
               ...LABEL,
+              fontSize: expanded ? LABEL_FONT_SIZE_OTHER : LABEL.fontSize,
               color: isActive ? "var(--color-text-primary)" : "var(--color-text-secondary)",
-              transition: "color var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing)",
+              transition: `color var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing), ${labelFontSizeTransition}`,
             })}
             onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-text-primary)")}
             onMouseLeave={(e) => (e.currentTarget.style.color = pathname === "/about" ? "var(--color-text-primary)" : "var(--color-text-secondary)")}
@@ -321,12 +285,10 @@ const MainNavigation = forwardRef<HTMLDivElement, { ballExpand?: boolean }>(func
           </NavLink>
         </motion.div>
 
-        {/* Home — 5689:752 / 5689:766. A sibling of the row (not nested in
-            Pill Home, whose own overflow-hidden and shifting width made it
-            the wrong anchor) — fixed 24px from the outer shape's own edge,
-            vertically centered via a static wrapper. The inner motion.span
-            only carries the animated fade + rise, so it never needs to mix
-            a static centering transform with Motion's own animated one. */}
+        {/* A sibling of the row (not nested in Pill Home, whose own
+            overflow-hidden and shifting width made it the wrong anchor).
+            The inner motion.span only carries the animated fade + rise, so
+            it never needs to mix a static transform with Motion's own. */}
         <div
           className="absolute"
           style={{ left: 24, top: "50%", transform: "translateY(-50%)", pointerEvents: expanded ? "none" : "auto" }}

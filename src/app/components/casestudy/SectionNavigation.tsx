@@ -9,77 +9,55 @@ export type MiniMenuSection = { id: string; label: string };
 
 const EASE_SYM:   [number, number, number, number] = [0.5, 0, 0.5, 1];
 
-// Mobile entrance — keyframe times/eases lifted verbatim from the Figma
-// prototype "In Page Navigation — Motion Start" (node 5348:3295), a 600ms
-// one-shot reveal. Figma's prototype loops it for demo purposes; here it
-// plays once whenever the nav mounts (i.e. each time it scrolls into view).
+// Mobile entrance — a 600ms one-shot reveal that plays once whenever the
+// nav mounts (i.e. each time it scrolls into view).
 const ENTER_STANDARD: [number, number, number, number] = [0.4, 0, 0.2, 1];
 const ENTER_SYM:      [number, number, number, number] = [0.5, 0, 0.5, 1];
 const ENTER_ACCEL:    [number, number, number, number] = [0.4, 0, 1, 1];
 const ENTER_DURATION = 0.6;
 
-// Open/close — keyframe times/eases lifted verbatim from the Figma prototype
-// "In Page Navigation — Motion Out" (node 5348:2822). Figma's demo runs this
-// as the first half of a 600ms loop (the second half just holds the open
-// state); here it's a real one-shot 300ms transition triggered by isOpen.
 const OPEN_DURATION = 0.3;
 const OPEN_TITLE_EASE:  [number, number, number, number] = [0.2, 0, 0.2, 1];
 const OPEN_HANDLE_EASE: [number, number, number, number] = [0, 0, 0.5, 1];
-// Open sheet height: 350/852 from Figma's frame (852 = iPhone 14 Pro's
-// logical viewport height), applied to the real viewport instead of hardcoded.
+// 350/852 — 852 is iPhone 14 Pro's logical viewport height (the frame this
+// was designed at) — applied as a ratio to the real viewport instead of
+// hardcoded.
 const OPEN_HEIGHT_RATIO = 350 / 852;
 
 // Gap (px) SectionNavigation's closed pill keeps above MobileMainNav's
-// permanent row: that row's own top edge sits 58px above the viewport bottom
-// (h-[110px] nav, pt-[52px] content, both unchanged), plus the requested 16px.
+// permanent row: that row's own top edge sits 58px above the viewport
+// bottom, plus the requested 16px.
 const SECTION_NAV_CLOSED_BOTTOM = 58 + 16;
-// Fallback only, used for a single frame before viewportWidth is measured —
-// the real closed width is computed so the "Back to top" pill beside it
-// lands left-aligned with MobileMainNav's Social Media chip and
-// right-aligned -16px from the viewport edge (see overviewWidth below).
+// Fallback only, for a single frame before viewportWidth is measured — the
+// real closed width is computed so the "Back to top" pill beside it lands
+// left-aligned with MobileMainNav's Social Media chip (see overviewWidth).
 const SECTION_NAV_CLOSED_WIDTH = 222;
-// Gap (px) between the overview pill and the adjoining "Back to top" pill.
 const SECTION_NAV_PILL_GAP = 4;
-// Figma's own motion track for the entrance (node 5348:3313, "Section
-// Navigation") animates width [34, 105.824, 259, 259] — the 259 (not the
-// static layout's 222, which is a stale/unrelated value from an older
-// iteration of that frame) is the true final width the mid-keyframe 105.824
-// was authored against, on Figma's 430px-wide reference frame. Reused as a
-// ratio so the same eased growth curve scales to whatever width the
-// viewport actually computes.
+// The entrance's mid-keyframe width (105.824) was authored against a true
+// final width of 259, not the static layout's 222 — reused as a ratio so
+// the same eased growth curve scales to whatever width the viewport computes.
 const OVERVIEW_WIDTH_MID_RATIO = 105.824 / 259;
-// Figma's motion track for the "Back to Top Outside Button" (node
-// 5348:3342) uses this specific curve for its entrance x-offset — close to
-// but distinct from ENTER_STANDARD's [0.4, 0, 0.2, 1].
+// Close to but distinct from ENTER_STANDARD's [0.4, 0, 0.2, 1].
 const BACK_TO_TOP_X_EASE: [number, number, number, number] = [0.132, 0, 0.2, 1];
 
 // Extra room reserved below the section list when sizing the open sheet.
-// The in-sheet "Back to Top" button sits pinned to the sheet's own bottom
-// edge (bottom: MAIN_NAV_ROW_CENTER - 20, i.e. ~21px up, at 40px tall) —
-// independent of the section list's own flow. When a page has few enough
-// sections that the Figma-ratio baseline height (OPEN_HEIGHT_RATIO) wins,
-// that baseline leaves plenty of slack underneath the list for the button.
-// But once a page has enough sections that the content-height floor takes
-// over instead (e.g. Capitol's 8), that floor previously only added the
-// list's own 16px bottom padding — not enough clearance for the button,
-// which ended up overlapping/covering the last row(s).
+// The in-sheet "Back to Top" button is pinned to the sheet's bottom edge
+// independent of the list's own flow — once a page has enough sections that
+// the content-height floor takes over from OPEN_HEIGHT_RATIO (e.g.
+// Capitol's 8), that floor previously only added 16px bottom padding, not
+// enough clearance, and the button overlapped the last row(s).
 const BACK_TO_TOP_CLEARANCE = 56;
 
-// Desktop side nav (Figma node 5708:763, "Casestudy Menu") — real
-// `position: fixed` (a JS-tracked `position: absolute` was tried and
-// visibly lagged a frame behind Lenis's own scroll interpolation, causing
-// a jitter/bounce; `fixed` is handled natively by the compositor instead).
-// Left-aligned with MainNavigation's own left edge (routes.tsx's
-// `left-[24px]` wrapper, with MainNavigation's `justify-start` flush
-// against it) rather than a viewport-relative 4vw.
+// Real `position: fixed` — a JS-tracked `position: absolute` was tried and
+// visibly lagged a frame behind Lenis's own scroll interpolation, causing a
+// jitter/bounce; `fixed` is handled natively by the compositor instead.
 const SIDE_NAV_LEFT = "24px";
 const SIDE_NAV_TOP_OFFSET = 113;
-// Row width for each section link.
 const SIDE_NAV_WIDTH = 174;
 
-// Fallback-only duration (no real completion event exists for native
-// scrollIntoView/scrollTo, used only on the rare frame before Lenis mounts)
-// for how long a jump is presumed to still be in flight — see runJumpScroll.
+// Fallback-only duration (no completion event exists for native
+// scrollIntoView/scrollTo) for how long a jump is presumed still in flight
+// on the rare frame before Lenis mounts — see runJumpScroll.
 const JUMP_FALLBACK_MS = 1000;
 
 const cssEase = ([x1, y1, x2, y2]: [number, number, number, number]) => `cubic-bezier(${x1},${y1},${x2},${y2})`;
@@ -91,54 +69,46 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
   const isMobile = useIsMobile();
   const lenis = useLenis();
   const [visible, setVisible] = useState(false);
-  // Desktop's own visibility/position signal — kept separate from `visible`
-  // (which also gates the mobile sheet and, via the effect below, force-closes
-  // isOpen) so that scrolling near the page bottom doesn't force-close it.
+  // Kept separate from `visible` (which also force-closes isOpen below) so
+  // scrolling near the page bottom doesn't force-close the desktop dropdown.
   const [desktopVisible, setDesktopVisible] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [progress, setProgress] = useState(0);
-  // Per-section scroll progress (0-1 each), used to fill each row's ring —
-  // see growSectionProgress below for the update rules.
+  // Per-section scroll progress (0-1 each), fills each row's ring — see
+  // growSectionProgress below for the update rules.
   const [sectionProgress, setSectionProgress] = useState<number[]>(() => sections.map(() => 0));
   const [backToTopHovered, setBackToTopHovered] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
-  // Theme-aware colors (CSS variables) can't be Framer `animate` targets —
-  // Framer's color interpolator only understands literal rgb/rgba/hex, so a
-  // `var(--...)` target just snaps instead of fading. Anywhere the design
-  // fades in a themed color (mobile pill background), it's driven as a plain
-  // CSS transition instead, flipped on right after mount to match Figma's
-  // delay/duration for that fade.
+  // Theme-aware CSS variables can't be Framer `animate` targets — its color
+  // interpolator only understands literal rgb/rgba/hex, so a `var(--...)`
+  // target just snaps instead of fading. Driven as a plain CSS transition
+  // instead, flipped on right after mount.
   const [entered, setEntered] = useState(false);
   // Width/radii on the mobile pill are driven by the one-shot mount entrance
-  // (keyframe arrays) until it finishes, then handed over to plain isOpen-based
-  // targets for the open/close sheet transition — both need that property.
+  // (keyframe arrays) until it finishes, then handed to plain isOpen-based
+  // targets for the open/close sheet transition.
   const [entranceDone, setEntranceDone] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  // True for the duration of a click-triggered scrollTo (section row or
-  // "back to top"). While true, onScroll below still updates activeIndex
-  // for highlighting, but skips writing to sectionProgress — otherwise a
-  // jump from section 1 to section 3 would fly straight through section
-  // 2's DOM range and mark it (and the rest of section 1) fully read
-  // along the way, when the user never actually scrolled through it.
+  // True for the duration of a click-triggered scrollTo. While true, onScroll
+  // still updates activeIndex but skips writing to sectionProgress —
+  // otherwise a jump from section 1 to 3 would fly through section 2's DOM
+  // range and mark it fully read without the user ever scrolling through it.
   const isJumpingRef = useRef(false);
-  // Bumped on every jump and closed over by that jump's own completion
-  // callback, so if a second jump starts before the first one's callback
-  // fires (rapid clicks on two different rows), the stale first callback
-  // can't clear isJumpingRef out from under the second jump still in flight.
+  // Bumped on every jump and closed over by that jump's completion callback,
+  // so a stale callback from an earlier jump can't clear isJumpingRef out
+  // from under a second jump still in flight (rapid clicks on two rows).
   const jumpTokenRef = useRef(0);
   // Explicit start (rather than Framer's default dragListener) so a
-  // pointerdown anywhere on the open sheet — not just its handle — begins
-  // the drag-to-collapse gesture. A plain tap on a nested button still
-  // fires that button's own onClick normally since dragControls.start only
-  // engages an actual drag once the pointer moves past Framer's threshold.
+  // pointerdown anywhere on the open sheet, not just its handle, begins the
+  // drag-to-collapse gesture — a nested button's own tap still fires onClick
+  // normally since dragControls.start only engages past Framer's threshold.
   const dragControls = useDragControls();
 
   useEffect(() => {
     if (!visible) {
-      // Only mobile's sheet should force-close on this signal — desktop's
-      // dropdown has its own visibility (desktopVisible) that stays true
-      // near the bottom of the page, so it never hits this branch while open.
+      // Only mobile's sheet force-closes here — desktop's own visibility
+      // (desktopVisible) stays true near the bottom of the page.
       if (isMobile) setIsOpen(false);
       setEntered(false);
       setEntranceDone(false);
@@ -149,12 +119,9 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
     return () => clearTimeout(t);
   }, [visible, isMobile]);
 
-  // Full-bleed open sheet needs the real viewport size (Framer can't tween a
-  // px value to "100vw"/"100vh" — units must match on both ends of the
-  // keyframe), and the open height is a proportion of viewport height —
-  // 350/852 verbatim from Figma's "In Page Navigation — Motion Out" frame,
-  // which is built at iPhone 14 Pro's exact logical size (393x852) — so this
-  // reproduces that frame's actual proportions on whatever device it renders on.
+  // Full-bleed open sheet needs the real viewport size — Framer can't tween
+  // a px value to "100vw"/"100vh" since units must match on both ends of
+  // the keyframe.
   const [viewportWidth, setViewportWidth] = useState(0);
   const [viewportHeight, setViewportHeight] = useState(0);
   useEffect(() => {
@@ -183,14 +150,10 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
   }, [isMobile, sections, title]);
 
   useEffect(() => {
-    // Monotonic: a section's stored progress only ever grows toward 1, never
-    // drops back down if the user scrolls back up through it — it should
-    // read as "furthest point reached", not "current scroll position within
-    // this section". The only way it goes back to 0 is a fresh mount (i.e.
-    // leaving the page and coming back), which sectionProgress's initial
-    // state already gives for free. Suppressed entirely during a
-    // click-triggered jump (isJumpingRef) so flying through an intermediate
-    // section's DOM range on the way to a farther one doesn't mark it read.
+    // Monotonic: only ever grows toward 1, never drops back if the user
+    // scrolls back up — reads as "furthest point reached", not "current
+    // position". Suppressed during a click-triggered jump (isJumpingRef) so
+    // flying through an intermediate section doesn't mark it read.
     const growSectionProgress = (i: number, value: number) => {
       if (isJumpingRef.current) return;
       setSectionProgress((prev) => {
@@ -200,22 +163,14 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
     };
 
     const onScroll = () => {
-      // Read Lenis's own interpolated scroll value rather than window.scrollY:
-      // Lenis animates the real scroll position across rAF frames, but the
-      // native 'scroll' event it triggers can be coalesced/throttled by the
-      // browser, so window.scrollY occasionally lags a frame behind — enough
-      // to make the progress ring visibly stutter. lenis.scroll is the exact
-      // value driving the current frame, so reading it directly (when
-      // available) keeps the ring's progress perfectly in step with the
-      // motion the user actually sees.
+      // lenis.scroll is the exact value driving the current frame — the
+      // native 'scroll' event can be coalesced/throttled by the browser, so
+      // window.scrollY occasionally lags a frame behind, enough to make the
+      // progress ring visibly stutter.
       const scrollY = lenis?.scroll ?? window.scrollY;
       const bottomMargin = 120;
       const nearBottom = scrollY + window.innerHeight >= document.documentElement.scrollHeight - bottomMargin;
       setVisible(scrollY > 200 && !nearBottom);
-
-      // Desktop: pinned near the top of the viewport via real `position:
-      // fixed`, so it never needs to dodge the footer the way the old
-      // bottom-anchored pill did.
       setDesktopVisible(scrollY > 200);
 
       for (let i = sections.length - 1; i >= 0; i--) {
@@ -234,10 +189,9 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
       setProgress(0);
     };
 
-    // Prefer Lenis's own scroll event — it fires once per rAF tick in exact
-    // sync with the frame Lenis renders, whereas the native 'scroll' event
-    // (used as a fallback before Lenis has mounted) can fire at an uneven
-    // cadence and cause the progress ring to jitter.
+    // Prefer Lenis's own scroll event, in exact sync with the frame it
+    // renders; native 'scroll' (fallback before Lenis mounts) fires at an
+    // uneven cadence and jitters the progress ring.
     if (lenis) {
       lenis.on("scroll", onScroll);
       onScroll();
@@ -259,13 +213,10 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, [isOpen]);
 
-  // Locks background scroll while the mobile sheet is open — desktop's own
-  // dropdown panel (which reuses this same isOpen state) is unaffected. The
-  // page's scroll is driven by Lenis (App.tsx), which manages its own scroll
-  // loop independent of native overflow, so CSS alone (overflow:hidden on
-  // <html>/<body>) doesn't stop it — lenis.stop()/start() does the real work;
-  // the CSS is kept too as a fallback for wheel/touch input Lenis doesn't
-  // intercept and for the rare case Lenis hasn't mounted yet.
+  // Locks background scroll while the mobile sheet is open. Lenis manages
+  // its own scroll loop independent of native overflow, so CSS alone
+  // (overflow:hidden) doesn't stop it — lenis.stop()/start() does the real
+  // work; the CSS stays as a fallback for input Lenis doesn't intercept.
   useEffect(() => {
     if (!isMobile || !isOpen) return;
     const previousHtmlOverflow = document.documentElement.style.overflow;
@@ -280,12 +231,10 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
     };
   }, [isMobile, isOpen, lenis]);
 
-  // Routed through Lenis (when mounted) rather than the native
-  // scrollIntoView/scrollTo — calling the native APIs directly fights
-  // Lenis's own rAF-driven scroll loop, which is what caused the visible
-  // bounce/jitter during a click-triggered jump. Shared by scrollToSection
-  // and scrollToTop below so the isJumpingRef/jumpTokenRef bookkeeping
-  // (see their declarations above) lives in exactly one place.
+  // Routed through Lenis when mounted — calling the native scroll APIs
+  // directly fights Lenis's own rAF-driven loop, causing a visible
+  // bounce/jitter. Shared by scrollToSection/scrollToTop so the
+  // isJumpingRef/jumpTokenRef bookkeeping lives in one place.
   const runJumpScroll = (target: number | string) => {
     isJumpingRef.current = true;
     const token = ++jumpTokenRef.current;
@@ -309,9 +258,8 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
     setIsOpen(false);
   };
 
-  // Desktop-only "Back to Top" outside button carries a Shift+E hint chip
-  // (Figma node 5511:1972) mirroring MainNavigation's real Shift+A shortcut —
-  // wired here so the hint isn't purely decorative.
+  // Desktop-only "Back to Top" button carries a Shift+E hint chip, wired
+  // here so the hint isn't purely decorative.
   useEffect(() => {
     if (isMobile) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -379,32 +327,26 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
     const closedLeft = MOBILE_NAV_MARGIN;
     const closedBottom = SECTION_NAV_CLOSED_BOTTOM;
     const openWidth = viewportWidth || SECTION_NAV_CLOSED_WIDTH;
-    // Closed overview pill fills the space between the shared left margin and
-    // the "Back to top" pill (itself RIGHT_CLUSTER_WIDTH wide, sitting
-    // SECTION_NAV_PILL_GAP to the right), so that pill's right edge lands
-    // exactly MOBILE_NAV_MARGIN from the viewport edge — mirroring
-    // MobileMainNav's Social Media chip + drink cluster, which is
-    // right-aligned the same way and shares RIGHT_CLUSTER_WIDTH.
+    // Fills the space between the shared left margin and the "Back to top"
+    // pill (RIGHT_CLUSTER_WIDTH wide, SECTION_NAV_PILL_GAP to the right), so
+    // that pill's right edge lands exactly MOBILE_NAV_MARGIN from the
+    // viewport edge, mirroring MobileMainNav's own right-aligned cluster.
     const overviewWidth = viewportWidth
       ? viewportWidth - MOBILE_NAV_MARGIN * 2 - RIGHT_CLUSTER_WIDTH - SECTION_NAV_PILL_GAP
       : SECTION_NAV_CLOSED_WIDTH;
     const openHeight = viewportHeight ? viewportHeight * OPEN_HEIGHT_RATIO : 350;
     // +32 = sheet's own 16px top/bottom padding; +BACK_TO_TOP_CLEARANCE keeps
-    // the pinned Back to Top button clear of the last row; Math.max is a
-    // floor only, in case a page has enough sections to need more room than
-    // the Figma ratio gives.
+    // the pinned button clear of the last row; Math.max is a floor only, for
+    // pages with enough sections to need more room than OPEN_HEIGHT_RATIO gives.
     const sheetHeight = Math.max(openHeight, sheetContentHeight + 32 + BACK_TO_TOP_CLEARANCE, 34);
 
     return (
       <AnimatePresence>
         {visible && (
           <div ref={containerRef}>
-            {/* Darkens the page while the sheet is open — same treatment as
-                MobileMainNav's own dim treatments elsewhere.
-                Visual only: the existing outside-pointerdown listener already
-                closes the sheet, so this doesn't need its own click handling.
-                Sits below the nav's Home/About/Lab (z-75) and above ordinary
-                page content, so those links stay visible through the dim. */}
+            {/* Visual only — the outside-pointerdown listener already closes
+                the sheet. Sits below the nav's Home/About/Lab (z-75) and
+                above ordinary page content, so those links stay visible. */}
             <AnimatePresence>
               {isOpen && (
                 <motion.div
@@ -418,11 +360,8 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
               )}
             </AnimatePresence>
 
-            {/* Left: this element IS both the closed pill and, when open, the
-                full-bleed bottom sheet (Figma node 5348:2822, "In Page
-                Navigation — Motion Out"). Width/radii-right are driven by the
-                one-shot mount entrance until it finishes, then handed to
-                isOpen-based targets for the open/close transition. */}
+            {/* This element IS both the closed pill and, when open, the
+                full-bleed bottom sheet. */}
             <motion.div
               onClick={() => { if (!isOpen) setIsOpen(true); }}
               onPointerDown={(e) => { if (isOpen) dragControls.start(e); }}
@@ -457,13 +396,10 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                   ? [24, 5.271, 4, 4]
                   : (isOpen ? 0 : 4),
                 x: [165, 170, 0, 0],
-                // Drops the pill in from above on mount, landing exactly on
-                // closedBottom — the same fixed value the "Back to top" pill
-                // sits at the whole time — so the two end up perfectly flush.
                 // Kept as a plain 0 (not omitted) once entranceDone: removing
-                // a key from `animate` snaps it back to `initial` (-53) here
-                // rather than freezing it in place, which is what caused the
-                // pill to drift back up after settling.
+                // a key from `animate` snaps it back to `initial` (-53)
+                // rather than freezing it in place, causing the pill to
+                // drift back up after settling.
                 y: !entranceDone ? [-53, 0, 0] : 0,
               }}
               transition={{
@@ -544,9 +480,9 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                     margin: 0,
                     flex: 1,
                     minWidth: 0,
-                    fontFamily: "'Inter Tight', sans-serif",
-                    fontSize: 12,
-                    lineHeight: 1,
+                    fontFamily: "var(--typography-label-nav-font-family)",
+                    fontSize: "var(--typography-label-nav-font-size)",
+                    lineHeight: "var(--typography-label-nav-line-height)",
                     color: "var(--color-text-primary)",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
@@ -659,8 +595,8 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                           borderRadius: 4,
                           cursor: "pointer",
                           textAlign: "left",
-                          fontFamily: "'Inter Tight', sans-serif",
-                          fontSize: 12,
+                          fontFamily: "var(--typography-label-nav-font-family)",
+                          fontSize: "var(--typography-label-nav-font-size)",
                           fontWeight: 400,
                           boxSizing: "border-box",
                         }}
@@ -677,9 +613,9 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 </motion.div>
               </div>
 
-              {/* Back to top — icon-only circular button per Figma node 5348:2866,
-                  pinned to the sheet's bottom-right corner rather than flowing
-                  after the list, so it stays put regardless of section count. */}
+              {/* Pinned to the sheet's bottom-right corner rather than
+                  flowing after the list, so it stays put regardless of
+                  section count. */}
               <motion.button
                 onClick={(e) => { e.stopPropagation(); scrollToTop(); }}
                 initial={{ opacity: 0 }}
@@ -715,9 +651,8 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
               </motion.button>
             </motion.div>
 
-            {/* Right: persistent Back to Top pill — entrance keyframes match
-                Figma node 5348:3342; fades away while the sheet above is open
-                (node 5348:2869). */}
+            {/* Persistent Back to Top pill — fades away while the sheet
+                above is open. */}
             <motion.div
               onClick={scrollToTop}
               initial={{ width: 34, x: -10, opacity: 0, borderTopLeftRadius: 24, borderBottomLeftRadius: 24 }}
@@ -775,7 +710,7 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                   initial={{ opacity: 0 }}
                   animate={{ opacity: [0, 0, 1, 1] }}
                   transition={{ duration: ENTER_DURATION, times: [0, 0.724, 0.7837, 1], ease: ["linear", "easeIn", "linear"] }}
-                  style={{ fontFamily: "'Inter Tight', sans-serif", fontSize: 12, lineHeight: 1, color: "var(--color-text-secondary)" }}
+                  style={{ fontFamily: "var(--typography-label-nav-font-family)", fontSize: "var(--typography-label-nav-font-size)", lineHeight: "var(--typography-label-nav-line-height)", color: "var(--color-text-secondary)" }}
                 >
                   Back to top
                 </motion.span>
@@ -788,17 +723,13 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
   }
 
   // ── Desktop ──────────────────────────────────────────────────────────────
-  // Side nav (Figma node 5708:763, "Casestudy Menu"): a fixed vertical list
-  // of section rows that pops up once the page scrolls past the same
-  // threshold as before — the list itself IS the nav now, no more
+  // A fixed vertical list of section rows — the list itself IS the nav, no
   // toggle/dropdown pill to open first.
   const SIDE_NAV_RISE = 12;
   const SIDE_NAV_STAGGER = 0.05;
 
-  // Ring geometry for each row's number badge (Figma's "Progress Bar" node,
-  // a 24px circle, r≈10.6) — same dasharray/dashoffset technique as the
-  // mobile `statusRing` above, just driven per-row by sectionProgress[i]
-  // instead of a single shared `progress` value.
+  // Same dasharray/dashoffset technique as the mobile `statusRing` above,
+  // driven per-row by sectionProgress[i] instead of a single shared value.
   const SIDE_RING_R = 10.6;
   const SIDE_RING_C = 2 * Math.PI * SIDE_RING_R;
 
@@ -845,27 +776,23 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 />
               </svg>
             </div>
-            <span style={{ fontSize: 14, lineHeight: 1, color: backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)", transition: "color 0.15s ease" }}>
+            <span style={{ fontFamily: "var(--typography-label-nav-font-family)", fontSize: "var(--typography-label-nav-font-size)", lineHeight: "var(--typography-label-nav-line-height)", color: backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)", transition: "color 0.15s ease" }}>
               Back to top
             </span>
             <span style={{ display: "flex", alignItems: "center", gap: 2 }}>
-              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 32, height: 18, borderRadius: 4, background: "var(--color-surface-fill2)", fontFamily: "'Inter Tight', sans-serif", fontSize: 12, lineHeight: 1, color: backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)", transition: "color 0.15s ease" }}>
+              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 32, height: 18, borderRadius: 4, background: "var(--color-surface-fill2)", fontFamily: "var(--typography-label-nav-font-family)", fontSize: "var(--typography-label-nav-font-size)", lineHeight: "var(--typography-label-nav-line-height)", color: backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)", transition: "color 0.15s ease" }}>
                 shift
               </span>
-              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 18, height: 18, borderRadius: 4, background: "var(--color-surface-fill2)", fontFamily: "'Inter Tight', sans-serif", fontSize: 12, lineHeight: 1, color: backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)", transition: "color 0.15s ease" }}>
+              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 18, height: 18, borderRadius: 4, background: "var(--color-surface-fill2)", fontFamily: "var(--typography-label-nav-font-family)", fontSize: "var(--typography-label-nav-font-size)", lineHeight: "var(--typography-label-nav-line-height)", color: backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)", transition: "color 0.15s ease" }}>
                 E
               </span>
             </span>
           </motion.button>
 
-          {/* Section rows — each ring fills 0% -> 100% as the user scrolls
-              through that section (sectionProgress[i], monotonically grown
-              by growSectionProgress in onScroll above — never decreases if
-              they scroll back up, only resets on a fresh mount). A section
-              that gets skipped entirely (e.g. clicking straight from
-              "Overview" to "Heuristics") simply stays at 0 instead of being
-              marked complete. Numbers stay visible in every state; only the
-              ring fill and the text colors change. */}
+          {/* Each ring fills 0% -> 100% as the user scrolls through that
+              section (sectionProgress[i]). A section skipped entirely (e.g.
+              clicking straight from "Overview" to "Heuristics") stays at 0
+              instead of being marked complete. */}
           {sections.map((s, i) => {
             const isCurrent = i === activeIndex;
             const rowProgress = sectionProgress[i] ?? 0;
@@ -929,7 +856,7 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 </div>
                 <span
                   style={{
-                    fontSize: 14, lineHeight: 1, width: 130,
+                    fontFamily: "var(--typography-label-nav-font-family)", fontSize: "var(--typography-label-nav-font-size)", lineHeight: "var(--typography-label-nav-line-height)", width: 130,
                     overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                     color: isCurrent || isHov ? "var(--color-text-primary)" : "var(--color-text-secondary)",
                     transition: "color 0.15s ease",

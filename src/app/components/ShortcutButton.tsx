@@ -2,11 +2,10 @@ import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import styles from "./ShortcutButton.module.css";
 
-// Figma node 4723:1667 "Shortcut Button". Figma's "Background Type" variant
-// is exposed here as `surface` — a semantic context describing what the
-// button visually sits on, rather than a literal background color — so a
-// new context can be added later as just another `[data-surface="…"]`
-// block in ShortcutButton.module.css, with no change to this file.
+// `surface` is a semantic context describing what the button visually sits
+// on, rather than a literal background color — a new context can be added
+// later as just another `[data-surface="…"]` block in the CSS module, with
+// no change to this file.
 export type ShortcutButtonSurface = "background" | "surface1" | "ghost";
 export type ShortcutButtonSize = "default" | "small";
 
