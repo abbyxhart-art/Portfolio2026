@@ -2,7 +2,7 @@ import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { motion, AnimatePresence, useDragControls } from "@/lib/motion";
 import icons from "../../../assets/icons/icons.json";
 import { useIsMobile } from "../ui/use-mobile";
-import { RIGHT_CLUSTER_WIDTH, MOBILE_NAV_MARGIN, MAIN_NAV_ROW_CENTER } from "../layout/mobileNavLayout";
+import { MOBILE_PAGE_MARGIN, STICKY_WIDGET_BOTTOM } from "../layout/mobileNavLayout";
 import { useLenis } from "../../context/LenisContext";
 
 export type MiniMenuSection = { id: string; label: string };
@@ -16,23 +16,51 @@ const ENTER_SYM:      [number, number, number, number] = [0.5, 0, 0.5, 1];
 const ENTER_ACCEL:    [number, number, number, number] = [0.4, 0, 1, 1];
 const ENTER_DURATION = 0.6;
 
-const OPEN_DURATION = 0.3;
-const OPEN_TITLE_EASE:  [number, number, number, number] = [0.2, 0, 0.2, 1];
-const OPEN_HANDLE_EASE: [number, number, number, number] = [0, 0, 0.5, 1];
+// Pill ↔ sheet morph — one symmetric ease-in-out curve shared by every
+// geometry property (and the scrim) so they all move as a single shape.
+const OPEN_DURATION = 0.5;
+const OPEN_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
+// Choreography around the morph: the closed pill's contents clear out
+// first, the sheet's contents settle in once the shape is mostly open
+// (staggered top to bottom), and the reverse on close.
+const OPEN_FADE_OUT = { duration: 0.15, ease: EASE_SYM };
+const OPEN_CONTENT_DELAY = 0.2;
+const OPEN_CONTENT_STAGGER = 0.04;
+const OPEN_CONTENT_DURATION = 0.3;
+const OPEN_CONTENT_RISE = 8;
+const CLOSED_CONTENT_DELAY = 0.3;
+const openContentTransition = (isOpen: boolean, order: number) =>
+  isOpen
+    ? { duration: OPEN_CONTENT_DURATION, delay: OPEN_CONTENT_DELAY + order * OPEN_CONTENT_STAGGER, ease: EASE_SYM }
+    : { duration: 0.12, ease: EASE_SYM };
+const closedContentTransition = (isOpen: boolean) =>
+  isOpen ? OPEN_FADE_OUT : { duration: 0.2, delay: CLOSED_CONTENT_DELAY, ease: EASE_SYM };
 // 350/852 — 852 is iPhone 14 Pro's logical viewport height (the frame this
 // was designed at) — applied as a ratio to the real viewport instead of
 // hardcoded.
 const OPEN_HEIGHT_RATIO = 350 / 852;
 
-// Gap (px) SectionNavigation's closed pill keeps above MobileMainNav's
-// permanent row: that row's own top edge sits 58px above the viewport
-// bottom, plus the requested 16px.
-const SECTION_NAV_CLOSED_BOTTOM = 58 + 16;
+// Figma (In Page Navigation — Closed): the closed pill rests 16px above
+// MobileMainNav's permanent Home/Lab/About pill.
+const SECTION_NAV_CLOSED_BOTTOM = STICKY_WIDGET_BOTTOM;
 // Fallback only, for a single frame before viewportWidth is measured — the
-// real closed width is computed so the "Back to top" pill beside it lands
-// left-aligned with MobileMainNav's Social Media chip (see overviewWidth).
-const SECTION_NAV_CLOSED_WIDTH = 222;
+// real closed width is computed to fill whatever the "Back to top" pill
+// leaves (see overviewWidth).
+const SECTION_NAV_CLOSED_WIDTH = 233;
 const SECTION_NAV_PILL_GAP = 4;
+// Figma: both closed pills are 48px tall (32px ring + 8px padding each
+// side); outer corners 24px, the two facing corners 8px.
+const SECTION_NAV_CLOSED_HEIGHT = 48;
+const SECTION_NAV_OUTER_RADIUS = 24;
+const SECTION_NAV_INNER_RADIUS = 8;
+// The entrance's radius mid-keyframe (5.271) was authored against a final
+// inner radius of 4 — kept at the same relative point between 24 and the
+// new inner radius so the eased curve is unchanged.
+const SECTION_NAV_INNER_RADIUS_MID =
+  SECTION_NAV_INNER_RADIUS + (SECTION_NAV_OUTER_RADIUS - SECTION_NAV_INNER_RADIUS) * ((5.271 - 4) / (24 - 4));
+// Narrower than Figma's 155 so longer section labels (e.g. "Core Flows") fit
+// in the pill beside it — still clears the arrow + label + padding.
+const BACK_TO_TOP_WIDTH = 142;
 // The entrance's mid-keyframe width (105.824) was authored against a true
 // final width of 259, not the static layout's 222 — reused as a ratio so
 // the same eased growth curve scales to whatever width the viewport computes.
@@ -62,7 +90,9 @@ const JUMP_FALLBACK_MS = 1000;
 
 const cssEase = ([x1, y1, x2, y2]: [number, number, number, number]) => `cubic-bezier(${x1},${y1},${x2},${y2})`;
 
-const RING_R = 10;
+// Figma: 30px ellipse, 1.75px stroke, inset 1px in a 32px box.
+const RING_SIZE = 32;
+const RING_R = 14.125;
 const RING_C = 2 * Math.PI * RING_R;
 
 export default function SectionNavigation({ sections, title }: { sections: MiniMenuSection[]; title?: string }) {
@@ -270,34 +300,34 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
   }, [isMobile]);
 
   const statusRing = (
-    <div style={{ position: "relative", flexShrink: 0, width: 24, height: 24 }}>
+    <div style={{ position: "relative", flexShrink: 0, width: RING_SIZE, height: RING_SIZE }}>
       <svg
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
+        width={RING_SIZE}
+        height={RING_SIZE}
+        viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
         style={{ position: "absolute", inset: 0, transform: "rotate(-90deg)" }}
       >
         {/* Flash: a full circle in the primary text color fades out to reveal the track/progress rings beneath. */}
         <motion.circle
-          cx="12" cy="12" r={RING_R}
+          cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_R}
           fill="var(--color-text-primary)"
           initial={{ opacity: 1 }}
           animate={{ opacity: 0 }}
           transition={{ duration: 0.19, delay: 0.238, ease: EASE_SYM }}
         />
         <circle
-          cx="12" cy="12" r={RING_R}
+          cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_R}
           fill="none"
-          stroke="var(--color-text-primary)"
-          strokeWidth="1.5"
-          opacity={0.2}
+          stroke="var(--color-surface-tertiary)"
+          strokeWidth="1.75"
+          opacity={0.85}
         />
         <circle
           key={activeIndex}
-          cx="12" cy="12" r={RING_R}
+          cx={RING_SIZE / 2} cy={RING_SIZE / 2} r={RING_R}
           fill="none"
           stroke="var(--color-text-primary)"
-          strokeWidth="1.5"
+          strokeWidth="1.75"
           strokeLinecap="round"
           strokeDasharray={RING_C}
           strokeDashoffset={RING_C * (1 - progress)}
@@ -310,8 +340,8 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          fontFamily: "'Inter Tight', sans-serif",
-          fontSize: 9,
+          fontFamily: "'SF Pro Display', sans-serif",
+          fontSize: 14,
           lineHeight: 1,
           color: "var(--color-text-primary)",
           userSelect: "none",
@@ -324,21 +354,20 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
 
   // ── Mobile ───────────────────────────────────────────────────────────────
   if (isMobile) {
-    const closedLeft = MOBILE_NAV_MARGIN;
+    const closedLeft = MOBILE_PAGE_MARGIN;
     const closedBottom = SECTION_NAV_CLOSED_BOTTOM;
     const openWidth = viewportWidth || SECTION_NAV_CLOSED_WIDTH;
-    // Fills the space between the shared left margin and the "Back to top"
-    // pill (RIGHT_CLUSTER_WIDTH wide, SECTION_NAV_PILL_GAP to the right), so
-    // that pill's right edge lands exactly MOBILE_NAV_MARGIN from the
-    // viewport edge, mirroring MobileMainNav's own right-aligned cluster.
+    // Fills the space between the left margin and the "Back to top" pill
+    // (BACK_TO_TOP_WIDTH wide, SECTION_NAV_PILL_GAP to the right), so that
+    // pill's right edge lands exactly MOBILE_PAGE_MARGIN from the viewport edge.
     const overviewWidth = viewportWidth
-      ? viewportWidth - MOBILE_NAV_MARGIN * 2 - RIGHT_CLUSTER_WIDTH - SECTION_NAV_PILL_GAP
+      ? viewportWidth - MOBILE_PAGE_MARGIN * 2 - BACK_TO_TOP_WIDTH - SECTION_NAV_PILL_GAP
       : SECTION_NAV_CLOSED_WIDTH;
     const openHeight = viewportHeight ? viewportHeight * OPEN_HEIGHT_RATIO : 350;
     // +32 = sheet's own 16px top/bottom padding; +BACK_TO_TOP_CLEARANCE keeps
     // the pinned button clear of the last row; Math.max is a floor only, for
     // pages with enough sections to need more room than OPEN_HEIGHT_RATIO gives.
-    const sheetHeight = Math.max(openHeight, sheetContentHeight + 32 + BACK_TO_TOP_CLEARANCE, 34);
+    const sheetHeight = Math.max(openHeight, sheetContentHeight + 32 + BACK_TO_TOP_CLEARANCE, SECTION_NAV_CLOSED_HEIGHT);
 
     return (
       <AnimatePresence>
@@ -355,7 +384,7 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 0.7 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: OPEN_DURATION, ease: ENTER_STANDARD }}
+                  transition={{ duration: OPEN_DURATION, ease: OPEN_EASE }}
                 />
               )}
             </AnimatePresence>
@@ -376,25 +405,25 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
               }}
               initial={{
                 left: closedLeft, bottom: closedBottom,
-                width: 34, height: 34, x: 165, y: -53,
+                width: SECTION_NAV_CLOSED_HEIGHT, height: SECTION_NAV_CLOSED_HEIGHT, x: 165, y: -53,
                 borderTopLeftRadius: 24, borderBottomLeftRadius: 24,
                 borderTopRightRadius: 24, borderBottomRightRadius: 24,
               }}
               animate={{
                 left: isOpen ? 0 : closedLeft,
                 bottom: isOpen ? 0 : closedBottom,
-                height: isOpen ? sheetHeight : 34,
+                height: isOpen ? sheetHeight : SECTION_NAV_CLOSED_HEIGHT,
                 borderTopLeftRadius: 24,
                 borderBottomLeftRadius: isOpen ? 0 : 24,
                 width: !entranceDone
-                  ? [34, overviewWidth * OVERVIEW_WIDTH_MID_RATIO, overviewWidth, overviewWidth]
+                  ? [SECTION_NAV_CLOSED_HEIGHT, overviewWidth * OVERVIEW_WIDTH_MID_RATIO, overviewWidth, overviewWidth]
                   : (isOpen ? openWidth : overviewWidth),
                 borderTopRightRadius: !entranceDone
-                  ? [24, 5.271, 4, 4]
-                  : (isOpen ? 24 : 4),
+                  ? [24, SECTION_NAV_INNER_RADIUS_MID, SECTION_NAV_INNER_RADIUS, SECTION_NAV_INNER_RADIUS]
+                  : (isOpen ? 24 : SECTION_NAV_INNER_RADIUS),
                 borderBottomRightRadius: !entranceDone
-                  ? [24, 5.271, 4, 4]
-                  : (isOpen ? 0 : 4),
+                  ? [24, SECTION_NAV_INNER_RADIUS_MID, SECTION_NAV_INNER_RADIUS, SECTION_NAV_INNER_RADIUS]
+                  : (isOpen ? 0 : SECTION_NAV_INNER_RADIUS),
                 x: [165, 170, 0, 0],
                 // Kept as a plain 0 (not omitted) once entranceDone: removing
                 // a key from `animate` snaps it back to `initial` (-53)
@@ -403,20 +432,20 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 y: !entranceDone ? [-53, 0, 0] : 0,
               }}
               transition={{
-                left: { duration: OPEN_DURATION, ease: ENTER_STANDARD },
-                bottom: { duration: OPEN_DURATION, ease: ENTER_STANDARD },
-                height: { duration: OPEN_DURATION, ease: ENTER_STANDARD },
-                borderTopLeftRadius: { duration: OPEN_DURATION, ease: ENTER_STANDARD },
-                borderBottomLeftRadius: { duration: OPEN_DURATION, ease: ENTER_STANDARD },
+                left: { duration: OPEN_DURATION, ease: OPEN_EASE },
+                bottom: { duration: OPEN_DURATION, ease: OPEN_EASE },
+                height: { duration: OPEN_DURATION, ease: OPEN_EASE },
+                borderTopLeftRadius: { duration: OPEN_DURATION, ease: OPEN_EASE },
+                borderBottomLeftRadius: { duration: OPEN_DURATION, ease: OPEN_EASE },
                 width: !entranceDone
                   ? { duration: ENTER_DURATION, times: [0, 0.4317, 0.8333, 1], ease: ["linear", ENTER_STANDARD, "linear"] }
-                  : { duration: OPEN_DURATION, ease: ENTER_STANDARD },
+                  : { duration: OPEN_DURATION, ease: OPEN_EASE },
                 borderTopRightRadius: !entranceDone
                   ? { duration: ENTER_DURATION, times: [0, 0.6678, 0.8333, 1], ease: [ENTER_SYM, ENTER_STANDARD, "linear"] }
-                  : { duration: OPEN_DURATION, ease: ENTER_STANDARD },
+                  : { duration: OPEN_DURATION, ease: OPEN_EASE },
                 borderBottomRightRadius: !entranceDone
                   ? { duration: ENTER_DURATION, times: [0, 0.6678, 0.8333, 1], ease: [ENTER_STANDARD, ENTER_STANDARD, "linear"] }
-                  : { duration: OPEN_DURATION, ease: ENTER_STANDARD },
+                  : { duration: OPEN_DURATION, ease: OPEN_EASE },
                 x: { duration: ENTER_DURATION, times: [0, 0.3333, 0.8333, 1], ease: [ENTER_ACCEL, ENTER_STANDARD, "linear"] },
                 y: { duration: ENTER_DURATION, times: [0, 0.3333, 1], ease: [ENTER_ACCEL, ENTER_STANDARD] },
               }}
@@ -425,16 +454,12 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 zIndex: 70,
                 maxWidth: "100vw",
                 maxHeight: "70vh",
-                background: !entered
-                  ? "transparent"
-                  : isOpen
-                    ? "linear-gradient(to bottom, var(--color-surface-layer1) 0%, var(--color-surface-primary) 100%)"
-                    : "var(--color-surface-layer1)",
-                transition: isOpen
-                  ? `background ${OPEN_DURATION}s ${cssEase(ENTER_STANDARD)}, border-color ${OPEN_DURATION}s ${cssEase(ENTER_STANDARD)}, border-width ${OPEN_DURATION}s ${cssEase(ENTER_STANDARD)}`
-                  : `background-color 200ms cubic-bezier(0.5,0,0.5,1) 200ms, border-color 200ms cubic-bezier(0.5,0,0.5,1) 200ms, border-width ${OPEN_DURATION}s ${cssEase(ENTER_STANDARD)}`,
-                backdropFilter: "blur(4px)",
-                WebkitBackdropFilter: "blur(4px)",
+                background: !entered ? "transparent" : "var(--color-button-default-fill)",
+                // One solid fill for both the pill and the open sheet; this
+                // transition only drives the entrance's fade-in.
+                transition: "background-color 200ms cubic-bezier(0.5,0,0.5,1) 200ms",
+                backdropFilter: "blur(5px)",
+                WebkitBackdropFilter: "blur(5px)",
                 overflowX: "hidden",
                 overflowY: isOpen ? "auto" : "hidden",
                 cursor: isOpen ? "default" : "pointer",
@@ -446,8 +471,9 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                   Visible when closed; fades out as the sheet opens. */}
               <div
                 style={{
-                  width: overviewWidth, maxWidth: "100%", height: 34,
-                  display: "flex", alignItems: "center", gap: 4, padding: "0 8px",
+                  position: "relative",
+                  width: overviewWidth, maxWidth: "100%", height: SECTION_NAV_CLOSED_HEIGHT,
+                  display: "flex", alignItems: "center", gap: 16, padding: "0 16px 0 8px",
                   boxSizing: "border-box", flexShrink: 0,
                   pointerEvents: isOpen ? "none" : "auto",
                 }}
@@ -458,7 +484,7 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                   transition={
                     !entranceDone
                       ? { duration: ENTER_DURATION, times: [0, 0.0833, 1], ease: [ENTER_SYM, "linear"] }
-                      : { duration: 0.15, ease: "easeIn" }
+                      : closedContentTransition(isOpen)
                   }
                 >
                   {statusRing}
@@ -469,21 +495,21 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                   animate={
                     !entranceDone
                       ? { opacity: [0, 0, 1, 1], y: 0 }
-                      : { opacity: isOpen ? 0 : 1, y: isOpen ? -9 : 0 }
+                      : { opacity: isOpen ? 0 : 1, y: 0 }
                   }
                   transition={
                     !entranceDone
                       ? { opacity: { duration: ENTER_DURATION, times: [0, 0.3587, 0.5833, 1], ease: ["linear", ENTER_SYM, "linear"] } }
-                      : { opacity: { duration: 0.15, ease: EASE_SYM }, y: { duration: 0.15, ease: "linear" } }
+                      : closedContentTransition(isOpen)
                   }
                   style={{
                     margin: 0,
                     flex: 1,
                     minWidth: 0,
-                    fontFamily: "var(--typography-label-nav-font-family)",
-                    fontSize: "var(--typography-label-nav-font-size)",
-                    lineHeight: "var(--typography-label-nav-line-height)",
-                    color: "var(--color-text-primary)",
+                    fontFamily: "'SF Pro Display', sans-serif",
+                    fontSize: 14,
+                    lineHeight: "20px",
+                    color: "#fff",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
@@ -497,21 +523,21 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                   animate={
                     !entranceDone
                       ? { opacity: [0, 0, 1, 1], x: [-25.86, -25.86, 0, 0] }
-                      : { opacity: isOpen ? 0 : 1, x: isOpen ? 53 : 0 }
+                      : { opacity: isOpen ? 0 : 1, x: 0 }
                   }
                   transition={
                     !entranceDone
                       ? { duration: ENTER_DURATION, times: [0, 0.7316, 0.8333, 1], ease: ["linear", ENTER_STANDARD, "linear"] }
-                      : { duration: 0.1, ease: "easeIn" }
+                      : closedContentTransition(isOpen)
                   }
                   style={{ display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, width: 16, height: 16 }}
                 >
                   <svg
-                    width="14"
-                    height="14"
+                    width="16"
+                    height="16"
                     viewBox={icons.navigation.chevron.viewBox}
                     fill="none"
-                    style={{ transition: "transform 0.25s ease", transform: isOpen ? "rotate(0deg)" : "rotate(180deg)" }}
+                    style={{ transition: `transform ${OPEN_DURATION}s ${cssEase(OPEN_EASE)}`, transform: isOpen ? "rotate(180deg)" : "rotate(0deg)" }}
                   >
                     <path
                       d={icons.navigation.chevron.paths[0].d}
@@ -540,9 +566,9 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 }}
               >
                 <motion.div
-                  initial={{ opacity: 0, y: 10.5 }}
-                  animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : 10.5 }}
-                  transition={{ duration: 0.1, delay: isOpen ? 0.2 : 0, ease: OPEN_HANDLE_EASE }}
+                  initial={{ opacity: 0, y: OPEN_CONTENT_RISE }}
+                  animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : OPEN_CONTENT_RISE }}
+                  transition={openContentTransition(isOpen, 0)}
                   style={{
                     width: 40, height: 3, borderRadius: 2,
                     background: "var(--color-surface-fill2)", margin: "0 auto 12px",
@@ -553,9 +579,9 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
 
                 {title && (
                   <motion.p
-                    initial={{ opacity: 0, y: 17 }}
-                    animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : 17 }}
-                    transition={{ duration: 0.15, delay: isOpen ? 0.15 : 0, ease: OPEN_TITLE_EASE }}
+                    initial={{ opacity: 0, y: OPEN_CONTENT_RISE }}
+                    animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : OPEN_CONTENT_RISE }}
+                    transition={openContentTransition(isOpen, 1)}
                     style={{
                       margin: "0 0 12px",
                       textAlign: "center",
@@ -570,9 +596,9 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 )}
 
                 <motion.div
-                  initial={{ opacity: 0, x: 25, y: 23 }}
-                  animate={{ opacity: isOpen ? 1 : 0, x: isOpen ? 0 : 25, y: isOpen ? 0 : 23 }}
-                  transition={{ duration: OPEN_DURATION, ease: ENTER_STANDARD }}
+                  initial={{ opacity: 0, y: OPEN_CONTENT_RISE }}
+                  animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : OPEN_CONTENT_RISE }}
+                  transition={openContentTransition(isOpen, 2)}
                   style={{ display: "flex", flexDirection: "column", gap: 2 }}
                 >
                   {sections.map((s, i) => {
@@ -620,13 +646,13 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 onClick={(e) => { e.stopPropagation(); scrollToTop(); }}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: isOpen ? 1 : 0 }}
-                transition={{ duration: 0.15, delay: isOpen ? 0.15 : 0, ease: EASE_SYM }}
+                transition={openContentTransition(isOpen, 3)}
                 style={{
                   position: "absolute",
                   right: 16,
-                  // Vertically centered on the Home/About/Lab row underneath
-                  // (MAIN_NAV_ROW_CENTER), not just a flat inset from the bottom.
-                  bottom: MAIN_NAV_ROW_CENTER - 20,
+                  // Rests just above MobileMainNav's pill (z-75), which
+                  // would otherwise cover it.
+                  bottom: STICKY_WIDGET_BOTTOM,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -655,14 +681,13 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 above is open. */}
             <motion.div
               onClick={scrollToTop}
-              initial={{ width: 34, x: -10, opacity: 0, borderTopLeftRadius: 24, borderBottomLeftRadius: 24 }}
+              initial={{ width: SECTION_NAV_CLOSED_HEIGHT, x: -10, opacity: 0, borderTopLeftRadius: 24, borderBottomLeftRadius: 24 }}
               animate={{
-                width: [34, 34, RIGHT_CLUSTER_WIDTH, RIGHT_CLUSTER_WIDTH],
-                borderTopLeftRadius: [24, 24, 4, 4],
-                borderBottomLeftRadius: [24, 24, 4, 4],
+                width: [SECTION_NAV_CLOSED_HEIGHT, SECTION_NAV_CLOSED_HEIGHT, BACK_TO_TOP_WIDTH, BACK_TO_TOP_WIDTH],
+                borderTopLeftRadius: [24, 24, SECTION_NAV_INNER_RADIUS, SECTION_NAV_INNER_RADIUS],
+                borderBottomLeftRadius: [24, 24, SECTION_NAV_INNER_RADIUS, SECTION_NAV_INNER_RADIUS],
                 opacity: !entranceDone ? [0, 0, 1, 1] : (isOpen ? 0 : 1),
-                x: !entranceDone ? [-10, -10, 0, 0] : (isOpen ? 48 : 0),
-                y: isOpen ? 36 : 0,
+                x: !entranceDone ? [-10, -10, 0, 0] : 0,
               }}
               transition={{
                 width: { duration: ENTER_DURATION, times: [0, 0.5833, 0.8333, 1], ease: ["linear", ENTER_STANDARD, "linear"] },
@@ -670,18 +695,17 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 borderBottomLeftRadius: { duration: ENTER_DURATION, times: [0, 0.5833, 0.8333, 1], ease: ["linear", ENTER_STANDARD, "linear"] },
                 opacity: !entranceDone
                   ? { duration: ENTER_DURATION, times: [0, 0.4902, 0.5833, 1], ease: ["linear", ENTER_SYM, "linear"] }
-                  : { duration: 0.1, ease: EASE_SYM },
+                  : closedContentTransition(isOpen),
                 x: !entranceDone
                   ? { duration: ENTER_DURATION, times: [0, 0.5833, 0.8333, 1], ease: ["linear", BACK_TO_TOP_X_EASE, "linear"] }
-                  : { duration: 0.1, ease: "linear" },
-                y: { duration: 0.1, ease: "linear" },
+                  : { duration: 0 },
               }}
               style={{
                 position: "fixed",
                 left: closedLeft + overviewWidth + SECTION_NAV_PILL_GAP,
                 bottom: closedBottom,
                 zIndex: 70,
-                height: 34,
+                height: SECTION_NAV_CLOSED_HEIGHT,
                 borderTopRightRadius: 24,
                 borderBottomRightRadius: 24,
                 background: "var(--color-surface-layer1)",
@@ -696,12 +720,12 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 pointerEvents: isOpen ? "none" : "auto",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: 4, padding: "0 8px", whiteSpace: "nowrap" }}>
-                <svg width="16" height="16" viewBox={icons.navigation.arrowUp.viewBox} fill="none" style={{ flexShrink: 0 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "0 16px", whiteSpace: "nowrap" }}>
+                <svg width="20" height="20" viewBox={icons.navigation["arrow-narrow-up"].viewBox} fill="none" style={{ flexShrink: 0 }}>
                   <path
-                    d={icons.navigation.arrowUp.paths[0].d}
+                    d={icons.navigation["arrow-narrow-up"].paths[0].d}
                     stroke="var(--color-text-secondary)"
-                    strokeWidth="1.5"
+                    strokeWidth="1.33333"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -710,7 +734,7 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                   initial={{ opacity: 0 }}
                   animate={{ opacity: [0, 0, 1, 1] }}
                   transition={{ duration: ENTER_DURATION, times: [0, 0.724, 0.7837, 1], ease: ["linear", "easeIn", "linear"] }}
-                  style={{ fontFamily: "var(--typography-label-nav-font-family)", fontSize: "var(--typography-label-nav-font-size)", lineHeight: "var(--typography-label-nav-line-height)", color: "var(--color-text-secondary)" }}
+                  style={{ fontFamily: "'SF Pro Display', sans-serif", fontSize: 14, lineHeight: "20px", color: "var(--color-text-secondary)" }}
                 >
                   Back to top
                 </motion.span>

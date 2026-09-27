@@ -1,138 +1,65 @@
 import { useState, useEffect } from "react";
 import { NavLink, useLocation } from "react-router";
-import { useDrink } from "../../context/DrinkContext";
-import { EmptyCup } from "../drinks/DrinkCard";
 import icons from "../../../assets/icons/icons.json";
-import { DRINK_WIDTH, DRINK_HEIGHT, DRINK_SCALE, SOCIAL_CHIP_PADDING_X, MAIN_NAV_ROW_BOTTOM, MAIN_NAV_ROW_HEIGHT, MOBILE_BORDER_LIGHT_20 } from "./mobileNavLayout";
+import { MAIN_NAV_ROW_BOTTOM, MAIN_NAV_PILL_HEIGHT, MAIN_NAV_PILL_GAP, MOBILE_PAGE_MARGIN } from "./mobileNavLayout";
+import { LAB_CARD_COUNT } from "../../labCardCount";
+import { motion } from "@/lib/motion";
 
-type SipCount = 0 | 1 | 2 | 3 | 4;
-type DrinkType = 'mango' | 'matcha' | 'lychee' | 'sesame' | null;
-
-// ── Mango Coconut ────────────────────────────────────────────────────────────
-const mangoFill: Record<SipCount, { height: string; top: string } | null> = {
-  0: { height: "39px", top: "23px" }, 1: { height: "36px", top: "26px" },
-  2: { height: "27px", top: "35px" }, 3: { height: "20px", top: "42px" }, 4: null,
-};
-const mangoCream: Record<SipCount, string | null> = {
-  0: "15px", 1: "18px", 2: "27px", 3: "34px", 4: null,
-};
-
-// ── Lychee Rose ──────────────────────────────────────────────────────────────
-const lycheeFill: Record<SipCount, { height: string; top: string } | null> = {
-  0: { height: "44px", top: "18px" }, 1: { height: "35px", top: "27px" },
-  2: { height: "28px", top: "34px" }, 3: { height: "20px", top: "42px" }, 4: null,
-};
-
-// ── Black Sesame (Thai Tea) ───────────────────────────────────────────────────
-const sesameLayers = [
-  { height: "44px", top: "18px", hideFrom: 1 },
-  { height: "36px", top: "26px", hideFrom: 2 },
-  { height: "28px", top: "34px", hideFrom: 3 },
-  { height: "20px", top: "42px", hideFrom: 4 },
+// Pill order (Figma: Home Nav - Static).
+const PILL_NAV_LINKS = [
+  { label: "Home",  to: "/",      end: true },
+  { label: "Lab",   to: "/lab",   end: false },
+  { label: "About", to: "/about", end: false },
 ];
 
-function SipCupInner({ drink, sip }: { drink: Exclude<DrinkType, null>; sip: SipCount }) {
-  const is3Or4 = sip === 3 || sip === 4;
-
-  if (drink === "mango") {
-    const fill = mangoFill[sip];
-    const cream = mangoCream[sip];
-    return (
-      <div className="h-[62px] relative w-[42px]">
-        <div className="absolute bg-[#4f4c58] h-[53px] left-[20px] top-0 w-[4px]" />
-        {fill && <div className="absolute bg-[rgba(255,198,43,0.8)] left-[3px] rounded-bl-[24px] rounded-br-[24px] w-[37px]" style={{ height: fill.height, top: fill.top }} />}
-        {cream && <div className="absolute bg-white h-[8px] left-[3px] w-[37px]" style={{ top: cream }} />}
-        <div className="absolute border-[0.75px] border-[#7e7c87] border-solid h-[53px] left-[3px] rounded-bl-[24px] rounded-br-[24px] top-[9px] w-[37px]" />
-        <div className="absolute bg-[#4f4c58] h-[4px] left-0 rounded-[10px] top-[6px] w-[42px]" />
-      </div>
-    );
-  }
-
-  if (drink === "lychee") {
-    const fill = lycheeFill[sip];
-    return (
-      <div className="h-[62px] relative w-[42px]">
-        <div className="absolute bg-[#4f4c58] h-[53px] left-[20px] top-0 w-[4px]" />
-        <div className={`absolute bg-white left-[6px] size-[4px] top-[42px] ${sip === 4 ? "opacity-0" : ""}`} />
-        <div className={`absolute bg-white left-[14px] size-[4px] top-[42px] ${sip === 4 ? "opacity-0" : ""}`} />
-        <div className={`absolute bg-white left-[10px] size-[4px] top-[34px] ${is3Or4 ? "opacity-0" : ""}`} />
-        <div className={`absolute bg-white left-[33px] size-[4px] top-[38px] ${is3Or4 ? "opacity-0" : ""}`} />
-        <div className={`absolute bg-white left-[33px] size-[4px] top-[46px] ${sip === 4 ? "opacity-0" : ""}`} />
-        <div className={`absolute bg-white left-[27px] size-[4px] top-[42px] ${sip === 4 ? "opacity-0" : ""}`} />
-        <div className={`absolute bg-white left-[27px] size-[4px] top-[50px] ${sip === 4 ? "opacity-0" : ""}`} />
-        <div className={`absolute bg-white left-[10px] size-[4px] top-[50px] ${sip === 4 ? "opacity-0" : ""}`} />
-        {fill && <div className="absolute bg-[rgba(193,112,255,0.63)] left-[3px] rounded-bl-[24px] rounded-br-[24px] w-[37px]" style={{ height: fill.height, top: fill.top }} />}
-        <div className="absolute border-[0.75px] border-[#7e7c87] border-solid h-[53px] left-[3px] rounded-bl-[24px] rounded-br-[24px] top-[9px] w-[37px]" />
-        <div className="absolute bg-[#4f4c58] h-[4px] left-0 rounded-[10px] top-[6px] w-[42px]" />
-      </div>
-    );
-  }
-
-  if (drink === "matcha") {
-    return (
-      <div className="h-[62px] relative w-[42px]">
-        <div className="absolute bg-[#4f4c58] h-[53px] left-[20px] top-0 w-[4px]" />
-        <div className={`absolute bg-[rgba(255,173,172,0.8)] h-[26px] left-[3px] rounded-bl-[24px] rounded-br-[24px] top-[36px] w-[37px] ${[3, 4].includes(sip) ? "opacity-0" : ""}`} />
-        <div className={`absolute bg-[rgba(255,173,172,0.8)] h-[35px] left-[3px] rounded-bl-[24px] rounded-br-[24px] top-[27px] w-[37px] ${[2, 3, 4].includes(sip) ? "opacity-0" : ""}`} />
-        <div className={`absolute bg-[rgba(255,173,172,0.8)] h-[44px] left-[3px] rounded-bl-[24px] rounded-br-[24px] top-[18px] w-[37px] ${[1, 2, 3, 4].includes(sip) ? "opacity-0" : ""}`} />
-        <div className={`absolute left-[3px] rounded-bl-[24px] rounded-br-[24px] w-[37px] ${sip === 4 ? "opacity-0 bg-[rgba(255,255,255,0.7)] h-[17px] top-[45px]" : sip === 3 ? "bg-[rgba(255,231,231,0.7)] h-[19px] top-[43px]" : "bg-[rgba(255,255,255,0.7)] h-[17px] top-[45px]"}`} />
-        <div className="absolute border-[0.75px] border-[#7e7c87] border-solid h-[53px] left-[3px] rounded-bl-[24px] rounded-br-[24px] top-[9px] w-[37px]" />
-        <div className="absolute bg-[#4f4c58] h-[4px] left-0 rounded-[10px] top-[6px] w-[42px]" />
-      </div>
-    );
-  }
-
-  // sesame
-  return (
-    <div className="h-[62px] relative w-[42px]">
-      <div className="absolute bg-[#4f4c58] h-[53px] left-[20px] top-0 w-[4px]" />
-      {sesameLayers.map((layer, i) => (
-        <div key={i} className={`absolute bg-[rgba(224,110,69,0.5)] left-[3px] rounded-bl-[24px] rounded-br-[24px] w-[37px] ${sip >= layer.hideFrom ? "opacity-0" : ""}`} style={{ height: layer.height, top: layer.top }} />
-      ))}
-      <div className={`absolute bg-[#161617] left-[6px] rounded-[10px] size-[4px] top-[42px] ${sip === 4 ? "opacity-0" : ""}`} />
-      <div className={`absolute bg-[#161617] left-[14px] rounded-[10px] size-[4px] top-[42px] ${sip === 4 ? "opacity-0" : ""}`} />
-      <div className={`absolute bg-[#161617] left-[10px] rounded-[10px] size-[4px] top-[34px] ${is3Or4 ? "opacity-0" : ""}`} />
-      <div className={`absolute bg-[#161617] left-[33px] rounded-[10px] size-[4px] top-[38px] ${is3Or4 ? "opacity-0" : ""}`} />
-      <div className={`absolute bg-[#161617] left-[33px] rounded-[10px] size-[4px] top-[46px] ${sip === 4 ? "opacity-0" : ""}`} />
-      <div className={`absolute bg-[#161617] left-[27px] rounded-[10px] size-[4px] top-[42px] ${sip === 4 ? "opacity-0" : ""}`} />
-      <div className={`absolute bg-[#161617] left-[27px] rounded-[10px] size-[4px] top-[50px] ${sip === 4 ? "opacity-0" : ""}`} />
-      <div className={`absolute bg-[#161617] left-[10px] rounded-[10px] size-[4px] top-[50px] ${sip === 4 ? "opacity-0" : ""}`} />
-      <div className="absolute border-[#7e7c87] border-[0.75px] border-solid h-[53px] left-[3px] rounded-bl-[24px] rounded-br-[24px] top-[9px] w-[37px]" />
-      <div className="absolute bg-[#4f4c58] h-[4px] left-0 rounded-[10px] top-[6px] w-[42px]" />
-    </div>
-  );
-}
-
-const NAV_LINKS = [
-  { label: "Home",      to: "/",      end: true },
-  { label: "About",     to: "/about", end: false },
-  { label: "Lab", to: "/lab", end: false },
+// Round buttons beside the pill. icons.json's instagram path is drawn on an
+// 18x18 canvas despite its declared 24x24 viewBox (same as Home.tsx's
+// ShortcutButton), hence the override.
+const PILL_SOCIAL_LINKS = [
+  { key: "linkedin",  href: "https://linkedin.com/in/abbyxhart",  label: "LinkedIn",  icon: icons.social.linkedin,  iconViewBox: icons.social.linkedin.viewBox },
+  { key: "instagram", href: "https://instagram.com/abbyxhart",    label: "Instagram", icon: icons.social.instagram, iconViewBox: "0 0 18 18" },
 ];
 
-// Same icons/URLs/viewBox overrides as Footer.tsx's socialLinks — instagram
-// and email were drawn on a cropped canvas, hence the non-default viewBox.
-const SOCIAL_LINKS = [
-  { key: "linkedin",  href: "https://www.linkedin.com/in/abbyxhart/", label: "LinkedIn",  icon: icons.social.linkedin,  stroke: false, iconViewBox: "0 0 24 24" },
-  { key: "instagram", href: "https://instagram.com/abbyxhart.art",    label: "Instagram", icon: icons.social.instagram, stroke: false, iconViewBox: "1 1 16 16" },
-  { key: "email",     href: "mailto:abbyxhart@gmail.com?subject=Love%20your%20work%2C%20let%27s%20chat", label: "Email", icon: icons.social.email, stroke: true, iconViewBox: "1 1 16 16" },
-];
+// Pill row's entrance on Home — fades in while rising PILL_REVEAL_RISE px
+// into its resting spot. Timed from Home (see its MOBILE_NAV_REVEAL_LEAD).
+const PILL_REVEAL_RISE = 16;
+const PILL_REVEAL_DURATION = 0.6;
+const PILL_REVEAL_EASE: [number, number, number, number] = [0.33, 0, 0, 1];
 
-// Persistent bottom chrome on every mobile page: Home/About/Lab (or the
-// Social Media + drink chip on casestudy pages, where SectionNavigation
-// supplies its own "jump around" pill instead). The Casestudies(N) popover
-// used to live here too — it's now MobileCasestudyNav, home-page only.
+// Casestudy pages (Figma: In Page Navigation — Closed): the socials
+// collapse to zero width off the right edge so the pill spans the full row.
+// Plays on route change, alongside the page crossfade.
+const SOCIALS_WIDTH = PILL_SOCIAL_LINKS.length * MAIN_NAV_PILL_HEIGHT + (PILL_SOCIAL_LINKS.length - 1) * MAIN_NAV_PILL_GAP;
+const SOCIALS_COLLAPSE_DURATION = 0.6;
+const SOCIALS_COLLAPSE_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
+
+const pillSurfaceStyle: React.CSSProperties = {
+  background: "var(--color-button-default-fill)",
+  backdropFilter: "blur(6px)",
+  WebkitBackdropFilter: "blur(6px)",
+};
+
+// Persistent bottom chrome on every mobile page, casestudies included, so it
+// stays put through page transitions instead of swapping out. The
+// Casestudies(N) popover used to live here too — it's now
+// MobileCasestudyNav, home-page only.
 export default function MobileMainNav() {
   const { pathname } = useLocation();
-  const isCasestudy = pathname.startsWith("/casestudy/");
-  const { selectedDrink } = useDrink();
-  const [sipCount, setSipCount] = useState<SipCount>(0);
+  // Hidden only when the site is first opened on Home, until Home says the
+  // intro card is done; any other page (or leaving Home early) shows it.
+  const [pillRevealed, setPillRevealed] = useState(pathname !== "/");
 
-  useEffect(() => { setSipCount(0); }, [selectedDrink]);
+  useEffect(() => {
+    const reveal = () => setPillRevealed(true);
+    document.addEventListener("home:mobile-nav:reveal", reveal);
+    return () => document.removeEventListener("home:mobile-nav:reveal", reveal);
+  }, []);
 
-  const handleSip = () => {
-    if (!selectedDrink) return;
-    setSipCount(prev => (prev === 4 ? 0 : ((prev + 1) as SipCount)));
-  };
+  useEffect(() => {
+    if (pathname !== "/") setPillRevealed(true);
+  }, [pathname]);
+
+  const socialsHidden = pathname.startsWith("/casestudy/");
 
   return (
     <>
@@ -144,119 +71,85 @@ export default function MobileMainNav() {
           <div className="absolute inset-0" style={{ backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", maskImage: "linear-gradient(to bottom, transparent 55%, black 100%)", WebkitMaskImage: "linear-gradient(to bottom, transparent 55%, black 100%)" }} />
           <div className="absolute inset-0" style={{ background: "linear-gradient(to bottom, rgba(22,22,23,0) 0%, rgba(22,22,23,0.04) 20%, rgba(22,22,23,0.12) 35%, rgba(22,22,23,0.28) 48%, rgba(22,22,23,0.52) 60%, rgba(22,22,23,0.74) 72%, rgba(22,22,23,0.90) 84%, rgba(22,22,23,0.97) 100%)" }} />
         </div>
-
-        {/* Content — top aligned. */}
-        {isCasestudy ? (
-          // Social Media chip + drink pushed flush right via marginLeft:auto.
-          // Home/About/Lab render separately below at z-75 — SectionNavigation's
-          // sheet (z-70) needs to sit behind those links but in front of this row.
-          <div className="relative flex items-center px-[16px] pt-[52px]" style={{ zIndex: 3 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: "auto" }}>
-              {/* Social Media chip */}
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 16,
-                  padding: `0 ${SOCIAL_CHIP_PADDING_X}px`,
-                  height: 34,
-                  borderRadius: 4,
-                  background: "var(--color-surface-layer1)",
-                  border: `0.75px solid ${MOBILE_BORDER_LIGHT_20}`,
-                  boxSizing: "border-box",
-                }}
-              >
-                {SOCIAL_LINKS.map(({ key, href, label, icon, stroke, iconViewBox }) => (
-                  <a
-                    key={key}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    style={{ display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
-                  >
-                    <svg width="18" height="18" viewBox={iconViewBox} fill="none" xmlns="http://www.w3.org/2000/svg">
-                      {icon.paths.map((p, i) => (
-                        <path
-                          key={i}
-                          d={p.d}
-                          fill={stroke ? "none" : "var(--color-text-primary)"}
-                          stroke={stroke ? "var(--color-text-primary)" : "none"}
-                          strokeWidth={stroke ? 1.5 : undefined}
-                          strokeLinecap={stroke ? "round" : undefined}
-                          strokeLinejoin={stroke ? "round" : undefined}
-                        />
-                      ))}
-                    </svg>
-                  </a>
-                ))}
-              </div>
-
-              {/* Interactive sip cup — scaled to a 34px-tall illustration to match the social chip */}
-              <div
-                onClick={handleSip}
-                style={{ width: DRINK_WIDTH, height: DRINK_HEIGHT, overflow: "hidden", flexShrink: 0, cursor: selectedDrink ? "pointer" : "default" }}
-              >
-                <div style={{ transform: `scale(${DRINK_SCALE})`, transformOrigin: "top left" }}>
-                  {selectedDrink
-                    ? <SipCupInner drink={selectedDrink} sip={sipCount} />
-                    : <EmptyCup />
-                  }
-                </div>
-              </div>
-            </div>
-          </div>
-        ) : (
-          // Home/About/Lab renders separately below (z-75) — MobileCasestudyNav's
-          // open panel (z-70) needs to sit behind those links, not cover them.
-          <div className="relative flex items-center px-[16px] pt-[52px]" style={{ zIndex: 3 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 16, marginLeft: "auto" }}>
-              {/* LinkedIn icon */}
-              <button
-                onClick={() => window.open("https://linkedin.com/in/abbyxhart", "_blank", "noopener,noreferrer")}
-                style={{ background: "none", border: "none", padding: 0, cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center" }}
-              >
-                <svg width="18" height="18" viewBox={icons.social.linkedin.viewBox} fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d={icons.social.linkedin.paths[0].d} fill="currentColor" />
-                </svg>
-              </button>
-
-              {/* Interactive sip cup */}
-              <div
-                onClick={handleSip}
-                style={{ width: 21, height: 31, overflow: "hidden", flexShrink: 0, cursor: selectedDrink ? "pointer" : "default" }}
-              >
-                <div style={{ transform: "scale(0.5)", transformOrigin: "top left" }}>
-                  {selectedDrink
-                    ? <SipCupInner drink={selectedDrink} sip={sipCount} />
-                    : <EmptyCup />
-                  }
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
       </nav>
 
-      {/* Rendered outside the nav's z-[65] stacking context so it can sit at
-          z-75, above both SectionNavigation's sheet and MobileCasestudyNav's
-          open panel (both z-70). */}
-      <div
-        className="md:hidden fixed flex items-center gap-[24px]"
-        style={{ left: 16, bottom: MAIN_NAV_ROW_BOTTOM, height: MAIN_NAV_ROW_HEIGHT, zIndex: 75 }}
+      {/* Figma: Home Nav - Static. Pill stretches to fill whatever the two
+          round social buttons leave, all 16px apart and MOBILE_PAGE_MARGIN
+          from each screen edge — on casestudies the socials collapse away
+          and the pill takes the whole row. Rendered outside the nav's z-[65] stacking
+          context so it can sit at z-75, above both SectionNavigation's sheet
+          and MobileCasestudyNav's open panel (both z-70).
+          On a fresh Home load it starts hidden and fades/rises in on Home's
+          "home:mobile-nav:reveal" (fired as the intro card finishes opening). */}
+      <motion.div
+        initial={false}
+        animate={{ opacity: pillRevealed ? 1 : 0, y: pillRevealed ? 0 : PILL_REVEAL_RISE }}
+        transition={{ duration: PILL_REVEAL_DURATION, ease: PILL_REVEAL_EASE }}
+        className="md:hidden fixed flex items-center"
+        style={{ left: MOBILE_PAGE_MARGIN, right: MOBILE_PAGE_MARGIN, bottom: MAIN_NAV_ROW_BOTTOM, height: MAIN_NAV_PILL_HEIGHT, zIndex: 75, pointerEvents: pillRevealed ? "auto" : "none" }}
       >
-        {NAV_LINKS.map(({ label, to, end }) => (
-          <NavLink
-            key={label}
-            to={to}
-            end={end}
-            className="font-['Inter_Tight',sans-serif] text-[14px] leading-none no-underline whitespace-nowrap"
-            style={({ isActive }) => ({ color: isActive ? "#faf9ff" : "#908e99", transition: "color 0.15s ease" })}
-          >
-            {label}
-          </NavLink>
-        ))}
-      </div>
+        <div
+          className="flex items-center justify-between h-full px-[32px] rounded-[100px] overflow-clip"
+          style={{ flex: 1, minWidth: 0, ...pillSurfaceStyle }}
+        >
+          {PILL_NAV_LINKS.map(({ label, to, end }) => (
+            <NavLink
+              key={label}
+              to={to}
+              end={end}
+              className="flex items-center gap-[4px] font-['SF_Pro_Display',sans-serif] text-[14px] leading-[20px] no-underline whitespace-nowrap"
+              style={({ isActive }) => ({
+                color: isActive ? "var(--color-text-primary)" : "var(--color-text-secondary)",
+                transition: "color 0.15s ease",
+              })}
+            >
+              <span>{label}</span>
+              {to === "/lab" && (
+                <span
+                  className="flex items-center justify-center shrink-0 h-[16px] px-[6px] rounded-[12px] text-[12px] leading-none"
+                  style={{ background: "rgba(63,62,71,0.5)", color: "var(--color-text-secondary)" }}
+                >
+                  {LAB_CARD_COUNT}
+                </span>
+              )}
+            </NavLink>
+          ))}
+        </div>
+
+        {/* marginLeft (not the row's gap) carries the 16px spacing so it
+            can collapse too, letting the pill reach the right margin. */}
+        <motion.div
+          initial={false}
+          animate={{
+            width: socialsHidden ? 0 : SOCIALS_WIDTH,
+            marginLeft: socialsHidden ? 0 : MAIN_NAV_PILL_GAP,
+            opacity: socialsHidden ? 0 : 1,
+          }}
+          transition={{ duration: SOCIALS_COLLAPSE_DURATION, ease: SOCIALS_COLLAPSE_EASE }}
+          aria-hidden={socialsHidden}
+          className="flex items-center shrink-0 h-full overflow-hidden"
+          style={{ gap: MAIN_NAV_PILL_GAP, pointerEvents: socialsHidden ? "none" : "auto" }}
+        >
+          {PILL_SOCIAL_LINKS.map(({ key, href, label, icon, iconViewBox }) => (
+            <a
+              key={key}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={label}
+              tabIndex={socialsHidden ? -1 : undefined}
+              className="flex items-center justify-center shrink-0 p-[8px] rounded-[50px]"
+              style={{ width: MAIN_NAV_PILL_HEIGHT, height: MAIN_NAV_PILL_HEIGHT, background: "var(--color-button-default-fill)" }}
+            >
+              <svg width="24" height="24" viewBox={iconViewBox} fill="none" xmlns="http://www.w3.org/2000/svg">
+                {icon.paths.map((p, i) => (
+                  <path key={i} d={p.d} fill="var(--color-text-secondary)" />
+                ))}
+              </svg>
+            </a>
+          ))}
+        </motion.div>
+      </motion.div>
     </>
   );
 }

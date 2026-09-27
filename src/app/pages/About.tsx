@@ -12,7 +12,7 @@ import PhotoStack from "../components/about/PhotoStack";
 import { useTheme } from "../context/ThemeContext";
 import ArtGallery from "../components/about/ArtGallery";
 import ResumeCard from "../components/layout/ResumeCard";
-import { STICKY_WIDGET_BOTTOM } from "../components/layout/mobileNavLayout";
+import { STICKY_WIDGET_BOTTOM, MOBILE_PAGE_MARGIN } from "../components/layout/mobileNavLayout";
 import { getDotBackground } from "../utils/dotBackground";
 
 // Mobile-only: measures its own cell width so DrinkCard's pixel-based
@@ -98,7 +98,7 @@ export default function About() {
             reads through and blurs the card itself. */}
         <motion.div
           className="md:hidden fixed z-[70] overflow-hidden"
-          style={{ left: 16, right: 16, bottom: STICKY_WIDGET_BOTTOM, backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
+          style={{ left: MOBILE_PAGE_MARGIN, right: MOBILE_PAGE_MARGIN, bottom: STICKY_WIDGET_BOTTOM, backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)" }}
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: footerVisible ? 0 : 1, y: 0, pointerEvents: footerVisible ? "none" : "auto", borderRadius: resumeCollapsed ? 999 : 8 }}
           transition={{ duration: 0.5, ease: [0.33, 0, 0, 1] }}

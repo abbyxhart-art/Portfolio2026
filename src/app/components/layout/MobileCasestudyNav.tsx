@@ -4,12 +4,16 @@ import { motion, AnimatePresence, useDragControls } from "@/lib/motion";
 import { useLenis } from "../../context/LenisContext";
 import { CASE_STUDIES } from "../../data/casestudies";
 import icons from "../../../assets/icons/icons.json";
-import { STICKY_WIDGET_BOTTOM } from "./mobileNavLayout";
+import { STICKY_WIDGET_BOTTOM, MOBILE_PAGE_MARGIN } from "./mobileNavLayout";
 
 const VISITED_KEY = "visited_casestudies";
 
 // ── Spawn / entrance ──────────────────────────────────────────────────────
 // A small FAB assembles into the closed pill as a one-shot mount entrance.
+// Off for now — the pill just appears in place. Flip back to true to restore
+// the FAB-to-pill spawn (and its matching collapse on exit); nothing below
+// was removed.
+const SPAWN_ANIMATION_ENABLED = false;
 const SPAWN_DURATION = 0.3;
 const SPAWN_EASE: [number, number, number, number] = [0.457, 0, 0.58, 1];
 const SPAWN_COLOR_EASE: [number, number, number, number] = [0.5, 0, 0.5, 1];
@@ -21,22 +25,31 @@ const SPAWN_COLOR_EASE: [number, number, number, number] = [0.5, 0, 0.5, 1];
 const TOGGLE_EASE: [number, number, number, number] = [0.457, 0, 0.58, 1];
 const TOGGLE_TRANSITION = { duration: 0.3, ease: TOGGLE_EASE };
 
-const CLOSED_HEIGHT = 40;
+const CLOSED_HEIGHT = 44; // Figma: 20px label line + 12px vertical padding each side
 const OPEN_HEIGHT = 311;
-const WIDGET_MARGIN = 16; // left/right margin while closed; the open panel goes edge-to-edge instead
 
 // Dark chrome, always — matches MobileMainNav's own drink/social chrome, not
 // the light/dark theme tokens. rgb(22,22,23) is --color-surface-primary's
 // dark value, reused literally rather than via var() for the same reason.
 const SURFACE_PRIMARY_RGB = "22,22,23";
 
+// Figma (Home Nav - Static): the closed pill is a flat Button/Default/Fill
+// with no outline — --color-button-default-fill's dark value, literal for
+// the same reason. The open sheet keeps its top-edge border.
+const BORDER_OPEN = "rgba(174,171,185,0.15)";
+const BORDER_CLOSED = "rgba(174,171,185,0)";
+
 // Home page only — see MobileMainNav for the persistent Home/About/Lab chrome
 // that renders on every mobile page.
-export default function MobileCasestudyNav({ show }: { show: boolean }) {
+// `current`/`total` drive the closed pill's "N of M" counter — Home tracks
+// which case-study card is in view and passes it down.
+export default function MobileCasestudyNav({ show, current, total }: { show: boolean; current: number; total: number }) {
   const navigate = useNavigate();
   const lenis = useLenis();
   const [isOpen, setIsOpen] = useState(false);
-  const [entranceDone, setEntranceDone] = useState(false);
+  const [spawnFinished, setEntranceDone] = useState(false);
+  // With the spawn switched off, the pill is treated as already assembled.
+  const entranceDone = spawnFinished || !SPAWN_ANIMATION_ENABLED;
   const [visited, setVisited] = useState<string[]>([]);
   const [fullWidth, setFullWidth] = useState(0);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -44,7 +57,8 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
   const blockNextClickRef = useRef(false);
   const dragControls = useDragControls();
 
-  const closedWidth = fullWidth - WIDGET_MARGIN * 2;
+  // Closed pill sits MOBILE_PAGE_MARGIN from each edge; the open panel goes edge-to-edge instead.
+  const closedWidth = fullWidth - MOBILE_PAGE_MARGIN * 2;
   const CLOSED_STATE = { bottom: STICKY_WIDGET_BOTTOM, height: CLOSED_HEIGHT, width: closedWidth, borderRadius: 24 };
   const OPEN_STATE = { bottom: 0, height: OPEN_HEIGHT, width: fullWidth, borderRadius: "12px 12px 0px 0px" };
 
@@ -168,10 +182,10 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
           }}
           // Starts anchored at its resting bottom position — only size/color
           // animate in, so the spawn grows in place low on the screen.
-          initial={{ width: 38, height: 38, bottom: STICKY_WIDGET_BOTTOM, background: "rgba(48,47,52,0)", borderColor: "rgba(174,171,185,0)" }}
+          initial={SPAWN_ANIMATION_ENABLED ? { width: 38, height: 38, bottom: STICKY_WIDGET_BOTTOM, background: "rgba(46,45,50,0)", borderColor: "rgba(174,171,185,0)" } : false}
           // Exit collapses back to the same tiny FAB the spawn grew from —
           // the reverse of the entrance — rather than a plain fade.
-          exit={{ width: 38, height: 38, borderRadius: 24, background: "rgba(48,47,52,0)", borderColor: "rgba(174,171,185,0)", opacity: 0 }}
+          exit={SPAWN_ANIMATION_ENABLED ? { width: 38, height: 38, borderRadius: 24, background: "rgba(46,45,50,0)", borderColor: "rgba(174,171,185,0)", opacity: 0 } : undefined}
           animate={
             !entranceDone
               ? {
@@ -179,14 +193,14 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
                   height: [38, CLOSED_HEIGHT],
                   bottom: STICKY_WIDGET_BOTTOM,
                   borderRadius: 24,
-                  background: ["rgba(48,47,52,0)", "rgba(48,47,52,0.5)", "rgba(48,47,52,0.5)"],
-                  borderColor: ["rgba(174,171,185,0)", "rgba(174,171,185,0.15)", "rgba(174,171,185,0.15)"],
+                  background: ["rgba(46,45,50,0)", "rgba(46,45,50,0.9)", "rgba(46,45,50,0.9)"],
+                  borderColor: BORDER_CLOSED,
                 }
               : {
                   ...(isOpen ? OPEN_STATE : CLOSED_STATE),
                   opacity: 1,
-                  background: "rgba(48,47,52,0.5)",
-                  borderColor: "rgba(174,171,185,0.15)",
+                  background: "rgba(46,45,50,0.9)",
+                  borderColor: isOpen ? BORDER_OPEN : BORDER_CLOSED,
                 }
           }
           transition={
@@ -195,7 +209,7 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
                   width: { duration: SPAWN_DURATION, ease: SPAWN_EASE },
                   height: { duration: SPAWN_DURATION, ease: SPAWN_EASE },
                   background: { duration: SPAWN_DURATION, times: [0, 0.11, 1], ease: [SPAWN_COLOR_EASE, "linear"] },
-                  borderColor: { duration: SPAWN_DURATION, times: [0, 0.11, 1], ease: [SPAWN_COLOR_EASE, "linear"] },
+                  borderColor: { duration: SPAWN_DURATION },
                 }
               : TOGGLE_TRANSITION
           }
@@ -222,7 +236,7 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
           {/* Visible while open, and briefly during the spawn before it
               settles into the closed pill. */}
           <motion.div
-            initial={{ opacity: 1, y: 0 }}
+            initial={SPAWN_ANIMATION_ENABLED ? { opacity: 1, y: 0 } : false}
             animate={
               !entranceDone
                 ? { opacity: [1, 0, 0], y: [0, -8.504, -8.504] }
@@ -243,23 +257,25 @@ export default function MobileCasestudyNav({ show }: { show: boolean }) {
           {/* Closed trigger row — text/icon 16px from each edge. */}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: CLOSED_HEIGHT, padding: "0 16px", boxSizing: "border-box", pointerEvents: isOpen ? "none" : "auto" }}>
             <motion.span
-              initial={{ opacity: 0 }}
+              initial={SPAWN_ANIMATION_ENABLED ? { opacity: 0 } : false}
               animate={!entranceDone ? { opacity: [0, 0, 1, 1] } : { opacity: isOpen ? 0 : 1 }}
               transition={
                 !entranceDone
                   ? { duration: SPAWN_DURATION, times: [0, 0.2494, 0.3867, 1], ease: ["linear", SPAWN_COLOR_EASE, "linear"] }
                   : { duration: 0.15 }
               }
-              style={{ fontFamily: "'Inter Tight', sans-serif", fontSize: 12, fontWeight: 400, color: "#faf9ff", lineHeight: 1, whiteSpace: "nowrap" }}
+              style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: "'SF Pro Display', sans-serif", fontSize: 14, fontWeight: 400, lineHeight: "20px", whiteSpace: "nowrap" }}
             >
-              Casestudies ({CASE_STUDIES.length})
+              <span style={{ color: "#fff" }}>Casestudies</span>
+              <span style={{ color: "var(--color-text-tertiary)" }}>/</span>
+              <span style={{ color: "var(--color-text-secondary)" }}>{current} of {total}</span>
             </motion.span>
             <motion.svg
               width="16"
               height="16"
               viewBox={icons.navigation.chevron.viewBox}
               fill="none"
-              initial={{ opacity: 0 }}
+              initial={SPAWN_ANIMATION_ENABLED ? { opacity: 0 } : false}
               animate={!entranceDone ? { opacity: [0, 0, 1] } : { opacity: isOpen ? 0 : 1 }}
               transition={
                 !entranceDone
