@@ -713,18 +713,15 @@ const IntroductionReveal = memo(function IntroductionReveal({ show }: { show: bo
   useLineRevealAnimation(containerRef, show);
 
   return (
-    <div ref={containerRef} style={{ transform: "translateX(3px)", opacity: 0 }}>
+    <div ref={containerRef} style={{ transform: "translateX(3px)", maxWidth: 268, opacity: 0 }}>
       {/* Slot and line gap match Experience's rows so these three lines sit
           level with the previous-year list beside them. */}
       <div style={{ height: EXPERIENCE_ROW1_SLOT }}>
-        <p style={{ margin: 0, fontSize: 24, lineHeight: 1.25 }}>Abby Hart</p>
+        <p style={{ margin: 0, maxWidth: 206, fontSize: 24, lineHeight: 1.25 }}>Abby Hart</p>
       </div>
       <div style={experienceListStyle}>
-        <p style={{ ...lineStyle, color: "var(--color-text-secondary)" }}>Product Designer</p>
-        <p style={{ ...lineStyle, color: "var(--color-text-secondary)" }}>
-        Prototypes, research, new technology
-        </p>
-        <p style={{ ...lineStyle, color: "var(--color-text-secondary)" }}>Design is empathy.</p>
+        <p style={{ ...lineStyle, color: "var(--color-text-secondary)" }}>Designer / Creative Technologist</p>
+        <p style={{ ...lineStyle, color: "var(--color-text-secondary)" }}>I design + build end to end </p>
       </div>
     </div>
   );
@@ -985,24 +982,6 @@ const ShortcutButtonsReveal = memo(function ShortcutButtonsReveal({ show, alignS
   );
 });
 
-// SplitText treats each <p> as its own line regardless of layout, so
-// "Next year" and "Seeking..." (a flex row, not stacked) still reveal with
-// their own LINE_STAGGER offset.
-const NextYearText = memo(function NextYearText({ show, alignStart }: { show: boolean; alignStart: boolean }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  useLineRevealAnimation(containerRef, show);
-
-  return (
-    <div
-      ref={containerRef}
-      style={{ display: "flex", justifyContent: alignStart ? "flex-start" : "flex-end", gap: 8, whiteSpace: "nowrap", opacity: 0 }}
-    >
-      <p style={{ margin: 0, color: "var(--color-text-secondary)" }}>Next year</p>
-      <p style={{ margin: 0 }}>Seeking 2027 ft / pt roles</p>
-    </div>
-  );
-});
-
 // A 6-column grid at the same gap as the 3-column card grid below
 // (GRID_GUTTER) — every adjacent pair of these 6 columns sums to exactly one
 // of that grid's column widths, so it still lines up despite being twice as
@@ -1163,7 +1142,6 @@ function Masthead({ show, cardVisible, onContentHeight }: { show: boolean; cardV
             <div style={row1Style}>
               <ShortcutButtonsReveal show={nextYearShow} alignStart={nextYearStacked} />
             </div>
-            <NextYearText show={nextYearShow} alignStart={nextYearStacked} />
           </div>
         </div>
       </div>

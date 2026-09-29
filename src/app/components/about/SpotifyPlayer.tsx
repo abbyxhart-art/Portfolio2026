@@ -65,11 +65,12 @@ function PillButton({ onClick, disabled, children }: { onClick?: () => void; dis
   );
 }
 
-function PillLink({ href, children }: { href: string; children: React.ReactNode }) {
+export function PillLink({ href, label, children }: { href: string; label?: string; children: React.ReactNode }) {
   const [hovered, setHovered] = useState(false);
   return (
     <a
       href={href}
+      aria-label={label}
       target="_blank"
       rel="noopener noreferrer"
       onMouseEnter={() => setHovered(true)}

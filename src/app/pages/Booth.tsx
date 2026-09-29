@@ -4,6 +4,8 @@ import { useLocation, useNavigate } from "react-router";
 import Lenis from "lenis";
 import { useLenis } from "../context/LenisContext";
 import { LAB_CARD_COUNT } from "../labCardCount";
+import { NAV_TOP_REST } from "../navPosition";
+import { useIsMobile } from "../components/ui/use-mobile";
 import icons from "../../assets/icons/icons.json";
 
 import munsonVideo from "../../assets/project/booth/munson.mp4";
@@ -95,7 +97,7 @@ if (LAB_CARDS.length !== LAB_CARD_COUNT) {
 // LazyVideo is used inside LabCard, itself a <button> — nesting real buttons
 // is invalid HTML. stopPropagation keeps a click here from also opening the
 // modal or starting a drag (ImageRow's scroller).
-function VolumeButton({ muted, onToggle }: { muted: boolean; onToggle: () => void }) {
+function VolumeButton({ muted, onToggle, position = "bottom" }: { muted: boolean; onToggle: () => void; position?: "top" | "bottom" }) {
   const icon = muted ? icons.media["volume-off"] : icons.media["volume-on"];
   return (
     <span
@@ -114,7 +116,7 @@ function VolumeButton({ muted, onToggle }: { muted: boolean; onToggle: () => voi
           onToggle();
         }
       }}
-      className="absolute bottom-[12px] right-[12px] z-10 flex items-center justify-center size-[40px] rounded-full cursor-pointer"
+      className={`absolute ${position === "top" ? "top-[12px]" : "bottom-[12px]"} right-[12px] z-10 flex items-center justify-center size-[40px] rounded-full cursor-pointer`}
       style={{
         background: "var(--color-surface-layer2)",
         backdropFilter: "blur(12px)",
@@ -132,10 +134,12 @@ function LazyVideo({
   src,
   className,
   showVolumeToggle,
+  volumePosition,
 }: {
   src: string;
   className?: string;
   showVolumeToggle?: boolean;
+  volumePosition?: "top" | "bottom";
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const isIntersecting = useRef(false);
@@ -189,14 +193,10 @@ function LazyVideo({
         src={src}
         className={className}
       />
-      {showVolumeToggle && <VolumeButton muted={muted} onToggle={toggleMuted} />}
+      {showVolumeToggle && <VolumeButton muted={muted} onToggle={toggleMuted} position={volumePosition} />}
     </>
   );
 }
-
-// Matches Home.tsx's CardTitleBlock secondaryTextColor — a transparent
-// white overlay, not this page's flat --color-text-secondary gray.
-const LAB_CARD_SECONDARY_COLOR = "rgba(252, 251, 255, 0.55)";
 
 function LabCard({
   category,
@@ -224,15 +224,25 @@ function LabCard({
       style={{ background: background ?? "var(--color-surface-layer1)" }}
     >
       {video ? (
-        <LazyVideo src={video} className="absolute inset-0 w-full h-full object-cover" showVolumeToggle={showVolumeToggle} />
+        <LazyVideo src={video} className="absolute inset-0 w-full h-full object-cover" showVolumeToggle={showVolumeToggle} volumePosition="top" />
       ) : image ? (
         <img src={image} alt={title} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
       ) : null}
-      <div className="absolute bottom-0 left-0 right-0 flex flex-col items-start gap-[16px] p-[16px] font-['Inter_Tight',sans-serif] not-italic">
-        <p className="m-0 text-[length:var(--typography-body-default-font-size)] leading-none text-[color:var(--color-text-primary)]">{title}</p>
-        <div className="flex flex-col gap-[4px] items-start text-[14px] leading-[20px] w-full">
-          <p className="m-0 text-[color:var(--color-text-primary)]">{category}</p>
-          <p className="m-0" style={{ color: LAB_CARD_SECONDARY_COLOR }}>{year}</p>
+      <div className="absolute bottom-0 left-0 right-0 flex items-center justify-between gap-[16px] p-[16px] font-['Inter_Tight',sans-serif] not-italic">
+        <div className="flex flex-col gap-[8px] items-start justify-center min-w-0 text-[length:var(--typography-body-default-font-size)] leading-none">
+          <p className="m-0 text-[color:var(--color-text-primary)]">{title}</p>
+          <p className="m-0 text-[#fcfbff] opacity-50">{category}</p>
+        </div>
+        <div
+          className="flex items-center justify-center h-[40px] px-[16px] py-[8px] rounded-[35px] shrink-0 overflow-clip"
+          // Same translucent blurred surface as the main nav pill.
+          style={{
+            background: "var(--color-button-default-fill)",
+            backdropFilter: "blur(6px)",
+            WebkitBackdropFilter: "blur(6px)",
+          }}
+        >
+          <p className="m-0 text-[14px] leading-[20px] whitespace-nowrap text-[#fcfbff] opacity-50">{year}</p>
         </div>
       </div>
     </button>
@@ -1294,6 +1304,7 @@ const LAB_MODALS: Record<string, (props: { onClose: () => void }) => React.React
 };
 
 export default function Booth() {
+  const isMobile = useIsMobile();
   const [openLab, setOpenLab] = useState<string | null>(null);
   const lenis = useLenis();
   const location = useLocation();
@@ -1350,34 +1361,42 @@ export default function Booth() {
       <motion.main
         animate={{ marginTop: openLab ? 24 : 0 }}
         transition={{ duration: 0.35, ease: [0.33, 0, 0, 1] }}
-        className="pt-[160px] pb-[120px] px-[24px]"
+        className="pb-[120px] px-[24px]"
       >
-        <div className="flex flex-col gap-[61px]">
-
-          <section className="flex flex-col gap-[64px] items-center w-full">
-            <div className="flex flex-col gap-[32px] items-center w-full">
-              <div className="flex flex-col items-center gap-0 text-center font-['Inter_Tight',sans-serif] font-normal text-[length:var(--typography-display-title-smallest-font-size)] leading-[1.45] text-[#faf9ff]">
-                <p>The Lab is Booth 1303 @ RIT.</p>
-                <p>It’s where I spent about 44% of my week for 4 years</p>
-              </div>
+        {/* Same grid system as Home: a 6-column masthead over a 3-column card
+            grid, both with 24px side padding and a 16px gutter, so the
+            intro's column 3 lines up with the card grid's middle column. */}
+        <header
+          className="grid grid-cols-1 md:grid-cols-6 gap-[16px] items-start font-['SF_Pro_Display',sans-serif] not-italic"
+          style={{ paddingTop: isMobile ? 48 : NAV_TOP_REST }}
+        >
+          <div className="md:col-start-3 md:col-span-2 max-w-[466px]">
+            <p className="m-0 text-[24px] leading-[1.25] text-[color:var(--color-text-primary)]">The Lab</p>
+            <div className="mt-[20px] text-[length:var(--typography-body-default-font-size)] leading-[1.5] text-[color:var(--color-text-secondary)]">
+              <p className="m-0 mb-[16px]">aka Booth 1303 @ RIT</p>
+              <p className="m-0">Here, you’ll find *almost* every interaction, illustration, and interface</p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-[16px] w-full">
-              {LAB_CARDS.map(({ id, category, title, year, image, video, hasAudio }) => (
-                <LabCard
-                  key={id}
-                  category={category}
-                  title={title}
-                  year={year}
-                  image={image}
-                  video={video}
-                  showVolumeToggle={hasAudio}
-                  background={id === "sg-stickers" ? "var(--color-surface-primary)" : undefined}
-                  onClick={() => setOpenLab(id)}
-                />
-              ))}
-            </div>
-          </section>
-
+          </div>
+        </header>
+        {/* Section gap below the masthead, rather than Home's tighter
+            nav-offset spacing. */}
+        <div
+          className="grid grid-cols-1 md:grid-cols-3 gap-[16px] w-full"
+          style={{ marginTop: isMobile ? 40 : "var(--gap-section)" }}
+        >
+          {LAB_CARDS.map(({ id, category, title, year, image, video, hasAudio }) => (
+            <LabCard
+              key={id}
+              category={category}
+              title={title}
+              year={year}
+              image={image}
+              video={video}
+              showVolumeToggle={hasAudio}
+              background={id === "sg-stickers" ? "var(--color-surface-primary)" : undefined}
+              onClick={() => setOpenLab(id)}
+            />
+          ))}
         </div>
       </motion.main>
 
