@@ -6,10 +6,12 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
-    "tokens": "tsx scripts/generate-tokens.ts"
+    "tokens": "tsx scripts/generate-tokens.ts",
+    "embed": "tsx scripts/embed-elsewhere.ts"
   },
   "dependencies": {
     "@figma/code-connect": "^1.4.7",
+    "@huggingface/transformers": "^4.3.2",
     "@radix-ui/react-slot": "1.1.2",
     "clsx": "2.1.1",
     "gsap": "^3.15.0",

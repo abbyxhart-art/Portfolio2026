@@ -34,7 +34,7 @@ const OPEN_HEIGHT = 311;
 const SURFACE_PRIMARY_RGB = "22,22,23";
 
 // Figma (Home Nav - Static): the closed pill is a flat Button/Default/Fill
-// with no outline — --color-button-default-fill's dark value, literal for
+// with no outline — --color-button-primary-default's dark value, literal for
 // the same reason. The open sheet keeps its top-edge border.
 const BORDER_OPEN = "rgba(174,171,185,0.15)";
 const BORDER_CLOSED = "rgba(174,171,185,0)";
@@ -142,8 +142,8 @@ export default function MobileCasestudyNav({ show, current, total }: { show: boo
   const unvisited = CASE_STUDIES.filter(cs => !visited.includes(cs.path));
   const alreadyVisited = CASE_STUDIES.filter(cs => visited.includes(cs.path));
 
-  const labelTextStyle: React.CSSProperties = { fontFamily: "'Inter Tight', sans-serif", fontSize: 11, color: "#908e99", lineHeight: 1, margin: "0 0 16px", textAlign: "center" };
-  const linkTextStyle: React.CSSProperties = { fontFamily: "'Inter Tight', sans-serif", fontSize: 14, color: "#faf9ff", lineHeight: 1, margin: 0, whiteSpace: "nowrap", cursor: "pointer", textAlign: "center" };
+  const labelTextStyle: React.CSSProperties = { fontFamily: "var(--text-font\\/default)", fontSize: "var(--typography-label-nav-font-size)", letterSpacing: "0.009em", color: "#908e99", lineHeight: 1, margin: "0 0 16px", textAlign: "center" };
+  const linkTextStyle: React.CSSProperties = { fontFamily: "var(--text-font\\/default)", fontSize: "var(--typography-body-default-font-size)", color: "#faf9ff", lineHeight: 1, margin: 0, whiteSpace: "nowrap", cursor: "pointer", textAlign: "center" };
 
   return (
     <AnimatePresence>
@@ -264,7 +264,7 @@ export default function MobileCasestudyNav({ show, current, total }: { show: boo
                   ? { duration: SPAWN_DURATION, times: [0, 0.2494, 0.3867, 1], ease: ["linear", SPAWN_COLOR_EASE, "linear"] }
                   : { duration: 0.15 }
               }
-              style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: "'SF Pro Display', sans-serif", fontSize: 14, fontWeight: 400, lineHeight: "20px", whiteSpace: "nowrap" }}
+              style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: "var(--text-font\\/default)", fontSize: "var(--typography-body-default-font-size)", fontWeight: 400, lineHeight: "20px", whiteSpace: "nowrap" }}
             >
               <span style={{ color: "#fff" }}>Casestudies</span>
               <span style={{ color: "var(--color-text-tertiary)" }}>/</span>
@@ -296,7 +296,7 @@ export default function MobileCasestudyNav({ show, current, total }: { show: boo
                 transition={{ duration: 0.15, delay: 0.15 }}
                 style={{ position: "absolute", left: 0, right: 0, top: 16, bottom: 0, padding: "8px 16px 16px", boxSizing: "border-box", overflow: "auto" }}
               >
-                <p style={{ textAlign: "center", fontFamily: "'Inter Tight', sans-serif", fontSize: 11, color: "#908e99", lineHeight: 1, margin: "0 0 32px" }}>
+                <p style={{ textAlign: "center", fontFamily: "var(--text-font\\/default)", fontSize: "var(--typography-label-nav-font-size)", letterSpacing: "0.009em", color: "#908e99", lineHeight: 1, margin: "0 0 32px" }}>
                   Casestudy Navigation
                 </p>
                 <div style={{ display: "flex", gap: 24, justifyContent: "center" }}>

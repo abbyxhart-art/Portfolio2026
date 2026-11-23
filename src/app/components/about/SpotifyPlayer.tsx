@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import icons from "../../../assets/icons/icons.json";
 
-const TRACKS = [
+// Each track is found by an iTunes search `term`, or by its exact iTunes
+// track `id` when search won't surface it (Bars. 16 searches as Dark Red).
+const TRACKS: { term?: string; id?: number; darkHeader?: boolean }[] = [
   { term: "Matt's Apartment The Internet", darkHeader: true },
-  { term: "Bars. 16 Steve Lacy", darkHeader: true },
+  { id: 1540066162, darkHeader: true }, // Bars. 16, Steve Lacy — The Lo-Fis
   { term: "Thunderbird Hermanos Gutierrez" },
   { term: "Take 2.5 Fana Hues" },
   { term: "While You Were Sleeping Instrumental Laufey" },
@@ -22,9 +24,30 @@ interface Track {
   darkHeader?: boolean;
 }
 
-async function fetchTrack(term: string, darkHeader?: boolean): Promise<Track | null> {
+// Controls: button/primary fills, and every icon at a 1.5px stroke ON SCREEN.
+// strokeWidth is in the icon's own viewBox units, so a 24-unit icon drawn at
+// 16px needs 1.5 * 24/16 = 2.25 to come out at 1.5px (the skip-forward icon
+// was getting 1.5 there and rendering ~1px — why "next" looked thin).
+const ICON_PX = 16;
+const ICON_STROKE_PX = 1.5;
+const strokeFor = (viewBox: string) => (ICON_STROKE_PX * Number(viewBox.split(" ")[2])) / ICON_PX;
+// Same color as the Elsewhere search bar's ↵ icon (corner-down-left.svg).
+export const ICON_COLOR = "#C6C4C2";
+const pillFill = (hovered: boolean) => (hovered ? "var(--color-button-primary-hover)" : "var(--color-button-primary-default)");
+
+// Body/Default, for the song and artist lines.
+const bodyDefault = {
+  fontFamily: "var(--typography-body-default-font-family)",
+  fontSize: "var(--typography-body-default-font-size)",
+  fontWeight: "var(--typography-body-default-font-weight)",
+  lineHeight: "var(--typography-body-default-line-height)",
+} as const;
+
+async function fetchTrack({ term, id, darkHeader }: (typeof TRACKS)[number]): Promise<Track | null> {
   const res = await fetch(
-    `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&limit=1`
+    id
+      ? `https://itunes.apple.com/lookup?id=${id}`
+      : `https://itunes.apple.com/search?term=${encodeURIComponent(term ?? "")}&entity=song&limit=1`
   );
   const json = await res.json();
   const r = json.results?.[0];
@@ -38,7 +61,7 @@ async function fetchTrack(term: string, darkHeader?: boolean): Promise<Track | n
   };
 }
 
-function PillButton({ onClick, disabled, children }: { onClick?: () => void; disabled?: boolean; children: React.ReactNode }) {
+export function PillButton({ onClick, disabled, children }: { onClick?: () => void; disabled?: boolean; children: React.ReactNode }) {
   const [hovered, setHovered] = useState(false);
   return (
     <button
@@ -49,7 +72,7 @@ function PillButton({ onClick, disabled, children }: { onClick?: () => void; dis
       style={{
         backdropFilter: "blur(3px)",
         WebkitBackdropFilter: "blur(3px)",
-        background: hovered ? "rgba(218,216,227,0.75)" : "rgba(218,216,227,0.5)",
+        background: pillFill(hovered),
         borderRadius: "100px",
         padding: "10px",
         display: "flex",
@@ -78,7 +101,7 @@ export function PillLink({ href, label, children }: { href: string; label?: stri
       style={{
         backdropFilter: "blur(3px)",
         WebkitBackdropFilter: "blur(3px)",
-        background: hovered ? "rgba(218,216,227,0.75)" : "rgba(218,216,227,0.5)",
+        background: pillFill(hovered),
         borderRadius: "100px",
         padding: "10px",
         display: "flex",
@@ -92,7 +115,7 @@ export function PillLink({ href, label, children }: { href: string; label?: stri
   );
 }
 
-export default function SpotifyPlayer({ labelSize = 14 }: { labelSize?: number }) {
+export default function SpotifyPlayer() {
   const [tracks, setTracks] = useState<Track[]>([]);
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -100,7 +123,7 @@ export default function SpotifyPlayer({ labelSize = 14 }: { labelSize?: number }
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
-    Promise.all(TRACKS.map((t) => fetchTrack(t.term, t.darkHeader)))
+    Promise.all(TRACKS.map(fetchTrack))
       .then((results) => results.filter(Boolean) as Track[])
       .then(setTracks);
   }, []);
@@ -163,33 +186,19 @@ export default function SpotifyPlayer({ labelSize = 14 }: { labelSize?: number }
         }}
       />
 
-      <div className="absolute" style={{ top: 9, left: 8, right: 8 }}>
-        {hovered && track ? (
-          <>
-            <p
-              className="font-['Inter_Tight',sans-serif] font-normal leading-[1.35] truncate"
-              style={{ fontSize: labelSize, color: "#fff", margin: 0 }}
-            >
-              {track.name}
-            </p>
-            <p
-              className="font-['Inter_Tight',sans-serif] font-normal leading-[1.35] truncate"
-              style={{ fontSize: labelSize, color: "rgba(255,255,255,0.65)", margin: 0 }}
-            >
-              {track.artist}
-            </p>
-          </>
-        ) : (
-          <>
-            <p className="font-['Inter_Tight',sans-serif] font-normal leading-[1.35]" style={{ fontSize: labelSize, color: "#fff", margin: 0 }}>
-              The BEST instrumental playlist
-            </p>
-            <p className="font-['Inter_Tight',sans-serif] font-normal leading-[1.35]" style={{ fontSize: labelSize, color: "rgba(255,255,255,0.65)", margin: 0 }}>
-              for locking in
-            </p>
-          </>
-        )}
-      </div>
+      {/* Current track, on hover only — the page's caption names the
+          playlist the rest of the time. Inset 12px so it lines up with that
+          caption's text (4px dot + 8px gap) and the controls below. */}
+      {hovered && track && (
+        <div className="absolute" style={{ top: 9, left: 12, right: 12 }}>
+          <p className="truncate" style={{ ...bodyDefault, color: "#fff", margin: 0 }}>
+            {track.name}
+          </p>
+          <p className="truncate" style={{ ...bodyDefault, color: "rgba(255,255,255,0.65)", margin: 0 }}>
+            {track.artist}
+          </p>
+        </div>
+      )}
 
       <div
         className="absolute flex items-center justify-between"
@@ -200,25 +209,25 @@ export default function SpotifyPlayer({ labelSize = 14 }: { labelSize?: number }
             {playing ? (
               <svg width="16" height="16" viewBox={icons.media.pause.viewBox} fill="none" xmlns="http://www.w3.org/2000/svg">
                 {icons.media.pause.paths.map((p, i) => (
-                  <path key={i} d={p.d} stroke="white" strokeLinecap="round" strokeLinejoin="round" />
+                  <path key={i} d={p.d} stroke={ICON_COLOR} strokeWidth={strokeFor(icons.media.pause.viewBox)} strokeLinecap="round" strokeLinejoin="round" />
                 ))}
               </svg>
             ) : (
               <svg width="16" height="16" viewBox={icons.media.play.viewBox} fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d={icons.media.play.paths[0].d} fill="white" />
+                <path d={icons.media.play.paths[0].d} fill={ICON_COLOR} />
               </svg>
             )}
           </PillButton>
           <PillButton onClick={next} disabled={tracks.length <= 1}>
             <svg width="16" height="16" viewBox={icons.media["skip-forward"].viewBox} fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d={icons.media["skip-forward"].paths[0].d} stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={icons.media["skip-forward"].paths[0].d} stroke={ICON_COLOR} strokeWidth={strokeFor(icons.media["skip-forward"].viewBox)} strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </PillButton>
         </div>
 
         <PillLink href={PLAYLIST_URL}>
           <svg width="18" height="18" viewBox={icons.social.spotify.viewBox} fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d={icons.social.spotify.paths[0].d} fill="white" />
+            <path d={icons.social.spotify.paths[0].d} fill={ICON_COLOR} />
           </svg>
         </PillLink>
       </div>

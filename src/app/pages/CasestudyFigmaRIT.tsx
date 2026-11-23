@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import { useNavEntrance } from "../hooks/useNavEntrance";
+import { MASTHEAD_TOP } from "../navPosition";
 import { motion } from "@/lib/motion";
 import UpNext from "../components/casestudy/UpNext";
 import SectionNavigation from "../components/casestudy/SectionNavigation";
+import CasestudyIntro from "../components/casestudy/CasestudyIntro";
 import CasestudySectionHeader from "../components/casestudy/CasestudySectionHeader";
 import VideoControls from "../components/VideoControls";
 
@@ -85,71 +87,51 @@ export default function CasestudyFigmaRIT() {
         initial={shouldAnimate ? { opacity: 0, y: 24 } : false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="flex flex-col items-center px-[16px] md:pl-[calc(var(--main-nav-right,240px)_+_24px)] md:pr-[16vw] pt-[20vh] pb-[15vh] relative z-[1]"
+        // Desktop: start level with Home's masthead text (MASTHEAD_TOP).
+        style={{ "--masthead-top": `${MASTHEAD_TOP}px` } as React.CSSProperties}
+        className="flex flex-col items-center px-[16px] md:pl-[var(--casestudy-padding-left)] md:pr-[var(--casestudy-padding-right)] pt-[20vh] md:pt-[var(--masthead-top)] pb-[15vh] relative z-[1]"
       >
         <div className="flex flex-col gap-[75px] items-center w-full">
 
-          <div className="flex flex-col gap-[32px] items-center w-full">
+          <div className="flex flex-col gap-[64px] items-center w-full">
+
+            <CasestudyIntro
+              title="FigBuild Badges"
+              paragraphs={[
+                "We got to design for students across the world.",
+                "FigBuild 2026 is the second year of Figma's student hackathon. We proposed a brand activation (big thanks to TK and Joanna) as RIT's contribution. I kept all our Figma files neat, token system locked for Claude, and Github conflict free!",
+              ]}
+              meta={[
+                { label: "Team", value: "Troy, Charlotte, Lasya" },
+                { label: "Device", value: "Desktop, Mobile" },
+                { label: "Year", value: "2026" },
+              ]}
+            />
 
             <motion.div
-              className="flex flex-col md:flex-row items-start justify-between md:gap-[24px] w-full font-['SF_Pro_Display',sans-serif]"
-            >
-              <div className="flex flex-col gap-[16px] items-start w-full md:w-[565px] shrink-0">
-                <p className="font-medium leading-[1.65] text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
-                  FigBuild 2026 Badges
-                </p>
-                <div className="font-regular text-[#908e99] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
-                  <p className="leading-[1.65] mb-[16px]">FigBuild 2026 is the second year of Figma's student hackathon.</p>
-                  <p className="leading-[1.65]">We proposed a brand activation (big thanks to TK and Joanna) as RIT's contribution since couldn't participate since it was Spring Break. I kept all our Figma files neat, token system locked for Claude, and Github conflict free!</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-[32px] self-stretch shrink-0 font-regular text-[length:var(--typography-body-default-font-size)]">
-                <div className="flex flex-col gap-[16px] items-start h-full">
-                  <p className="leading-[1.65] font-medium text-[#faf9ff]">Team</p>
-                  <div className="text-[#908e99] leading-none">
-                    <p className="mb-[12px]">Troy Ramiscal</p>
-                    <p className="mb-[12px]">Charlotte Raith</p>
-                    <p>Lasya Josyula</p>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-[32px] items-start h-full">
-                  <div className="flex flex-col gap-[16px] items-start">
-                    <p className="leading-[1.65] font-medium text-[#faf9ff]">Scope</p>
-                    <div className="text-[#908e99] leading-none">
-                      <p className="mb-[12px]">Desktop, Mobile</p>
-                      <p>Figma, Claude</p>
-                    </div>
-                  </div>
-                  <p className="text-[#908e99] leading-none">2026</p>
-                </div>
-              </div>
-            </motion.div>
-
-            <div
               className="aspect-[3/2] bg-[#505050] w-full overflow-hidden relative"
               style={{ borderRadius: "24px" }}
             >
               <video ref={heroVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={figbuildMacstudioVideo} />
               <VideoControls videoRef={heroVideoRef} />
-            </div>
+            </motion.div>
 
           </div>
 
           <div className="flex flex-col gap-[75px] items-start w-full">
 
           <div className="flex flex-col gap-[16px] items-center w-full">
-            <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full text-center">
+            <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full text-center">
               Our impact
             </p>
-            <div className="font-['SF_Pro_Display',sans-serif] font-[450] leading-[1.2] font-medium text-[color:var(--text\/primary,#faf9ff)] text-[32px] md:text-[40px] max-w-[65ch] w-full text-center">
+            <div className="font-['SF_Pro_Display',sans-serif] font-[450] leading-[1.2] font-medium text-[color:var(--color-text-primary)] text-[32px] md:text-[40px] max-w-[65ch] w-full text-center">
               <p className="mb-[4px]">690+ international teams</p>
               <p className="mb-[4px]">2,000+ participants</p>
               <p>Thousands of impressions</p>
             </div>
           </div>
 
-          <div className="border border-[#302f34] flex flex-col gap-[32px] items-start overflow-clip p-[24px] relative rounded-[8px] w-full" style={{ background: "#161617" }}>
+          <div className="border border-[color:var(--color-border-dark)] flex flex-col gap-[32px] items-start overflow-clip p-[24px] relative rounded-[8px] w-full" style={{ background: "var(--color-surface-primary)" }}>
             <div className="flex flex-col gap-[16px] items-start w-full">
               <div
                 className="overflow-hidden rounded-b-[8px] w-full"
@@ -172,21 +154,21 @@ export default function CasestudyFigmaRIT() {
             </div>
           </div>
 
-          <div className="w-full border-t border-[#302f34]" />
+          <div className="w-full border-t border-[color:var(--color-border-dark)]" />
 
           <div id="cs-design" className="flex flex-col gap-[75px] items-start w-full">
             <div className="flex flex-col gap-[16px] items-start w-full">
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full text-center">Wireframes</p>
-              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.2] text-[#faf9ff] text-[32px] md:text-[40px] max-w-[65ch] w-full">Sprinting to be ready for Figbuild on Super Bowl Sunday</p>
+              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full text-center">Wireframes</p>
+              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.2] text-[color:var(--color-text-primary)] text-[32px] md:text-[40px] max-w-[65ch] w-full">Sprinting to be ready for Figbuild on Super Bowl Sunday</p>
             </div>
 
             <div className="flex flex-col gap-[32px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">The Flow</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">The Flow</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
                   The flow was meant to be easy, and we narrowed our scope.
                 </p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                   While we originally wanted users to have two options: make from scratch or scan their in person ID's and create a digital replica, we very quickly realized we couldn't do that in the 3 day scope.
                 </p>
               </div>
@@ -195,12 +177,12 @@ export default function CasestudyFigmaRIT() {
 
             <div className="flex flex-col md:flex-row gap-[24px] items-start w-full">
               <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Iterations</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">After the initial call, we built for just one flow.</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Iterations</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">After the initial call, we built for just one flow.</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                   We knew we wanted all the work to be on one screen, but with so many interactions, finding a clear way to organize them all was difficult.
                 </p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                   In the end, we followed a bento box approach!
                 </p>
               </div>
@@ -209,35 +191,35 @@ export default function CasestudyFigmaRIT() {
 
             <div className="flex flex-col gap-[32px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Design Proposal</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">Finalizing wireframes and design proposal for branding</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Design Proposal</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">Finalizing wireframes and design proposal for branding</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                   I took the basic concepts from Troy's Figma Flowers, and laid out the mobile and desktop bento box design, flow chart, and design proposal within 4-6 hours, taking a break to watch Bad Bunny's Halftime performance :D
                 </p>
               </div>
               <img src={imgDocumentation} className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full object-cover" alt="Documentation" />
             </div>
 
-            <div className="border border-[#302f34] flex flex-col gap-[75px] items-start pb-[32px] pt-[24px] px-[24px] rounded-[8px] w-full" style={{ background: "#161617" }}>
+            <div className="border border-[color:var(--color-border-dark)] flex flex-col gap-[75px] items-start pb-[32px] pt-[24px] px-[24px] rounded-[8px] w-full" style={{ background: "var(--color-surface-primary)" }}>
 
               <div className="flex flex-col gap-[24px] items-start pb-[42px] w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Workflow</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Workflow</p>
                 <div className="flex gap-[8px] items-center">
                   <svg height="44" viewBox={icons.brands["figma-make"].viewBox} fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: "auto" }}>
                     <path d={icons.brands["figma-make"].paths[0].d} fill="#FCFCFC" />
                   </svg>
                   <img src={claudeSvg} alt="" className="h-[44px] w-auto" />
                 </div>
-                <p className="font-['SF_Pro_Display',sans-serif] leading-[1.3] font-medium text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] leading-[1.3] font-medium text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
                   Figma Make → Figma MCP + Claude
                 </p>
               </div>
 
               <div className="flex gap-[24px] items-start w-full">
                 <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">3 Days left...</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] leading-[1.3] font-medium text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">Lasya put our work into Figma Make</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">3 Days left...</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] leading-[1.3] font-medium text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">Lasya put our work into Figma Make</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                     Once our wireframes were Figma Branded, we began our development journey with Figma Make, which gave us basic files and templates to see how everything worked.
                   </p>
                 </div>
@@ -246,9 +228,9 @@ export default function CasestudyFigmaRIT() {
 
               <div className="flex gap-[24px] items-start w-full">
                 <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">2 Days left...</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] leading-[1.3] font-medium text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">We sprinted for 2 days and 2 nights making it all work.</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">2 Days left...</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] leading-[1.3] font-medium text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">We sprinted for 2 days and 2 nights making it all work.</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                     We used Claude for higher interaction and to be ready for Git sites.
                   </p>
                 </div>
@@ -268,36 +250,36 @@ export default function CasestudyFigmaRIT() {
               subtitle="What we shipped and what we learned"
             />
 
-            <div className="border border-[#302f34] flex font-['SF_Pro_Display',sans-serif] gap-[16px] items-start mt-[16px] p-[16px] rounded-[8px] w-full" style={{ background: "rgba(88,85,100,0.3)" }}>
-              <p className="font-regular leading-[2.05] text-[#908e99] text-[12px] md:text-[14px] shrink-0">1</p>
+            <div className="border border-[color:var(--color-border-dark)] flex font-['SF_Pro_Display',sans-serif] gap-[16px] items-start mt-[16px] p-[16px] rounded-[8px] w-full" style={{ background: "rgba(88,85,100,0.3)" }}>
+              <p className="font-regular leading-[2.05] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] shrink-0">1</p>
               <div className="flex flex-1 flex-col gap-[8px] items-start leading-[1.65] text-[14px] md:text-[length:var(--typography-body-default-font-size)] min-w-0">
-                <p className="font-medium text-[#faf9ff] whitespace-nowrap">AI can carry you far</p>
-                <p className="font-regular text-[#908e99] max-w-[65ch] w-full">
+                <p className="font-medium text-[color:var(--color-text-primary)] whitespace-nowrap">AI can carry you far</p>
+                <p className="font-regular text-[color:var(--color-text-secondary)] max-w-[65ch] w-full">
                   But this wouldn't have happened if Lasya and I didn't have prior knowledge of development! I'm so grateful I had Lasya to rely on and we helped eachother with our double credits LOL
                 </p>
               </div>
             </div>
 
-            <div className="border border-[#302f34] flex font-['SF_Pro_Display',sans-serif] gap-[16px] items-start p-[16px] rounded-[8px] w-full" style={{ background: "rgba(88,85,100,0.3)" }}>
-              <p className="font-regular leading-[2.05] text-[#908e99] text-[12px] md:text-[14px] shrink-0">2</p>
+            <div className="border border-[color:var(--color-border-dark)] flex font-['SF_Pro_Display',sans-serif] gap-[16px] items-start p-[16px] rounded-[8px] w-full" style={{ background: "rgba(88,85,100,0.3)" }}>
+              <p className="font-regular leading-[2.05] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] shrink-0">2</p>
               <div className="flex flex-1 flex-col gap-[8px] items-start leading-[1.65] text-[14px] md:text-[length:var(--typography-body-default-font-size)] min-w-0">
-                <p className="font-medium text-[#faf9ff] whitespace-nowrap">My Figma fam</p>
-                <p className="font-regular text-[#908e99] max-w-[65ch] w-full">
+                <p className="font-medium text-[color:var(--color-text-primary)] whitespace-nowrap">My Figma fam</p>
+                <p className="font-regular text-[color:var(--color-text-secondary)] max-w-[65ch] w-full">
                   TY Charlotte, Troy, + Lasya, I couldn't have asked for a better group of people to start Figma at RIT with
                 </p>
                 <img src={imgFigmafam} className="aspect-[2/1] rounded-[var(--radius-component-image)] w-[255px] object-cover" alt="Figma fam" />
               </div>
             </div>
 
-            <div className="border border-[#302f34] flex font-['SF_Pro_Display',sans-serif] gap-[16px] items-start p-[16px] rounded-[8px] w-full" style={{ background: "rgba(88,85,100,0.3)" }}>
-              <p className="font-regular leading-[2.05] text-[#908e99] text-[12px] md:text-[14px] shrink-0">3</p>
+            <div className="border border-[color:var(--color-border-dark)] flex font-['SF_Pro_Display',sans-serif] gap-[16px] items-start p-[16px] rounded-[8px] w-full" style={{ background: "rgba(88,85,100,0.3)" }}>
+              <p className="font-regular leading-[2.05] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] shrink-0">3</p>
               <div className="flex flex-1 flex-col gap-[8px] items-start leading-[1.65] text-[14px] md:text-[length:var(--typography-body-default-font-size)] min-w-0">
-                <p className="font-medium text-[#faf9ff] whitespace-nowrap">Leaving RIT's impact :D</p>
-                <p className="font-regular text-[#908e99] max-w-[65ch] w-full">
+                <p className="font-medium text-[color:var(--color-text-primary)] whitespace-nowrap">Leaving RIT's impact :D</p>
+                <p className="font-regular text-[color:var(--color-text-secondary)] max-w-[65ch] w-full">
                   I really wanted RIT's first year in the program to be great for other cohorts after us! It's so awesome seeing other schools being inspired by us and vice versa!
                 </p>
                 <img src={imgSlackInspired} className="aspect-[393/127] rounded-[var(--radius-component-image)] w-full max-w-[393px] object-cover" alt="Slack inspired" />
-                <p className="font-regular text-[#908e99] text-[12px] md:text-[14px] max-w-[65ch] w-full leading-[1.5]">
+                <p className="font-regular text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch] w-full leading-[1.5]">
                   Username and other information hidden for privacy
                 </p>
               </div>

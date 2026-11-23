@@ -6,7 +6,7 @@ import styles from "./ShortcutButton.module.css";
 // on, rather than a literal background color — a new context can be added
 // later as just another `[data-surface="…"]` block in the CSS module, with
 // no change to this file.
-export type ShortcutButtonSurface = "background" | "surface1" | "ghost";
+export type ShortcutButtonSurface = "background" | "surface1" | "ghost" | "layer2";
 export type ShortcutButtonSize = "default" | "small";
 
 export interface ShortcutButtonProps

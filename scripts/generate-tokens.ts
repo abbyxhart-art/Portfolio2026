@@ -9,7 +9,15 @@ const OUTPUT_PATH = resolve(ROOT, "src/styles/tokens.css");
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
-type TokenLeaf = { $value: string | number; $type?: string };
+type ModeValue = string | number | { $value: string | number; $alpha?: string | number };
+type TokenLeaf = {
+  $value: string | number;
+  $type?: string;
+  $alpha?: string | number;
+  // Figma "Surface" collection modes, keyed by surface number. $value is
+  // Surface 0; each entry here overrides it under [data-surface="<key>"].
+  $modes?: Record<string, ModeValue>;
+};
 type TokenNode = TokenLeaf | { [key: string]: TokenNode };
 
 function isLeaf(node: unknown): node is TokenLeaf {
@@ -40,11 +48,28 @@ function resolveValue(raw: string | number, root: Record<string, unknown>): stri
     return str;
   }
 
-  if (isLeaf(target)) return resolveValue(target.$value, root);
+  if (isLeaf(target)) return resolveLeaf(target, root);
   if (typeof target === "string" || typeof target === "number") return String(target);
 
   process.stderr.write(`  ⚠  reference resolved to non-scalar: {${refPath}}\n`);
   return str;
+}
+
+// Mirrors Figma's per-fill opacity on a color variable: a hex $value plus an
+// $alpha (0–1, usually a {opacity.*} reference) becomes rgba().
+function withAlpha(hex: string, alpha: string): string {
+  const m = hex.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+  if (!m) {
+    process.stderr.write(`  ⚠  $alpha needs a 6-digit hex color, got: ${hex}\n`);
+    return hex;
+  }
+  const [r, g, b] = m.slice(1).map((h) => parseInt(h, 16));
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+function resolveLeaf(leaf: TokenLeaf, root: Record<string, unknown>): string {
+  const value = resolveValue(leaf.$value, root);
+  return leaf.$alpha == null ? value : withAlpha(value, resolveValue(leaf.$alpha, root));
 }
 
 // ─── Path → CSS var name ─────────────────────────────────────────────────────
@@ -60,7 +85,8 @@ function collectVars(
   node: Record<string, TokenNode>,
   path: string[],
   root: Record<string, unknown>,
-  out: Map<string, string>
+  out: Map<string, string>,
+  modeOut: Map<string, Map<string, string>>
 ): void {
   for (const [key, child] of Object.entries(node)) {
     if (key.startsWith("$") || key.startsWith("_")) continue;
@@ -69,10 +95,14 @@ function collectVars(
 
     if (isLeaf(child)) {
       const varName = "--" + parts.join("-");
-      const value = resolveValue(child.$value, root);
-      out.set(varName, value);
+      out.set(varName, resolveLeaf(child, root));
+      for (const [mode, modeValue] of Object.entries(child.$modes ?? {})) {
+        const leaf = typeof modeValue === "object" ? modeValue : { $value: modeValue };
+        if (!modeOut.has(mode)) modeOut.set(mode, new Map());
+        modeOut.get(mode)!.set(varName, resolveLeaf(leaf, root));
+      }
     } else if (child && typeof child === "object") {
-      collectVars(child as Record<string, TokenNode>, parts, root, out);
+      collectVars(child as Record<string, TokenNode>, parts, root, out, modeOut);
     }
   }
 }
@@ -86,10 +116,11 @@ const SKIP_KEYS = new Set(["primitive", "_meta"]);
 const tokens = JSON.parse(readFileSync(TOKENS_PATH, "utf-8")) as Record<string, TokenNode>;
 
 const vars = new Map<string, string>();
+const modeVars = new Map<string, Map<string, string>>();
 
 for (const [key, section] of Object.entries(tokens)) {
   if (SKIP_KEYS.has(key)) continue;
-  collectVars(section as Record<string, TokenNode>, [key], tokens as Record<string, unknown>, vars);
+  collectVars(section as Record<string, TokenNode>, [key], tokens as Record<string, unknown>, vars, modeVars);
 }
 
 // Sort alphabetically by variable name
@@ -99,6 +130,15 @@ const sorted = [...vars.entries()].sort(([a], [b]) => a.localeCompare(b));
 
 const lines = sorted.map(([name, value]) => `  ${name}: ${value};`);
 
+const modeBlocks = [...modeVars.entries()]
+  .sort(([a], [b]) => a.localeCompare(b))
+  .flatMap(([mode, modeMap]) => [
+    "",
+    `[data-surface="${mode}"] {`,
+    ...[...modeMap.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([name, value]) => `  ${name}: ${value};`),
+    "}",
+  ]);
+
 const css = [
   "/* Auto-generated — do not edit by hand */",
   "/* Regenerate: npm run tokens        */",
@@ -106,6 +146,7 @@ const css = [
   ":root {",
   ...lines,
   "}",
+  ...modeBlocks,
   "",
 ].join("\n");
 

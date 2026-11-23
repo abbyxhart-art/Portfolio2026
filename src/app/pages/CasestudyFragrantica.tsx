@@ -1,8 +1,10 @@
 import { useEffect } from "react";
 import { useNavEntrance } from "../hooks/useNavEntrance";
+import { MASTHEAD_TOP } from "../navPosition";
 import { motion } from "@/lib/motion";
 import UpNext from "../components/casestudy/UpNext";
 import SectionNavigation from "../components/casestudy/SectionNavigation";
+import CasestudyIntro from "../components/casestudy/CasestudyIntro";
 import CasestudySectionHeader from "../components/casestudy/CasestudySectionHeader";
 
 import imgUpdate1 from "../../assets/project/fragrantica/update_1.png";
@@ -34,56 +36,31 @@ export default function CasestudyFragrantica() {
         initial={shouldAnimate ? { opacity: 0, y: 24 } : false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="flex flex-col items-center px-[16px] md:pl-[calc(var(--main-nav-right,240px)_+_24px)] md:pr-[16vw] pt-[15vh] pb-[15vh] relative z-[1]"
+        // Desktop: start level with Home's masthead text (MASTHEAD_TOP).
+        style={{ "--masthead-top": `${MASTHEAD_TOP}px` } as React.CSSProperties}
+        className="flex flex-col items-center px-[16px] md:pl-[var(--casestudy-padding-left)] md:pr-[var(--casestudy-padding-right)] pt-[15vh] md:pt-[var(--masthead-top)] pb-[15vh] relative z-[1]"
       >
         <div className="flex flex-col gap-[110px] items-center w-full">
 
           <div id="cs-overview" className="flex flex-col gap-[75px] items-start w-full">
 
-            <div
-              className="aspect-[3/2] bg-[#1c1b1f] w-full overflow-hidden"
+            <motion.div
+              className="aspect-[3/2] bg-[color:var(--color-surface-layer1)] w-full overflow-hidden"
               style={{ borderRadius: "24px" }}
             />
 
-            <div className="flex flex-col gap-[32px] items-start w-full">
-              <div className="border-b border-[#302f34] flex flex-col gap-[8px] items-start pb-[32px] w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
-                  Fragrantica
-                </p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.25] text-[color:var(--text\/secondary,#908e99)] text-[length:var(--typography-body-default-font-size)] md:text-[length:var(--typography-display-title-smallest-font-size)] max-w-[65ch] w-full">
-                  Refreshing a site with 22 million users
-                </p>
-              </div>
-
-              <div className="flex font-['SF_Pro_Display',sans-serif] gap-[57px] items-start w-full">
-                <div className="flex flex-col gap-[32px] items-start shrink-0">
-                  <div className="flex flex-col gap-[12px] items-start">
-                    <p className="leading-none text-[color:var(--text\/tertiary,#585564)] text-[12px] md:text-[14px]">Tools</p>
-                    <div className="font-medium text-[color:var(--text\/primary,#faf9ff)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">
-                      <p className="leading-none mb-[12px]">Figma</p>
-                      <p className="leading-none">Claude</p>
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-[12px] items-start">
-                    <p className="leading-none text-[color:var(--text\/tertiary,#585564)] text-[12px] md:text-[14px]">Timeline</p>
-                    <p className="leading-none font-medium text-[color:var(--text\/primary,#faf9ff)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">2 weeks</p>
-                  </div>
-                </div>
-
-                <div className="flex flex-1 flex-col gap-[12px] items-start min-w-0">
-                  <p className="leading-none text-[color:var(--text\/tertiary,#585564)] text-[12px] md:text-[14px]">Problem</p>
-                  <div className="font-regular leading-[1.65] text-[color:var(--text\/secondary,#908e99)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
-                    <p className="font-['SF_Pro_Display',sans-serif] mb-[16px]">
-                      My friend Gaby loves niche fragrances and uses this site to save perfumes she wants to try someday. While showing me her favorite scents, she said, “Ugh, I hate how ugly this is.”
-
-                    </p>
-                    <p className="font-['SF_Pro_Display',sans-serif]">
-We laughed and I wondered how the experience could feel more curated, expressive, and enjoyable for people who love scent.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <CasestudyIntro
+              title="Fragrantica"
+              paragraphs={[
+                "Refreshing a site with 22 million users.",
+                "My friend Gaby loves niche fragrances and uses this site to save perfumes she wants to try someday. While showing me her favorite scents, she said, “Ugh, I hate how ugly this is.”",
+                "We laughed and I wondered how the experience could feel more curated, expressive, and enjoyable for people who love scent.",
+              ]}
+              meta={[
+                { label: "Tools", value: "Figma, Claude" },
+                { label: "Timeline", value: "2 weeks" },
+              ]}
+            />
           </div>
 
           <CasestudySectionHeader
@@ -94,12 +71,12 @@ We laughed and I wondered how the experience could feel more curated, expressive
 
           <div id="cs-redesign" className="flex flex-col gap-[40px] w-full">
 
-            <div className="bg-gradient-to-b from-[rgba(88,85,100,0.15)] to-[rgba(22,22,23,0.1)] border border-[#302f34] flex flex-col gap-[75px] items-start p-[24px] rounded-[8px] w-full">
+            <div className="bg-gradient-to-b from-[rgba(88,85,100,0.15)] to-[rgba(22,22,23,0.1)] border border-[color:var(--color-border-dark)] flex flex-col gap-[75px] items-start p-[24px] rounded-[8px] w-full">
               <div className="flex flex-col gap-[8px] items-start pb-[18px] w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
                   Before / Afters
                 </p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--text\/secondary,#908e99)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                   Some of Fragrantica had to be repackaged to redesign
                 </p>
               </div>
@@ -153,30 +130,30 @@ We laughed and I wondered how the experience could feel more curated, expressive
               ].map(({ label, title, body, img }, i) => (
                 <div key={i} className="flex gap-[24px] items-start w-full">
                   <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0">
-                    <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">{label}</p>
-                    <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">{title}</p>
-                    <div className="font-medium text-[color:var(--text\/primary,#faf9ff)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">{body}</div>
+                    <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">{label}</p>
+                    <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">{title}</p>
+                    <div className="font-medium text-[color:var(--color-text-primary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">{body}</div>
                   </div>
                   <div className="flex flex-1 min-w-0">
                     {img ? (
                       <img src={img} alt="" className="w-full rounded-[var(--radius-component-image)] object-cover" />
                     ) : (
-                      <div className="aspect-square bg-[#1c1b1f] rounded-[var(--radius-component-image)] w-full" />
+                      <div className="aspect-square bg-[color:var(--color-surface-layer1)] rounded-[var(--radius-component-image)] w-full" />
                     )}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="bg-gradient-to-b from-[rgba(88,85,100,0.15)] to-[rgba(22,22,23,0.1)] border border-[#302f34] flex flex-col gap-[75px] items-start p-[24px] rounded-[8px] w-full">
-              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] pb-[18px] max-w-[65ch] w-full">
+            <div className="bg-gradient-to-b from-[rgba(88,85,100,0.15)] to-[rgba(22,22,23,0.1)] border border-[color:var(--color-border-dark)] flex flex-col gap-[75px] items-start p-[24px] rounded-[8px] w-full">
+              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] pb-[18px] max-w-[65ch] w-full">
                 Redesigning the two main pages
               </p>
 
               <div className="flex flex-col gap-[24px] items-start w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Home Page</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">Giving the user more control</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--text\/secondary,#908e99)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Home Page</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">Giving the user more control</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                   New ability to organize different types of content, distills product details to what matters most, and leverages color as a navigational and organizational tool.
                 </p>
                 <div className="grid grid-cols-3 gap-[24px] w-full">
@@ -187,9 +164,9 @@ We laughed and I wondered how the experience could feel more curated, expressive
               </div>
 
               <div className="flex flex-col gap-[24px] items-start w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Scent Page</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">Clarify user choices</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--text\/secondary,#908e99)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Scent Page</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">Clarify user choices</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                   Groups content into clearer categories (scent, scent education, with ratings presented last), reduces visual noise with standardized buttons and clearer affordances for interactions!
                 </p>
                 <div className="grid grid-cols-3 gap-[24px] w-full">
@@ -211,29 +188,29 @@ We laughed and I wondered how the experience could feel more curated, expressive
 
             <div className="flex flex-col gap-[24px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Discovery</p>
-                <div className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Discovery</p>
+                <div className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
                   <p className="mb-0">How do fashion sites organize different categories?</p>
                   <p className="mb-0">How do other sites organize different forms of media or products?</p>
                   <p className="mb-0">What's the best flow for organized discovery?</p>
                 </div>
               </div>
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--text\/secondary,#908e99)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                 I looked at multiple sites to see how other sites are answering these questions. Studying these helped my discovery a lot!
               </p>
             </div>
 
             <div className="flex flex-col gap-[24px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">The overall takeaway</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">Simplify</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">The overall takeaway</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">Simplify</p>
               </div>
 
-              <div className="bg-[rgba(219,189,254,0.05)] border border-[#302f34] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[2.05] text-[color:var(--text\/secondary,#908e99)] text-[12px] md:text-[14px] shrink-0">1</p>
+              <div className="bg-[rgba(219,189,254,0.05)] border border-[color:var(--color-border-dark)] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[2.05] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] shrink-0">1</p>
                 <div className="flex flex-col gap-[8px] items-start flex-1">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[color:var(--text\/primary,#faf9ff)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Take notes</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--text\/secondary,#b8b4c5)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px] max-w-[65ch] w-full">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[color:var(--color-text-primary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Take notes</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px] max-w-[65ch] w-full">
                     I asked my peers what they liked/disliked, what they thought was confusing! Super helpful and reinforced my design path and decisions as the right ones!
                   </p>
                 </div>

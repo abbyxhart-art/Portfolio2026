@@ -1,21 +1,24 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type MutableRefObject } from "react";
 import { createBrowserRouter, useLocation, useOutlet } from "react-router";
-import { motion, AnimatePresence, useIsPresent } from "@/lib/motion";
+import { motion, AnimatePresence, MotionConfig, useIsPresent } from "@/lib/motion";
 import { useLenis } from "./context/LenisContext";
 // Home stays a static import — nothing to gain from lazily fetching the
 // page almost every visit lands on first. Every other route is code-split
 // via `lazy`, fetched only the first time its route is actually visited.
 import Home from "./pages/Home";
 import DrinkFloater from "./components/drinks/DrinkFloater";
-import Footer from "./components/layout/Footer";
 import MobileMainNav from "./components/layout/MobileMainNav";
 import MainNavigation from "../imports/MainNavigation";
-import { NAV_TOP_REST } from "./navPosition";
+import { NameMark } from "./components/layout/CornerMarks";
+import SiteFooter from "./components/layout/SiteFooter";
+import TopBlur from "./components/layout/TopBlur";
+import { NAV_TOP_HOME } from "./navPosition";
+import { INTRO_NAV_ANIMATION } from "./textReveal";
 
 const PAGE_FADE_EASE = [0.45, 0, 0.55, 1] as const;
 // Total crossfade window. Opacity keyframes below carve this into a quick
 // fade, a held blank moment, and a quick fade — rather than a linear ramp.
-const PAGE_FADE_DURATION = 0.6;
+const PAGE_FADE_DURATION = 0.45;
 
 const pageFadeVariants = {
   initial: { opacity: 0 },
@@ -63,6 +66,7 @@ function PageFade({
       }
     >
       {children}
+      <SiteFooter />
     </motion.div>
   );
 }
@@ -107,10 +111,11 @@ function RootLayout() {
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  // On the home page's first-ever visit, wait for the hero headline to
-  // start expanding before showing the nav — it morphs from a ball into the
-  // full pill in lockstep with that expand. Other pages show it immediately.
-  const [navReady, setNavReady] = useState(pathname !== "/");
+  // On the home page's first-ever visit, wait for Home's intro to start
+  // before showing the nav — it fades in at full size and its labels run
+  // the shared letter reveal. Other pages show it immediately.
+  // With INTRO_NAV_ANIMATION off, the nav is simply there from the start.
+  const [navReady, setNavReady] = useState(pathname !== "/" || !INTRO_NAV_ANIMATION);
 
   useEffect(() => {
     if (navReady) return;
@@ -141,33 +146,34 @@ function RootLayout() {
   }, [isDesktop, navReady]);
 
   return (
-    <>
+    // Full motion for everyone — the OS reduced-motion setting is ignored.
+    <MotionConfig reducedMotion="never">
       {isDesktop && (
         <motion.div
           initial={false}
           animate={{ opacity: navReady ? 1 : 0 }}
-          // Pops visible fast as the ball starts expanding — the pill morph
-          // itself (below) is what takes the visible time, not this fade.
-          transition={{ duration: 0.15, ease: [0.5, 0, 0.5, 1] }}
+          // The pill itself just fades in at its full size; its labels then
+          // run the shared letter reveal (see MainNavigation's ballExpand).
+          // It sits at the same spot on every page (NAV_TOP_HOME).
+          style={{ top: NAV_TOP_HOME }}
+          transition={{ duration: 0.4, ease: [0.5, 0, 0.5, 1] }}
           className="hidden md:block fixed left-[24px] right-[24px] z-50"
-          style={{ top: NAV_TOP_REST }}
         >
           <MainNavigation ref={mainNavShapeRef} ballExpand={navReady} />
         </motion.div>
       )}
+      {/* "Abby Hart" corner text — persistent on every page, like the nav. */}
+      <NameMark />
       <AnimatePresence initial={false}>
         <PageFade key={pathname} exitScrollY={exitScrollY}>
           {outlet}
-          {/* Footer is `position: fixed` and occupies no flow space, so this
-              is the only thing standing between real content and the
-              bottom-of-document check that triggers its reveal. */}
-          <div aria-hidden="true" style={{ height: "40vh" }} />
-          <Footer />
         </PageFade>
       </AnimatePresence>
+      {/* Progressive blur across the top of the viewport, under the nav. */}
+      <TopBlur />
       <DrinkFloater />
       <MobileMainNav />
-    </>
+    </MotionConfig>
   );
 }
 
@@ -217,7 +223,15 @@ export const router = createBrowserRouter([
       },
       {
         path: "/lab",
-        lazy: () => import("./pages/Booth").then(m => ({ Component: m.default })),
+        lazy: () => import("./pages/Lab").then(m => ({ Component: m.default })),
+      },
+      {
+        path: "/friends",
+        lazy: () => import("./pages/Friends").then(m => ({ Component: m.default })),
+      },
+      {
+        path: "/elsewhere",
+        lazy: () => import("./pages/Elsewhere").then(m => ({ Component: m.default })),
       },
     ],
   },

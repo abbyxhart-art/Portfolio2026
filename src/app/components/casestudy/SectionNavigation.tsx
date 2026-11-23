@@ -454,7 +454,7 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 zIndex: 70,
                 maxWidth: "100vw",
                 maxHeight: "70vh",
-                background: !entered ? "transparent" : "var(--color-button-default-fill)",
+                background: !entered ? "transparent" : "var(--color-button-primary-default)",
                 // One solid fill for both the pill and the open sheet; this
                 // transition only drives the entrance's fade-in.
                 transition: "background-color 200ms cubic-bezier(0.5,0,0.5,1) 200ms",
@@ -509,7 +509,7 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                     fontFamily: "'SF Pro Display', sans-serif",
                     fontSize: 14,
                     lineHeight: "20px",
-                    color: "#fff",
+                    color: "var(--color-text-primary)",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
                     whiteSpace: "nowrap",
@@ -659,7 +659,7 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                   width: 40,
                   height: 40,
                   borderRadius: 24,
-                  background: "var(--color-button-default-fill)",
+                  background: "var(--color-button-primary-default)",
                   boxSizing: "border-box",
                   cursor: "pointer",
                   pointerEvents: isOpen ? "auto" : "none",

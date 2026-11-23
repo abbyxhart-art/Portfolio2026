@@ -11,7 +11,7 @@ type Props = {
 export default function CasestudySectionHeader({ id, eyebrow, headline, subtitle, accentColor, dividerGap = 100, divider = true }: Props) {
   return (
     <div id={id} style={{ position: "relative", width: "100%", paddingTop: divider ? 60 : 0, paddingBottom: divider ? 32 : 0 }}>
-      {divider && <div style={{ width: "100%", height: 1, background: "#302f34" }} />}
+      {divider && <div style={{ width: "100%", height: 1, background: "var(--color-surface-secondary-default)" }} />}
 
       <div style={{ position: "relative", display: "flex", flexDirection: "column", gap: 40, alignItems: "center", paddingTop: divider ? dividerGap : 0 }}>
         {accentColor && (
@@ -30,7 +30,7 @@ export default function CasestudySectionHeader({ id, eyebrow, headline, subtitle
             fontFamily: "'Inter Tight', sans-serif",
             fontSize: 12,
             fontWeight: 400,
-            color: "#908e99",
+            color: "var(--color-text-secondary)",
             letterSpacing: "0.08em",
             lineHeight: "16.5px",
             textTransform: "uppercase",
@@ -45,7 +45,7 @@ export default function CasestudySectionHeader({ id, eyebrow, headline, subtitle
           fontFamily: "'Inter Tight', sans-serif",
           fontSize: "clamp(28px, 4vw, 40px)",
           fontWeight: "var(--typography-weight-medium)",
-          color: "#faf9ff",
+          color: "var(--color-text-primary)",
           lineHeight: 1.2,
           textAlign: "center",
           margin: 0,
@@ -59,7 +59,7 @@ export default function CasestudySectionHeader({ id, eyebrow, headline, subtitle
             fontFamily: "'Inter Tight', sans-serif",
             fontSize: 17,
             fontWeight: 400,
-            color: "#908e99",
+            color: "var(--color-text-secondary)",
             lineHeight: 1.65,
             textAlign: "center",
             margin: 0,

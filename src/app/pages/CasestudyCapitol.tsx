@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavEntrance } from "../hooks/useNavEntrance";
+import { MASTHEAD_TOP } from "../navPosition";
 import { motion } from "@/lib/motion";
 import UpNext from "../components/casestudy/UpNext";
 import SectionNavigation from "../components/casestudy/SectionNavigation";
+import CasestudyIntro from "../components/casestudy/CasestudyIntro";
 import CasestudySectionHeader from "../components/casestudy/CasestudySectionHeader";
 import VideoControls from "../components/VideoControls";
 
@@ -57,7 +59,7 @@ export default function CasestudyCapitol() {
   const productPageVideoRef = useRef<HTMLVideoElement>(null);
 
   return (
-    <div className="relative min-h-screen bg-background overflow-x-clip" style={{ fontFamily: "'Inter Tight', sans-serif", color: "#FAF9FF" }}>
+    <div className="relative min-h-screen bg-background overflow-x-clip" style={{ fontFamily: "'Inter Tight', sans-serif", color: "var(--color-text-primary)" }}>
       <SectionNavigation sections={CAPITOL_SECTIONS} title="CAPITOL Casestudy Navigation" />
 
 
@@ -65,43 +67,32 @@ export default function CasestudyCapitol() {
         initial={shouldAnimate ? { opacity: 0, y: 24 } : false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="flex flex-col items-center px-[16px] md:pl-[calc(var(--main-nav-right,240px)_+_24px)] md:pr-[16vw] pt-[20vh] pb-[15vh] relative z-[1]"
+        // Desktop: start level with Home's masthead text (MASTHEAD_TOP).
+        style={{ "--masthead-top": `${MASTHEAD_TOP}px` } as React.CSSProperties}
+        className="flex flex-col items-center px-[16px] md:pl-[var(--casestudy-padding-left)] md:pr-[var(--casestudy-padding-right)] pt-[20vh] md:pt-[var(--masthead-top)] pb-[15vh] relative z-[1]"
       >
-        <div className="flex flex-col gap-[32px] items-center w-full">
+        <div className="flex flex-col gap-[64px] items-center w-full">
+
+          <CasestudyIntro
+            title="Capitol Aluminum"
+            paragraphs={[
+              "Capitol Aluminum is a small company in Ohio.",
+              "Working directly with the people who's opinions mattered (sales and marketing), I built a brand identity from the ground up that could scale across every touchpoint.",
+            ]}
+            meta={[
+              { label: "Role", value: "Solo Designer" },
+              { label: "Scope", value: "Branding, Research, Print, Web, Digital design" },
+              { label: "Year", value: "2024" },
+            ]}
+          />
 
           <motion.div
-            className="flex flex-col md:flex-row items-start justify-between md:gap-[24px] w-full font-['SF_Pro_Display',sans-serif]"
-          >
-            <div className="flex flex-col gap-[16px] items-start w-full md:w-[565px] shrink-0">
-              <p className="font-medium leading-[1.65] text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
-                Capitol Aluminum
-              </p>
-              <div className="font-regular text-[#908e99] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
-                <p className="leading-[1.65] mb-[16px]">Capitol Aluminum is a small company in Ohio.</p>
-                <p className="leading-[1.65]">Working directly with the people who's opinions mattered (sales and marketing), I built a brand identity from the ground up that could scale across every touchpoint.</p>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-[32px] items-start justify-center max-w-[65ch] w-full md:w-[323px] shrink-0 font-regular text-[length:var(--typography-body-default-font-size)]">
-              <div className="flex flex-col gap-[16px] items-start">
-                <p className="leading-[1.65] font-medium text-[#faf9ff]">Scope</p>
-                <div className="text-[#908e99] leading-none">
-                  <p className="mb-[12px]">Solo Designer</p>
-                  <p className="mb-[12px]">Branding, Research</p>
-                  <p>Print, Web, Digital design</p>
-                </div>
-              </div>
-              <p className="text-[#908e99] leading-none">2024</p>
-            </div>
-          </motion.div>
-
-          <div
-            className="aspect-[3/2] bg-[#2c2c2c] w-full overflow-hidden relative"
+            className="aspect-[3/2] bg-[color:var(--color-surface-layer1)] w-full overflow-hidden relative"
             style={{ borderRadius: "var(--radius-component-image)" }}
           >
             <video ref={heroVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={vidCapitol} />
             <VideoControls videoRef={heroVideoRef} />
-          </div>
+          </motion.div>
 
         </div>
 
@@ -116,48 +107,48 @@ export default function CasestudyCapitol() {
             />
 
             <div
-              className="flex flex-col gap-[75px] items-start p-[24px] rounded-[8px] w-full border border-[#302f34]"
+              className="flex flex-col gap-[75px] items-start p-[24px] rounded-[8px] w-full border border-[color:var(--color-border-dark)]"
               style={{ background: "linear-gradient(to bottom, rgba(88,85,100,0.15) 0%, rgba(22,22,23,0.1) 50%)" }}
             >
-              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px] pb-[42px] max-w-[65ch] w-full">
+              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px] pb-[42px] max-w-[65ch] w-full">
                 A full brand experience that's consistent at every touchpoint.
               </p>
 
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Print</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">The packet</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Print</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">The packet</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                     The packet was created to be clear, stackable + flexible for different clients, and easy to update.
                   </p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]" style={{ aspectRatio: "1920 / 735" }}>
+                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "1920 / 735" }}>
                   <img src={imgPrintPacket} alt="Brochure design" className="w-full h-full object-cover" />
                 </div>
               </div>
 
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Site</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">The site</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Site</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">The site</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                     Designed over a span of 3 weeks.
                   </p>
                 </div>
-                <div className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]">
+                <div className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
                   <img src={imgWebsite} alt="Capitol website" className="w-full h-full object-cover" />
                 </div>
               </div>
 
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Brand + Guidelines</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">The document</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Brand + Guidelines</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">The document</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                     The brand guidelines doc was the backbone of everything. It defined every decision — color, type, spacing — before a single layout was touched.
                   </p>
                 </div>
-                <div className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]">
+                <div className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
                   <img src={imgBrandingBook} alt="Brand guidelines document" className="w-full h-full object-cover" />
                 </div>
               </div>
@@ -173,40 +164,40 @@ export default function CasestudyCapitol() {
             />
 
             <div className="flex flex-col items-start w-full">
-              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px] pb-[42px] text-center max-w-[65ch] w-full">
+              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px] pb-[42px] text-center max-w-[65ch] w-full">
                 The brand wasn't keeping up with Capitol's level of craft and care
               </p>
               <div className="flex flex-col md:flex-row gap-[24px] items-stretch w-full">
 
-                <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[12px] border border-[#302f34] bg-[#161617]">
+                <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[var(--radius-component-card)] border border-[color:var(--color-border-dark)] bg-[color:var(--color-surface-primary)]">
                   <div className="absolute pointer-events-none" style={{ width: 545, height: 306, left: -148, top: "calc(50% + 141px)", transform: "translateY(-50%)" }}>
                     <div style={{ width: "100%", height: "100%", background: blobBottom }} />
                   </div>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px] relative z-10">Problem 1</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[#faf9ff] text-[length:var(--typography-display-title-smallest-font-size)] relative z-10">Usual client base was gone</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px] relative z-10">Problem 1</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)] relative z-10">Usual client base was gone</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
                     Basically, their products were too good (products last 25–30 years). Traditional spaces were drying up.
                   </p>
                 </div>
 
-                <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[12px] border border-[#302f34] bg-[#161617]">
+                <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[var(--radius-component-card)] border border-[color:var(--color-border-dark)] bg-[color:var(--color-surface-primary)]">
                   <div className="absolute pointer-events-none" style={{ width: 545, height: 306, left: -148, top: "calc(50% + 141px)", transform: "translateY(-50%)" }}>
                     <div style={{ width: "100%", height: "100%", background: blobBottom }} />
                   </div>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px] relative z-10">Problem 2</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[#faf9ff] text-[length:var(--typography-display-title-smallest-font-size)] relative z-10">Competition in Michigan</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px] relative z-10">Problem 2</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)] relative z-10">Competition in Michigan</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
                     Capitol's products were just as good if not better, but their marketing wasn't.
                   </p>
                 </div>
 
-                <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[12px] border border-[#302f34] bg-[#161617]">
+                <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[var(--radius-component-card)] border border-[color:var(--color-border-dark)] bg-[color:var(--color-surface-primary)]">
                   <div className="absolute pointer-events-none" style={{ width: 545, height: 306, left: -148, top: "calc(50% + 141px)", transform: "translateY(-50%)" }}>
                     <div style={{ width: "100%", height: "100%", background: blobBottom }} />
                   </div>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px] relative z-10">Problem 3</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[#faf9ff] text-[length:var(--typography-display-title-smallest-font-size)] relative z-10">Clients were confused</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px] relative z-10">Problem 3</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)] relative z-10">Clients were confused</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
                     Capitol's benefits were so broad that it became overwhelming and unfocused.
                   </p>
                 </div>
@@ -215,44 +206,44 @@ export default function CasestudyCapitol() {
             </div>
 
             <div className="flex flex-col items-center w-full">
-              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px] pb-[42px] max-w-[65ch] w-full text-center">Goals for the summer</p>
+              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px] pb-[42px] max-w-[65ch] w-full text-center">Goals for the summer</p>
               <div className="flex flex-col md:flex-row gap-[24px] items-stretch w-full">
 
-                <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[12px] border border-[#302f34] bg-[#161617]">
+                <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[var(--radius-component-card)] border border-[color:var(--color-border-dark)] bg-[color:var(--color-surface-primary)]">
                   <div className="absolute pointer-events-none" style={{ width: 545, height: 306, left: -157, top: "calc(50% - 78px)", transform: "translateY(-50%)" }}>
                     <div style={{ width: "100%", height: "100%", background: blobBlue }} />
                   </div>
                   <div className="font-['SF_Pro_Display',sans-serif] font-regular flex gap-[16px] items-start leading-[1.45] text-[length:var(--typography-display-title-smallest-font-size)] relative z-10">
-                    <p className="text-[#908e99]">01</p>
-                    <p className="font-medium text-[#faf9ff]">Learn from sales</p>
+                    <p className="text-[color:var(--color-text-secondary)]">01</p>
+                    <p className="font-medium text-[color:var(--color-text-primary)]">Learn from sales</p>
                   </div>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
                     Proactively stayed in touch with the sales team, asking what felt right and what would help them do their job.
                   </p>
                 </div>
 
-                <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[12px] border border-[#302f34] bg-[#161617]">
+                <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[var(--radius-component-card)] border border-[color:var(--color-border-dark)] bg-[color:var(--color-surface-primary)]">
                   <div className="absolute pointer-events-none" style={{ width: 545, height: 306, left: -158, top: "calc(50% - 78px)", transform: "translateY(-50%)" }}>
                     <div style={{ width: "100%", height: "100%", background: blobBlue }} />
                   </div>
                   <div className="font-['SF_Pro_Display',sans-serif] font-regular flex gap-[16px] items-start leading-[1.45] text-[length:var(--typography-display-title-smallest-font-size)] relative z-10">
-                    <p className="text-[#908e99]">02</p>
-                    <p className="font-medium text-[#faf9ff]">Build on reputation</p>
+                    <p className="text-[color:var(--color-text-secondary)]">02</p>
+                    <p className="font-medium text-[color:var(--color-text-primary)]">Build on reputation</p>
                   </div>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
                     Those who worked with Capitol were never disappointed. We had to show the results.
                   </p>
                 </div>
 
-                <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[12px] border border-[#302f34] bg-[#161617]">
+                <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[var(--radius-component-card)] border border-[color:var(--color-border-dark)] bg-[color:var(--color-surface-primary)]">
                   <div className="absolute pointer-events-none" style={{ width: 545, height: 306, left: -158, top: "calc(50% - 78px)", transform: "translateY(-50%)" }}>
                     <div style={{ width: "100%", height: "100%", background: blobBlue }} />
                   </div>
                   <div className="font-['SF_Pro_Display',sans-serif] font-regular flex gap-[16px] items-start leading-[1.45] text-[length:var(--typography-display-title-smallest-font-size)] relative z-10">
-                    <p className="text-[#908e99]">03</p>
-                    <p className="font-medium text-[#faf9ff]">Shape accessible info</p>
+                    <p className="text-[color:var(--color-text-secondary)]">03</p>
+                    <p className="font-medium text-[color:var(--color-text-primary)]">Shape accessible info</p>
                   </div>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
                     Make the products easier to understand across audiences and industries.
                   </p>
                 </div>
@@ -271,56 +262,56 @@ export default function CasestudyCapitol() {
 
             <div className="flex flex-col gap-[79px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Brand positioning</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">50 browser tabs of window companies</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Brand positioning</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">50 browser tabs of window companies</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                   Capitol had an idea of what they wanted, but struggled to clearly define it. I studied companies they wanted to match and compete with, breaking down what resonated and how it could translate into their brand. One in particular clarified Capitol's direction and improved how we communicated it.
                 </p>
               </div>
-              <div className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]">
+              <div className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
                 <img src={imgFiftyBrowsers} alt="Brand positioning research" className="w-full h-full object-cover" />
               </div>
             </div>
 
             <div className="flex flex-col md:flex-row gap-[24px] items-stretch w-full">
 
-              <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[12px] border border-[#302f34] bg-[#161617]">
+              <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[var(--radius-component-card)] border border-[color:var(--color-border-dark)] bg-[color:var(--color-surface-primary)]">
                 <div className="absolute pointer-events-none" style={{ width: 545, height: 306, left: -62, top: "calc(50% - 98px)", transform: "translateY(-50%)" }}>
                   <div style={{ width: "100%", height: "100%", background: blobTop }} />
                 </div>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px] relative z-10">Client group 1</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[#faf9ff] text-[length:var(--typography-display-title-smallest-font-size)] relative z-10">Architects, Project managers</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px] relative z-10">Client group 1</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)] relative z-10">Architects, Project managers</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
                   Their focus was on specs and functionality; if the product worked for their specific project.
                 </p>
               </div>
 
-              <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[12px] border border-[#302f34] bg-[#161617]">
+              <div className="flex flex-1 flex-col gap-[16px] items-start min-w-0 overflow-clip p-[24px] relative rounded-[var(--radius-component-card)] border border-[color:var(--color-border-dark)] bg-[color:var(--color-surface-primary)]">
                 <div className="absolute pointer-events-none" style={{ width: 545, height: 306, left: -57, top: "calc(50% - 92px)", transform: "translateY(-50%)" }}>
                   <div style={{ width: "100%", height: "100%", background: blobBottom }} />
                 </div>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px] relative z-10">Client group 2</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[#faf9ff] text-[length:var(--typography-display-title-smallest-font-size)] relative z-10">Business and building owners</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px] relative z-10">Client group 2</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)] relative z-10">Business and building owners</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] relative z-10 max-w-[65ch]">
                   The focus was on benefits, both monetary and aesthetic, rather than technical details.
                 </p>
               </div>
 
             </div>
 
-            <div className="flex flex-col gap-[16px] items-start overflow-clip p-[24px] relative rounded-[8px] w-full border border-[#302f34]" style={{ background: "rgba(88,85,100,0.15)" }}>
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Capitol Operations</p>
-              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[#faf9ff] text-[length:var(--typography-display-title-smallest-font-size)]">
+            <div className="flex flex-col gap-[16px] items-start overflow-clip p-[24px] relative rounded-[8px] w-full border border-[color:var(--color-border-dark)]" style={{ background: "rgba(88,85,100,0.15)" }}>
+              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Capitol Operations</p>
+              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)]">
                 Capitol secures deals through word of mouth and a manila folder of papers
               </p>
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
+              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
                 While the website was originally the priority, print became the focus for the summer based on how the sales team actually operated and closed deals.
               </p>
             </div>
 
             <div className="flex flex-col gap-[42px] items-start w-full">
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Timeline</p>
-              <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]">
+              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Timeline</p>
+              <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
                 <img src={imgTimeline} alt="Project timeline" className="w-full h-full object-cover" />
               </div>
             </div>
@@ -329,66 +320,66 @@ export default function CasestudyCapitol() {
 
           <div id="cs-branding" className="flex flex-col gap-[75px] items-start w-full scroll-mt-[100px]">
 
-            <div className="w-full border-t border-[#302f34]" />
+            <div className="w-full border-t border-[color:var(--color-border-dark)]" />
 
             <div className="flex flex-col gap-[24px] items-center w-full">
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[16.5px] text-[#908e99] text-[12px] text-center tracking-[0.1px] uppercase">
+              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[16.5px] text-[color:var(--color-text-secondary)] text-[12px] text-center tracking-[0.1px] uppercase">
                 branding
               </p>
-              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[48px] text-[#faf9ff] text-[40px] text-center">
+              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[48px] text-[color:var(--color-text-primary)] text-[40px] text-center">
                 A renovation
               </p>
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[length:var(--typography-body-default-font-size)] text-center">
+              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] text-center">
                 But keeping the reno within the original frames
               </p>
             </div>
 
             <div className="flex flex-col gap-[24px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Lockup / Logo</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">A change in perspective</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Grounded and solid: no more lines or isometric angle. Custom kerning on the lockup text, plus a tagline version at Gail's request.</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Lockup / Logo</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">A change in perspective</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Grounded and solid: no more lines or isometric angle. Custom kerning on the lockup text, plus a tagline version at Gail's request.</p>
               </div>
-              <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]" style={{ aspectRatio: "3 / 2" }}>
+              <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                 <img src={imgLogo} alt="Brand document" className="w-full h-full object-cover" />
               </div>
             </div>
 
             <div
-              className="flex flex-col gap-[42px] items-start p-[24px] rounded-[8px] w-full border border-[#302f34]"
+              className="flex flex-col gap-[42px] items-start p-[24px] rounded-[8px] w-full border border-[color:var(--color-border-dark)]"
               style={{ background: "linear-gradient(to bottom, rgba(88,85,100,0.15) 0%, rgba(22,22,23,0.1) 50%)" }}
             >
               <div className="flex flex-col gap-[16px] items-start pb-[42px] w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Color Choices</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">86 the red</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">For a company centered around cooling and comfort, the red branding felt too inflammatory.</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Color Choices</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">86 the red</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">For a company centered around cooling and comfort, the red branding felt too inflammatory.</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]" style={{ aspectRatio: "3 / 2" }}>
+                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                   <img src={imgPrimaryColor} alt="Primary color choices" className="w-full h-full object-cover" />
                 </div>
               </div>
               <div className="flex flex-col gap-[16px] items-start pb-[42px] w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Secondary colors</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">Chosen to compliment glass, buildings, and sky</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Secondary colors</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">Chosen to compliment glass, buildings, and sky</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]" style={{ aspectRatio: "3 / 2" }}>
+                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                   <img src={imgSecondaryColor} alt="Secondary color choices" className="w-full h-full object-cover" />
                 </div>
               </div>
             </div>
 
             <div
-              className="flex flex-col gap-[24px] items-start p-[24px] rounded-[8px] w-full border border-[#302f34]"
+              className="flex flex-col gap-[24px] items-start p-[24px] rounded-[8px] w-full border border-[color:var(--color-border-dark)]"
               style={{ background: "linear-gradient(to bottom, rgba(88,85,100,0.15) 0%, rgba(22,22,23,0.1) 50%)" }}
             >
               <div className="flex flex-col gap-[16px] items-start w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Custom Icons</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">A few specific icons for Capitol</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Beyond providing a default icon set, IIn designed custom icons around the 8 product features that came up most in print.</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Custom Icons</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">A few specific icons for Capitol</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Beyond providing a default icon set, IIn designed custom icons around the 8 product features that came up most in print.</p>
               </div>
-              <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]" style={{ aspectRatio: "1920 / 277" }}>
+              <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "1920 / 277" }}>
                 <img src={imgIcons} alt="Capitol custom icons" className="w-full h-full object-cover" />
               </div>
             </div>
@@ -405,41 +396,41 @@ export default function CasestudyCapitol() {
 
             <div className="flex flex-col gap-[24px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">The Packet</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">A modular, stackable packet for on-the-go use</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">We narrowed down papers into 5 distinct pieces</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">The Packet</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">A modular, stackable packet for on-the-go use</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">We narrowed down papers into 5 distinct pieces</p>
               </div>
-              <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]" style={{ aspectRatio: "1920 / 735" }}>
+              <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "1920 / 735" }}>
                 <img src={imgPrintPacket} alt="The packet" className="w-full h-full object-cover" />
               </div>
             </div>
 
             <div
-              className="flex flex-col gap-[42px] items-start p-[24px] rounded-[8px] w-full border border-[#302f34]"
+              className="flex flex-col gap-[42px] items-start p-[24px] rounded-[8px] w-full border border-[color:var(--color-border-dark)]"
               style={{ background: "linear-gradient(to bottom, rgba(88,85,100,0.15) 0%, rgba(22,22,23,0.1) 50%)" }}
             >
 
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">The Brochure</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">The brochure was the biggest piece for Capitol</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Each page focuses on one thing to give a complete image of Capitol.</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">The Brochure</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">The brochure was the biggest piece for Capitol</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Each page focuses on one thing to give a complete image of Capitol.</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]" style={{ aspectRatio: "3 / 2" }}>
+                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                   <img src={imgBrochure} alt="The brochure" className="w-full h-full object-cover" />
                 </div>
               </div>
 
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">5.5x11</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">What we do for you</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">"Made for, built for, designed for" — everything to give context. Each page has its own structure, shaping around the photos.</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">5.5x11</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">What we do for you</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">"Made for, built for, designed for" — everything to give context. Each page has its own structure, shaping around the photos.</p>
                 </div>
                 <div className="flex flex-col items-start">
                   <div
                     className="relative flex gap-[4px] h-[48px] items-start p-[8px] rounded-[100px]"
-                    style={{ width: "220px", background: "rgba(88,85,100,0.2)", border: "1px solid #302f34" }}
+                    style={{ width: "220px", background: "rgba(88,85,100,0.2)", border: "1px solid var(--color-border-dark)" }}
                   >
                     <div
                       className="absolute top-[8px] h-[32px] w-[100px] rounded-[24px] pointer-events-none"
@@ -461,7 +452,7 @@ export default function CasestudyCapitol() {
                         <span
                           className="font-['SF_Pro_Display',sans-serif] font-regular text-[14px] leading-none whitespace-nowrap"
                           style={{
-                            color: templateTab === tab || hoveredTemplateTab === tab ? "#faf9ff" : "#908e99",
+                            color: templateTab === tab || hoveredTemplateTab === tab ? "var(--color-text-primary)" : "var(--color-text-secondary)",
                             transition: "color 150ms ease-out",
                           }}
                         >
@@ -480,7 +471,7 @@ export default function CasestudyCapitol() {
                     }}
                   />
                 </div>
-                <div className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]">
+                <div className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
                   <img
                     src={templateTab === 1 ? imgTemplate1 : imgTemplate2}
                     alt={`5.5x11 template ${templateTab}`}
@@ -492,45 +483,45 @@ export default function CasestudyCapitol() {
 
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Project Spotlights (8.5x11)</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">An in-depth paper focusing on projects similar to the client</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Jon from sales had already started the idea, I built it into a consistent template the whole team could use.</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Project Spotlights (8.5x11)</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">An in-depth paper focusing on projects similar to the client</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Jon from sales had already started the idea, I built it into a consistent template the whole team could use.</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]" style={{ aspectRatio: "3 / 2" }}>
+                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                   <img src={imgPages8x11} alt="8.5x11 project spotlight pages" className="w-full h-full object-cover" />
                 </div>
               </div>
 
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Post Cards (5 x 7)</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">Specific benefits and features</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">This also included company taglines like One Source, One Call, or Design, Manufacture, Install.</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Post Cards (5 x 7)</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">Specific benefits and features</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">This also included company taglines like One Source, One Call, or Design, Manufacture, Install.</p>
 
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]" style={{ aspectRatio: "1920 / 516" }}>
+                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "1920 / 516" }}>
                   <img src={imgPostCards} alt="5x7 post cards" className="w-full h-full object-cover" />
                 </div>
               </div>
 
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Post Cards (8.5 x 3.5)</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">A different layout with focused information</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Less focus on location, more on products</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Post Cards (8.5 x 3.5)</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">A different layout with focused information</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Less focus on location, more on products</p>
 
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]" style={{ aspectRatio: "3 / 2" }}>
+                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                   <img src={imgSlides35} alt="8.5x3.5 slides" className="w-full h-full object-cover" />
                 </div>
               </div>
 
               <div className="flex flex-col gap-[16px] items-start pb-[42px] w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">Business Cards and Mailers</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">All the information wrapped nicely</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Business Cards and Mailers</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">All the information wrapped nicely</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c]" style={{ aspectRatio: "3 / 2" }}>
+                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                   <img src={imgLetterhead} alt="Business cards and mailers" className="w-full h-full object-cover" />
                 </div>
               </div>
@@ -540,35 +531,35 @@ export default function CasestudyCapitol() {
 
           <div id="cs-website" className="flex flex-col gap-[75px] items-start w-full scroll-mt-[100px]">
 
-            <div className="w-full border-t border-[#302f34]" />
+            <div className="w-full border-t border-[color:var(--color-border-dark)]" />
 
             <div className="flex flex-col gap-[24px] items-center w-full">
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[16.5px] text-[#908e99] text-[12px] text-center tracking-[0.1px] uppercase">
+              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[16.5px] text-[color:var(--color-text-secondary)] text-[12px] text-center tracking-[0.1px] uppercase">
                 website
               </p>
-              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[48px] text-[#faf9ff] text-[40px] text-center">
+              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[48px] text-[color:var(--color-text-primary)] text-[40px] text-center">
                 Simple to replicate and templatize
               </p>
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#908e99] text-[length:var(--typography-body-default-font-size)] text-center">
+              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] text-center">
                 Designed to be super easy to develop and maintain
               </p>
             </div>
 
             <div
-              className="flex flex-col gap-[42px] items-start p-[24px] rounded-[8px] w-full border border-[#302f34]"
+              className="flex flex-col gap-[42px] items-start p-[24px] rounded-[8px] w-full border border-[color:var(--color-border-dark)]"
               style={{ background: "linear-gradient(to bottom, rgba(88,85,100,0.15) 0%, rgba(22,22,23,0.1) 50%)" }}
             >
               <div className="flex flex-col gap-[8px] items-start pb-[32px] w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[#faf9ff] text-[length:var(--typography-display-title-smallest-font-size)]">Website highlights and features</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">I simplified the experience and emphasized promotional offers and design benefits.</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.45] text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)]">Website highlights and features</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">I simplified the experience and emphasized promotional offers and design benefits.</p>
               </div>
 
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">1/3</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">Each category page has a comparison of products</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">1/3</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">Each category page has a comparison of products</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c] relative" style={{ aspectRatio: "1920 / 860" }}>
+                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)] relative" style={{ aspectRatio: "1920 / 860" }}>
                   <video ref={entranceVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={vidEntrance} />
                   <VideoControls videoRef={entranceVideoRef} />
                 </div>
@@ -576,11 +567,11 @@ export default function CasestudyCapitol() {
 
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">2/3</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">From 5 tabs and a few submenus to one clean navigation</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Now products and information is grouped in a simpler format!</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">2/3</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">From 5 tabs and a few submenus to one clean navigation</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Now products and information is grouped in a simpler format!</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c] relative" style={{ aspectRatio: "1920 / 860" }}>
+                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)] relative" style={{ aspectRatio: "1920 / 860" }}>
                   <video ref={navigationVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={vidNavigation} />
                   <VideoControls videoRef={navigationVideoRef} />
                 </div>
@@ -588,11 +579,11 @@ export default function CasestudyCapitol() {
 
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">3/3</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">Product Pages</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Now designed with images and quotes from projects where those products were used</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">3/3</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">Product Pages</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Now designed with images and quotes from projects where those products were used</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[#2c2c2c] relative" style={{ aspectRatio: "1920 / 860" }}>
+                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)] relative" style={{ aspectRatio: "1920 / 860" }}>
                   <video ref={productPageVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={vidProductPage} />
                   <VideoControls videoRef={productPageVideoRef} />
                 </div>
@@ -602,25 +593,25 @@ export default function CasestudyCapitol() {
           </div>
 
           <div id="cs-reflection" className="flex flex-col gap-[24px] items-start w-full scroll-mt-[100px]">
-            <div className="w-full border-t border-[#302f34]" />
+            <div className="w-full border-t border-[color:var(--color-border-dark)]" />
             <div className="flex flex-col gap-[16px] items-start w-full">
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[#908e99] text-[14px]">What I learned</p>
-              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[#faf9ff] text-[24px]">Working as the sole designer</p>
+              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">What I learned</p>
+              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">Working as the sole designer</p>
             </div>
 
-            <div className="flex gap-[16px] items-start p-[16px] rounded-[8px] w-full border border-[#302f34]" style={{ background: "rgba(219,189,254,0.05)" }}>
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[2.05] text-[#908e99] text-[14px] shrink-0">1</p>
+            <div className="flex gap-[16px] items-start p-[16px] rounded-[8px] w-full border border-[color:var(--color-border-dark)]" style={{ background: "rgba(219,189,254,0.05)" }}>
+              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[2.05] text-[color:var(--color-text-secondary)] text-[14px] shrink-0">1</p>
               <div className="flex flex-col gap-[8px] items-start flex-1 min-w-0">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Your design system is only as good as your ability to communicate it</p>
-                <p className="font-['Inter',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px] max-w-[65ch]">Designing templates and intuitive layouts that people could use, duplicate, and reuse was one of my favorite challenges, and communicating those challenges and choices clearly was so important!</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Your design system is only as good as your ability to communicate it</p>
+                <p className="font-['Inter',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px] max-w-[65ch]">Designing templates and intuitive layouts that people could use, duplicate, and reuse was one of my favorite challenges, and communicating those challenges and choices clearly was so important!</p>
               </div>
             </div>
 
-            <div className="flex gap-[16px] items-start p-[16px] rounded-[8px] w-full border border-[#302f34]" style={{ background: "rgba(219,189,254,0.05)" }}>
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[2.05] text-[#908e99] text-[14px] shrink-0">2</p>
+            <div className="flex gap-[16px] items-start p-[16px] rounded-[8px] w-full border border-[color:var(--color-border-dark)]" style={{ background: "rgba(219,189,254,0.05)" }}>
+              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[2.05] text-[color:var(--color-text-secondary)] text-[14px] shrink-0">2</p>
               <div className="flex flex-col gap-[8px] items-start flex-1 min-w-0">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Get feedback in moderation</p>
-                <p className="font-['Inter',sans-serif] font-regular leading-[1.65] text-[#b8b4c5] text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px] max-w-[65ch]">Some of the best designs came from feedback, but also there were times it was important to trust my gut. Luckily, my team trusted me and we made it work!</p>
+                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Get feedback in moderation</p>
+                <p className="font-['Inter',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] tracking-[-0.32px] max-w-[65ch]">Some of the best designs came from feedback, but also there were times it was important to trust my gut. Luckily, my team trusted me and we made it work!</p>
               </div>
             </div>
           </div>

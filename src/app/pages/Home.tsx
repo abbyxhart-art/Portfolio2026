@@ -1,51 +1,26 @@
 import { motion } from "@/lib/motion";
-import { useState, useEffect, useRef, useCallback, memo, type ReactNode, type CSSProperties } from "react";
+import { useState, useEffect, useRef, type ReactNode, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { useIsMobile } from "../components/ui/use-mobile";
 import icons from "../../assets/icons/icons.json";
 import { useNavigate } from "react-router";
-import ShortcutButton from "../components/ShortcutButton";
+import CursorTag, { CursorFollow, LinkPreview } from "../components/CursorTag";
+import { LocationTimeMark } from "../components/layout/CornerMarks";
 import ToggleIconButton from "../components/ToggleIconButton";
-import aixelsVideo from "../../assets/project/aixels/Aixels_1920x960_29.99fps.mp4";
-import gmVideo from "../../assets/project/gentlemonster/gentlemonster-cover-01.mp4";
-import figbuildVideo from "../../assets/project/figbuild/figbuild-cover-01.mp4";
-import capitolVideo from "../../assets/project/capitol/Demo_1920x960_V1.mp4";
+import aixelsVideo from "../../assets/project/aixels/SoundGrid_Match.mp4";
+import gmVideo from "../../assets/project/gentlemonster/flow-best-match.mp4";
+import figbuildVideo from "../../assets/project/figbuild/figbuild-cover.mp4";
 import texasIdVideo from "../../assets/project/texasid/texasid-cover-01.mp4";
 import gentlemonsterCover from "../../assets/project/gentlemonster/gentlemonster-cover.jpg";
-import capitolCover from "../../assets/project/capitol/captiol-cover.jpg";
 import figbuildCover from "../../assets/project/figbuild/figbuild-cover.jpg";
 import aixelsCover from "../../assets/project/aixels/aixels-cover.jpg";
 import texasIdCover from "../../assets/project/texasid/texid-cover.jpg";
+import abbyRibbon from "../../assets/icons/abby-ribbon.svg";
 
 import MobileCasestudyNav from "../components/layout/MobileCasestudyNav";
-import { NAV_TOP_REST } from "../navPosition";
+import { NAV_TOP_HOME, MASTHEAD_SPACE, MASTHEAD_TOP } from "../navPosition";
+import { INTRO_NAV_ANIMATION } from "../textReveal";
 
-// Fires `onComplete` once `first` then `second` are typed in order, anywhere
-// on the page — mirrors the keycap badges the shortcut buttons display.
-function useKeySequence(first: string, second: string, onComplete: () => void) {
-  const onCompleteRef = useRef(onComplete);
-  onCompleteRef.current = onComplete;
-
-  useEffect(() => {
-    let lastKey = "";
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const key = e.key.toLowerCase();
-      if (key === first.toLowerCase()) {
-        lastKey = first.toLowerCase();
-      } else if (key === second.toLowerCase() && lastKey === first.toLowerCase()) {
-        onCompleteRef.current();
-        lastKey = "";
-      } else {
-        lastKey = "";
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [first, second]);
-}
-
-
-
-type BrandIcon = { viewBox?: string; d?: string; background: string; transform?: string; letter?: string };
+type BrandIcon = { viewBox?: string; d?: string; background: string; fill?: string; transform?: string; letter?: string };
 
 type CardData = {
   title: string;
@@ -53,42 +28,35 @@ type CardData = {
   tag2: string;
   tag3?: string;
   description: string;
-  readTime: string;
-  path: string;
+  // No path = not clickable yet; no video/cover = placeholder media box.
+  path?: string;
   video?: string;
-  cover: string;
+  cover?: string;
 };
 
 
 const CARD_DATA: CardData[] = [
   {
-    title: "Gentle Monster",
+    title: "Gentle Monster Kiosk",
     tag1: "Kiosk Design",
     tag2: "UX Research",
-    description: "Reducing 15 minute decision paralysis to a 2 minute experience",
-    readTime: "5 min read",
+    description: "Reducing 15 minute decision paralysis to a 2 minute experience.",
     path: "/casestudy/gentle-monster",
     video: gmVideo,
     cover: gentlemonsterCover,
   },
   {
-    title: "Capitol",
-    tag1: "Product Design Co-op",
-    tag2: "Summer 2024",
-    tag3: "shipped",
-    description: "Calming brand chaos into consistency",
-    readTime: "4 min read",
-    path: "/casestudy/capitol-aluminum",
-    video: capitolVideo,
-    cover: capitolCover,
+    title: "Kandi",
+    tag1: "Magic Spells Studios",
+    tag2: "Producer",
+    description: "Producing and designing a full body 1v1 game based on rave culture.",
   },
   {
-    title: "FigBuild",
+    title: "FigBuild 2026",
     tag1: "Brand Activation",
     tag2: "Design Lead",
     tag3: "shipped",
-    description: "Building a playground for student expression",
-    readTime: "3 min read",
+    description: "A digital playground for students.",
     path: "/casestudy/figma-rit",
     video: figbuildVideo,
     cover: figbuildCover,
@@ -98,8 +66,7 @@ const CARD_DATA: CardData[] = [
     tag1: "Team Lead",
     tag2: "Designathon Winner",
     tag3: "shipped",
-    description: "Bringing 5 hours of fun to students",
-    readTime: "3 min read",
+    description: "Bringing 5 hours of fun to students.",
     path: "/casestudy/aixels",
     video: aixelsVideo,
     cover: aixelsCover,
@@ -108,8 +75,7 @@ const CARD_DATA: CardData[] = [
     title: "Texas Mobile",
     tag1: "Product Design",
     tag2: "2024",
-    description: "Replacing fragmented tools into one responsive interface",
-    readTime: "4 min read",
+    description: "Replacing fragmented tools into one responsive interface.",
     path: "/casestudy/texas-mobile",
     video: texasIdVideo,
     cover: texasIdCover,
@@ -131,7 +97,7 @@ function CardIconTile({ size, radius, brandIcon }: { size: number; radius: numbe
           </span>
         ) : brandIcon.d ? (
           <svg width="60%" height="60%" viewBox={brandIcon.viewBox} xmlns="http://www.w3.org/2000/svg">
-            <path d={brandIcon.d} fill="#fff" transform={brandIcon.transform} />
+            <path d={brandIcon.d} fill={brandIcon.fill ?? "#fff"} transform={brandIcon.transform} />
           </svg>
         ) : null
       ) : (
@@ -144,22 +110,22 @@ function CardIconTile({ size, radius, brandIcon }: { size: number; radius: numbe
 }
 
 // Mobile case-study card (Figma: Casestudy Image, 5894:3494): media fills
-// the whole MOBILE_CARD_ASPECT_RATIO card, with the content (icon + title,
+// the whole card (its mediaAspectRatio, else CARD_ASPECT_RATIO), with the content (icon + title,
 // description) laid over its bottom edge. The content block itself carries
 // the black fade — at least MOBILE_CARD_FADE_HEIGHT tall, text pinned to its
 // bottom — so no separate fade layer is needed. The Figma icon slot is a
 // plain #4A4A4A square; projects with a mark show it there instead.
 const MOBILE_CARD_FADE_HEIGHT = 200;
-// Figma (Content, 5894:3571): 16px sides, 24px bottom, nothing on top —
+// 16px sides and bottom, matching the icon-to-title gap; nothing on top —
 // the fade's own min height supplies the space above the text.
-const MOBILE_CARD_PADDING = "0 16px 24px";
+const MOBILE_CARD_PADDING = "0 16px 16px";
 const MOBILE_CARD_ICON_SIZE = 32;
 const MOBILE_CARD_ICON_RADIUS = 8;
 const MOBILE_CARD_TITLE_GAP = 16;
 // Looser than Figma's 1.7 for easier reading at phone size.
 const MOBILE_CARD_BODY_LINE_HEIGHT = 1.8;
 
-function MobileCasestudyCard({ video, cover, title, description, showFigmaLogo, brandIcon, onSelect }: { video?: string; cover?: string; title: string; description?: string; showFigmaLogo?: boolean; brandIcon?: BrandIcon; onSelect?: () => void }) {
+function MobileCasestudyCard({ video, cover, title, description, showFigmaLogo, brandIcon, mediaAspectRatio, onSelect }: { video?: string; cover?: string; title: string; description?: string; showFigmaLogo?: boolean; brandIcon?: BrandIcon; mediaAspectRatio?: string; onSelect?: () => void }) {
   const mediaStyle: CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" };
   return (
     <div
@@ -167,12 +133,12 @@ function MobileCasestudyCard({ video, cover, title, description, showFigmaLogo, 
       style={{
         position: "relative",
         width: "100%",
-        aspectRatio: MOBILE_CARD_ASPECT_RATIO,
+        aspectRatio: mediaAspectRatio ?? CARD_ASPECT_RATIO,
         backgroundColor: "#35353b",
-        borderRadius: 12,
+        borderRadius: CARD_MEDIA_RADIUS,
         overflow: "hidden",
         cursor: onSelect ? "pointer" : "default",
-        fontFamily: "'SF Pro Display', sans-serif",
+        fontFamily: "var(--text-font\\/default)",
       }}
     >
       {video ? (
@@ -202,167 +168,27 @@ function MobileCasestudyCard({ video, cover, title, description, showFigmaLogo, 
           ) : (
             <div style={{ width: MOBILE_CARD_ICON_SIZE, height: MOBILE_CARD_ICON_SIZE, borderRadius: MOBILE_CARD_ICON_RADIUS, background: "#4A4A4A", flexShrink: 0 }} />
           )}
-          <p style={{ margin: 0, fontSize: 16, lineHeight: 1, color: "var(--color-text-primary)", whiteSpace: "nowrap" }}>{title}</p>
+          <p style={{ margin: 0, fontSize: "var(--typography-body-default-font-size)", lineHeight: 1, color: "var(--color-text-primary)", whiteSpace: "nowrap" }}>{title}</p>
         </div>
         {description && (
-          <p style={{ margin: 0, fontSize: 16, lineHeight: MOBILE_CARD_BODY_LINE_HEIGHT, color: "rgba(252,251,255,0.6)" }}>{description}</p>
+          <p style={{ margin: 0, fontSize: "var(--typography-body-default-font-size)", lineHeight: MOBILE_CARD_BODY_LINE_HEIGHT, color: "rgba(252,251,255,0.6)" }}>{description}</p>
         )}
       </div>
     </div>
   );
 }
 
-// Shared "title lives inside the card" header, reused by both StyledCard's
-// hero card and every EditorialGridTile so the treatment is identical
-// everywhere. `showFigmaLogo` swaps the empty reserved-slot placeholder for
-// a fixed 48x48 tile with the brand mark.
-function CardTitleBlock({ title, description, readTime, hovered, showFigmaLogo = false, brandIcon }: { title: string; description?: string; readTime?: string; hovered?: boolean; showFigmaLogo?: boolean; brandIcon?: BrandIcon }) {
-  const secondaryTextColor = "rgba(252, 251, 255, 0.55)"; // --color-text-primary at 55%, shared by description and read-time
-  return (
-    <div style={{ position: "absolute", top: 16, left: 16, right: 16, display: "flex", flexDirection: "column", gap: 6 }}>
-      {/* Figma-tile cards render read-time as a separate line below (so the
-          tile centers against just title+description); non-figma cards keep
-          it in this row so their placeholder tile stretches to match. */}
-      <div style={{ display: "flex", alignItems: showFigmaLogo ? "center" : "stretch", gap: 16 }}>
-        {showFigmaLogo ? (
-          <CardIconTile size={48} radius={8} brandIcon={brandIcon} />
-        ) : (
-          /* Reserved slot for a future per-project mark, not wired up yet. */
-          <div style={{ aspectRatio: "1 / 1", borderRadius: 8, background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.16)", flexShrink: 0 }} />
-        )}
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 4, minWidth: 0, maxWidth: "min(480px, 100%)" }}>
-          <p style={{ margin: 0, color: "#fff", fontSize: "var(--typography-body-default-font-size)", fontWeight: "var(--typography-body-default-font-weight)", lineHeight: 1.4 }}>{title}</p>
-          {description && (
-            <p style={{ margin: 0, color: secondaryTextColor, fontSize: "var(--typography-body-default-font-size)", fontWeight: 400, lineHeight: 1.4 }}>
-              {description}
-            </p>
-          )}
-          {!showFigmaLogo && readTime && (
-            <motion.p
-              animate={hovered ? "visible" : "hidden"}
-              initial="hidden"
-              variants={{ visible: { transition: { staggerChildren: 0.03 } }, hidden: {} }}
-              style={{ margin: 0, color: secondaryTextColor, fontSize: 12, fontWeight: 400, lineHeight: 1.4, whiteSpace: "nowrap" }}
-            >
-              {readTime.split("").map((char, i) => (
-                <motion.span
-                  key={i}
-                  variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.075, ease: "easeIn" } } }}
-                  style={{ display: "inline-block" }}
-                >
-                  {char === " " ? " " : char}
-                </motion.span>
-              ))}
-            </motion.p>
-          )}
-        </div>
-      </div>
-      {/* marginLeft matches the tile's 48px width + 16px gap above, so this
-          still lands flush under title/description's left edge. */}
-      {showFigmaLogo && readTime && (
-        <motion.p
-          animate={hovered ? "visible" : "hidden"}
-          initial="hidden"
-          variants={{ visible: { transition: { staggerChildren: 0.03 } }, hidden: {} }}
-          style={{ margin: 0, marginLeft: 64, color: secondaryTextColor, fontSize: 12, fontWeight: 400, lineHeight: 1.4, whiteSpace: "nowrap" }}
-        >
-          {readTime.split("").map((char, i) => (
-            <motion.span
-              key={i}
-              variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { duration: 0.075, ease: "easeIn" } } }}
-              style={{ display: "inline-block" }}
-            >
-              {char === " " ? " " : char}
-            </motion.span>
-          ))}
-        </motion.p>
-      )}
-    </div>
-  );
-}
+// Desktop case-study card (Figma: Home Navigation — Static, 5979:4063):
+// media on top with the caption below it — "title / tag" row, then the
+// description at 50% — rather than laid over the media. On mobile it
+// renders as a MobileCasestudyCard instead.
+const CARD_MEDIA_RADIUS = "var(--radius-component-card)";
+const CARD_CAPTION_GAP = 16;
+const CARD_CAPTION_ROW_GAP = 8; // Figma 6138:3152 "Titles": title row to description
 
-// Only ever used for CARD_DATA[0] (Gentle Monster), as row 1's standalone
-// full-width hero card. On mobile it renders as a MobileCasestudyCard like
-// every other case-study card.
-function StyledCard({ initialHovered = false, onInitialLeave, data, isMobile = false, showFigmaLogo, brandIcon }: { initialHovered?: boolean; onInitialLeave?: () => void; data: CardData; isMobile?: boolean; showFigmaLogo?: boolean; brandIcon?: BrandIcon }) {
-  const [hovered, setHovered] = useState(initialHovered);
-  const initialHoverActive = useRef(initialHovered);
-  const navigate = useNavigate();
-  if (isMobile) {
-    return (
-      <MobileCasestudyCard
-        video={data.video}
-        cover={data.cover}
-        title={data.title}
-        description={data.description}
-        showFigmaLogo={showFigmaLogo}
-        brandIcon={brandIcon}
-        onSelect={() => navigate(data.path)}
-      />
-    );
-  }
-  const height = HERO_ROW_HEIGHT;
-  return (
-    <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => {
-        setHovered(false);
-        if (initialHoverActive.current) {
-          initialHoverActive.current = false;
-          onInitialLeave?.();
-        }
-      }}
-      onClick={() => navigate(data.path)}
-      style={{
-        position: "relative",
-        width: "100%",
-        height,
-        borderRadius: "var(--radius-component-card)",
-        overflow: "hidden",
-        cursor: "pointer",
-        backgroundColor: "#35353b",
-        fontFamily: "'SF Pro Display', sans-serif",
-      }}
-    >
-      {data.video && (
-        <video
-          src={data.video}
-          autoPlay
-          loop
-          muted
-          playsInline
-          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-        />
-      )}
-      <CardTitleBlock title={data.title} description={data.description} readTime={data.readTime} hovered={hovered} showFigmaLogo={showFigmaLogo} brandIcon={brandIcon} />
-    </div>
-  );
-}
-
-const GRID_GUTTER = 16;
-
-// Row 1 (Gentle Monster) matches row 2/3's own height: derives that height
-// from the full-width row's own content width (viewport minus side padding
-// and gutters) rather than hardcoding a value that could drift out of sync.
-const HERO_ROW_HEIGHT = `calc((100vw - ${24 * 2 + GRID_GUTTER * 2}px) * 4 / 9)`;
-
-// Every 1/3-width cell in rows 2/3 is a 300x400 (3:4) box. The 2/3-width
-// cell (Capitol) gets no aspect-ratio of its own — left to CSS Grid's
-// default `align-items: stretch` to match the 1/3 cells' height exactly at
-// any viewport width, rather than baking in GRID_GUTTER's exact px value.
-const GRID_CELL_ASPECT_RATIO = "3 / 4";
-
-// Mobile's single column gives every case-study card's media (hero included)
-// this one shared box, cover-cropped into it, so they all match in width and
-// height. Change this to resize every mobile card's image at once.
-const MOBILE_CARD_ASPECT_RATIO = "3 / 4";
-
-// A bare image/video block (no card padding/hover-expand frame, unlike
-// StyledCard) reused for every cell in the rows-2/3 grid. `video`/`cover`/
-// `onSelect` are optional so this also renders Row 3's blank placeholder
-// cells.
-function EditorialGridTile({ video, cover, title, description, readTime, aspectRatio, isMobile, onSelect, showFigmaLogo, brandIcon }: { video?: string; cover?: string; title: string; description?: string; readTime?: string; aspectRatio?: string; isMobile?: boolean; onSelect?: () => void; showFigmaLogo?: boolean; brandIcon?: BrandIcon }) {
-  const [hovered, setHovered] = useState(false);
+// Desktop media is cover-cropped into the shared CARD_ASPECT_RATIO box, or
+// `mediaAspectRatio`, which overrides the shared crop for one card.
+function CasestudyCard({ video, cover, title, tag, description, isMobile, showFigmaLogo, brandIcon, mediaAspectRatio, onSelect }: { video?: string; cover?: string; title: string; tag?: string; description?: string; isMobile?: boolean; showFigmaLogo?: boolean; brandIcon?: BrandIcon; mediaAspectRatio?: string; onSelect?: () => void }) {
   if (isMobile) {
     return (
       <MobileCasestudyCard
@@ -372,811 +198,417 @@ function EditorialGridTile({ video, cover, title, description, readTime, aspectR
         description={description}
         showFigmaLogo={showFigmaLogo}
         brandIcon={brandIcon}
+        mediaAspectRatio={mediaAspectRatio}
         onSelect={onSelect}
       />
     );
   }
-  const mediaStyle = { position: "absolute" as const, inset: 0, width: "100%", height: "100%", objectFit: "cover" as const, display: "block" };
-  return (
+  const mediaStyle: CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" };
+  const card = (
     <div
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
       onClick={onSelect}
       style={{
-        position: "relative",
-        width: "100%",
-        // Capitol (no aspectRatio) relies on the grid stretching its
-        // wrapper to the row's height, but this div's content is entirely
-        // absolutely-positioned — without height:100% it has no intrinsic
-        // size and collapses even inside a correctly-stretched wrapper.
-        height: !aspectRatio ? "100%" : undefined,
-        aspectRatio,
-        backgroundColor: "#35353b",
-        borderRadius: "var(--radius-component-card)",
-        overflow: "hidden",
+        display: "flex",
+        flexDirection: "column",
+        gap: CARD_CAPTION_GAP,
         cursor: onSelect ? "pointer" : "default",
+        fontFamily: "var(--text-font\\/default)",
+        fontSize: "var(--typography-body-default-font-size)",
       }}
     >
-      {video ? (
-        <video src={video} autoPlay loop muted playsInline style={mediaStyle} />
-      ) : (
-        cover && <img src={cover} alt={title} style={mediaStyle} />
-      )}
-      <CardTitleBlock title={title} description={description} readTime={readTime} hovered={hovered} showFigmaLogo={showFigmaLogo} brandIcon={brandIcon} />
+      <div style={{ position: "relative", width: "100%", aspectRatio: mediaAspectRatio ?? CARD_ASPECT_RATIO, borderRadius: CARD_MEDIA_RADIUS, overflow: "hidden", backgroundColor: "#35353b" }}>
+        {video ? (
+          <video src={video} autoPlay loop muted playsInline style={mediaStyle} />
+        ) : (
+          cover && <img src={cover} alt={title} style={mediaStyle} />
+        )}
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: CARD_CAPTION_ROW_GAP }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}>
+          <p style={{ margin: 0, fontWeight: 500, lineHeight: 1.75, color: "var(--color-text-primary)" }}>{title}</p>
+          {tag && (
+            <>
+              <p style={{ margin: 0, lineHeight: 1, color: "var(--color-text-light)" }}>/</p>
+              <p style={{ margin: 0, lineHeight: 1.6, color: "var(--color-text-secondary)" }}>{tag}</p>
+            </>
+          )}
+        </div>
+        {description && <p style={{ margin: 0, lineHeight: 1, color: "#fff", opacity: 0.5 }}>{description}</p>}
+      </div>
     </div>
   );
+  // Clickable cards get the "open" cursor tag; placeholders stay plain.
+  return onSelect ? <CursorTag label="open" style={{ display: "block" }}>{card}</CursorTag> : card;
 }
 
-// Hardcoded rather than var(...) since framer-motion can't interpolate raw
-// custom-property references. Site is dark-only right now; keep in sync
-// with tokens.css's dark values if that ever changes.
-const BAR_COLOR_LOADING = "#FAF9FF"; // --color-text-primary, dark
-const BAR_COLOR_FADE = "rgba(46,45,50,0.9)"; // --color-surface-layer1, dark
+// One theoretical desktop grid shared by the masthead and the case-study
+// cards: 12 columns, 16px gutters, GRID_SIDE_PAD on each side. Cards span
+// 8 or 4 columns; masthead blocks start on its column lines.
+const GRID_COLUMNS = 12;
+const GRID_GUTTER = 16;
+const GRID_SIDE_PAD = 24;
+const gridTemplate = `repeat(${GRID_COLUMNS}, 1fr)`;
+// Mobile's single column keeps its own tighter gap between cards.
+const MOBILE_CARD_GAP = 16;
 
+// Default box every case-study card's media is cover-cropped into, on
+// desktop and mobile alike, unless a card sets its own mediaAspectRatio.
+const CARD_ASPECT_RATIO = "3 / 4";
+
+// Mobile masthead's expand/collapse ease.
+const CARD_REVEAL_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
+
+// FigBuild's full-width hero media box on desktop (width:height).
+const HERO_ASPECT_RATIO = "3 / 2";
+
+// The loading bar stays this one gray the whole time — the same fill as the
+// card's media box, so bar and card read as one surface through the unfold.
+const BAR_COLOR = "#35353b";
+// As the unfold begins, the card's front face fades in over this, then the
+// bar fades out over the same span, BAR_HANDOFF_OVERLAP in — the card is
+// already solid underneath before the bar's edge goes, so neither shows
+// through the other.
+const BAR_HANDOFF_DURATION = 0.3;
+const BAR_HANDOFF_OVERLAP = 0.15;
 // A flat (zero-thickness) plane rotated to near-90° under CSS perspective
 // foreshortens unevenly into a tapered trapezoid, not a clean rectangle.
 // Giving the card a real box thickness sidesteps that — the loading "bar"
 // is a separate face, pre-rotated 90° in local space, viewed dead-on when
 // closed instead of at a raking angle.
 const CARD_EDGE_THICKNESS = 4;
+// How long the loading bar holds its flat-growth phase before it starts
+// flipping open (see RevealCard's rotateX delay below).
+const BAR_FLAT_DURATION = 0.7;
+// The unfold's duration: eases in gently, then spends most of its time
+// settling (CARD_FLIP_EASE's long tail) rather than snapping flat.
+const CARD_REVEAL_DURATION = 1.4;
+const CARD_FLIP_EASE: [number, number, number, number] = [0.5, 0, 0.08, 1];
+// The bar's growth: a soft start and a long, gliding finish.
+const BAR_GROW_EASE: [number, number, number, number] = [0.45, 0, 0.12, 1];
 
-// How long the card's loading bar holds its flat-growth phase before it
-// starts flipping open (see RevealCard's rotateX delay below).
-const BAR_FLAT_DURATION = 0.4;
-// The reveal (rotateX unfold) duration — name plate/subtext/LinkedIn fade in
-// over this same span, landing together with the reveal's own end.
-const CARD_REVEAL_DURATION = 1.2;
-// Mirrors MainNavigation.tsx's own BALL_EXPAND_DURATION — kept in sync by
-// hand. Times Masthead's Introduction start off the nav morph, not the card.
-const NAV_BALL_EXPAND_DURATION = 0.5;
-const CARD_REVEAL_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
-// How far before the intro card's unfold ends the mobile nav pill starts
-// its own fade/rise (see MobileMainNav's PILL_REVEAL_*).
-const MOBILE_NAV_REVEAL_LEAD = 0.2;
+// A thin 3D box with two faces sharing one rotateX timeline: an edge face
+// (the bar) and the real card content as the front face — the same box seen
+// from a different side, not a handoff between two elements.
+//
+// Performance: everything here runs on the browser's compositor (WAAPI), not
+// the main thread, so the bar stays smooth while the rest of the intro (nav
+// letter reveal, other cards, video start-up, route chunks) is busy.
+//   • scaleX and rotateX are animated as two full `transform` strings on two
+//     nested layers. Motion only hardware-accelerates `transform`/`opacity`;
+//     individual keys like scaleX/rotateX would run per-frame in JS.
+//     Nesting keeps them independent (each its own duration/delay) and is
+//     the same math as one "scaleX() rotateX()" with a shared top-left
+//     origin; preserve-3d on both keeps the wrapper's perspective.
+//   • The face handoff is scheduled up front with delays when `start` flips,
+//     instead of waiting on a JS timer, so it can't drift from the flip.
+//   • will-change promotes the layers before the first frame, so there's no
+//     layer-creation hitch when the bar starts.
+const BAR_SCALE_HIDDEN = "scaleX(0)";
+const BAR_SCALE_SHOWN = "scaleX(1)";
+const CARD_TILT_CLOSED = "rotateX(-89.5deg)";
+const CARD_TILT_OPEN = "rotateX(0deg)";
 
-// Each card is a thin 3D box with two faces sharing one rotateX timeline: an
-// edge face (the bar) and the real card content as the front face. Only one
-// is ever visible, as a function of the same shared rotation — the bar isn't
-// handing off to the card, it's the same box seen from a different side.
-function RevealCard({ start, revealed, children }: { start: boolean; revealed: boolean; children: ReactNode }) {
+function RevealCard({ start, children }: { start: boolean; children: ReactNode }) {
   return (
-    <div style={{ perspective: "1200px", perspectiveOrigin: "0% 0%" }}>
-      {/* scaleX and rotateX are each ONE continuous tween, not a phase
-          machine re-triggering partway through — a restart there read as
-          "loading bar, [snap], card" instead of one motion. rotateX's
-          `delay` holds it flat for the bar's growth before easing open. */}
+    <div style={{ perspective: "1800px", perspectiveOrigin: "0% 0%" }}>
+      {/* Bar growth: one continuous scaleX tween. */}
       <motion.div
-        initial={{ scaleX: 0, rotateX: -89.5 }}
-        animate={{ scaleX: start ? 1 : 0, rotateX: start ? 0 : -89.5 }}
-        transition={{
-          scaleX: { duration: BAR_FLAT_DURATION + CARD_REVEAL_DURATION, ease: [0.4, 0, 0.2, 1] },
-          rotateX: { duration: CARD_REVEAL_DURATION, delay: start ? BAR_FLAT_DURATION : 0, ease: CARD_REVEAL_EASE },
-        }}
-        style={{ position: "relative", transformStyle: "preserve-3d", transformOrigin: "top left" }}
+        initial={{ transform: BAR_SCALE_HIDDEN }}
+        animate={{ transform: start ? BAR_SCALE_SHOWN : BAR_SCALE_HIDDEN }}
+        transition={{ duration: BAR_FLAT_DURATION + CARD_REVEAL_DURATION, ease: BAR_GROW_EASE }}
+        style={{ transformStyle: "preserve-3d", transformOrigin: "top left", willChange: "transform" }}
       >
-        {/* Front face. Hidden via opacity rather than backface-visibility:
-            at rotateX -89.5 it hasn't crossed the 90° cull cutoff, so left
-            alone it would render as the same tapered sliver the edge face
-            exists to avoid, doubled up underneath it. */}
+        {/* Unfold: one rotateX tween, held flat (delay) for the bar's growth. */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: revealed ? 1 : 0 }}
-          transition={{ duration: 1.2, delay: revealed ? 0.4 : 0, ease: [0.33, 0, 0, 1] }}
-          style={{ transform: `translateZ(${CARD_EDGE_THICKNESS / 2}px)`, backfaceVisibility: "hidden" }}
+          initial={{ transform: CARD_TILT_CLOSED }}
+          animate={{ transform: start ? CARD_TILT_OPEN : CARD_TILT_CLOSED }}
+          transition={{ duration: CARD_REVEAL_DURATION, delay: start ? BAR_FLAT_DURATION : 0, ease: CARD_FLIP_EASE }}
+          style={{ position: "relative", transformStyle: "preserve-3d", transformOrigin: "top left", willChange: "transform" }}
         >
-          {children}
+          {/* Front face, hidden via opacity: at rotateX -89.5 it hasn't crossed
+              the 90° cull cutoff and would otherwise show as a tapered sliver.
+              Fades in as the unfold begins. */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: start ? 1 : 0 }}
+            transition={{ duration: BAR_HANDOFF_DURATION, delay: start ? BAR_FLAT_DURATION : 0, ease: "easeOut" }}
+            style={{ transform: `translateZ(${CARD_EDGE_THICKNESS / 2}px)`, backfaceVisibility: "hidden" }}
+          >
+            {children}
+          </motion.div>
+          {/* Edge face (the bar) — pre-rotated 90° so the group's rotation
+              cancels it out while closed; fades BAR_HANDOFF_OVERLAP after the
+              front face starts, once the card is solid underneath. */}
+          <motion.div
+            initial={{ opacity: 1 }}
+            animate={{ opacity: start ? 0 : 1 }}
+            transition={{ duration: BAR_HANDOFF_DURATION, delay: start ? BAR_FLAT_DURATION + BAR_HANDOFF_OVERLAP : 0, ease: "easeOut" }}
+            style={{
+              backgroundColor: BAR_COLOR,
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              height: CARD_EDGE_THICKNESS,
+              borderRadius: "var(--radius-component-card)",
+              transform: `rotateX(90deg) translateZ(${CARD_EDGE_THICKNESS / 2}px)`,
+              backfaceVisibility: "hidden",
+            }}
+          />
         </motion.div>
-
-        {/* Edge face — pre-rotated 90° in local space so the group's own
-            rotation cancels it out while closed. Fades white -> gray timed
-            to land exactly as BAR_FLAT_DURATION ends, not mid-rotation. */}
-        <motion.div
-          initial={{ backgroundColor: BAR_COLOR_LOADING }}
-          animate={{ backgroundColor: start ? BAR_COLOR_FADE : BAR_COLOR_LOADING }}
-          transition={{ backgroundColor: { duration: 0.2, delay: start ? BAR_FLAT_DURATION - 0.2 : 0, ease: "easeOut" } }}
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            height: CARD_EDGE_THICKNESS,
-            borderRadius: "var(--radius-component-card)",
-            transform: `rotateX(90deg) translateZ(${CARD_EDGE_THICKNESS / 2}px)`,
-            backfaceVisibility: "hidden",
-          }}
-        />
       </motion.div>
     </div>
   );
 }
 
-function IntroCard({ data, isMobile, start, onReveal }: { data: CardData; isMobile: boolean; start: boolean; onReveal: () => void }) {
-  const [staysHovered, setStaysHovered] = useState(true);
-  // True once the unfold (rotateX) actually begins, BAR_FLAT_DURATION after
-  // `start`. Driven by a timer rather than onAnimationComplete since the
-  // scaleX/rotateX track (RevealCard) is one uninterrupted tween with no JS
-  // callback at that internal crossover.
-  const [revealed, setRevealed] = useState(false);
-
+// Loading bar, then unfold. onReveal (which drives the rest of the page's
+// timing) fires BAR_FLAT_DURATION after `start`, as the unfold begins. The
+// callback is read through a ref so a new function each render doesn't
+// re-run anything.
+function IntroCard({ start, onReveal, children }: { start: boolean; onReveal?: () => void; children: ReactNode }) {
+  const onRevealRef = useRef(onReveal);
+  onRevealRef.current = onReveal;
   useEffect(() => {
     if (!start) return;
-    const t = setTimeout(() => setRevealed(true), BAR_FLAT_DURATION * 1000);
+    const t = setTimeout(() => onRevealRef.current?.(), BAR_FLAT_DURATION * 1000);
     return () => clearTimeout(t);
   }, [start]);
-
-  useEffect(() => {
-    if (revealed) onReveal();
-  }, [revealed, onReveal]);
-
-  return (
-    <div style={{ position: "relative", width: "100%" }}>
-      <RevealCard start={start} revealed={revealed}>
-        <StyledCard
-          initialHovered={staysHovered}
-          onInitialLeave={() => setStaysHovered(false)}
-          data={data}
-          isMobile={isMobile}
-          showFigmaLogo
-          brandIcon={{ viewBox: icons.brands.gentlemonster.viewBox, d: icons.brands.gentlemonster.paths[0].d, background: "var(--color-surface-primary)" }}
-        />
-      </RevealCard>
-    </div>
-  );
+  return <RevealCard start={start}>{children}</RevealCard>;
 }
 
-function SocialIcon({ icon, viewBox }: { icon: { viewBox: string; paths: { d: string }[] }; viewBox?: string }) {
-  return (
-    <svg width="100%" height="100%" viewBox={viewBox ?? icon.viewBox} fill="none" xmlns="http://www.w3.org/2000/svg">
-      {icon.paths.map((p, i) => (
-        <path key={i} d={p.d} fill="currentColor" />
-      ))}
-    </svg>
-  );
+// Desktop intro choreography: one sequence rather than separate animations
+// handed off one after another. Each beat's start time is placed along an
+// ease-in-out curve spanning INTRO_SPAN — beats start sparsely, crowd
+// together through the middle, then thin out again — so the page arriving
+// as a whole accelerates in and settles out like a single eased motion.
+// Every beat's own animation is longer than the gap to the next, so they
+// always overlap and nothing waits on anything else to finish.
+// The nav only takes a beat when it animates in (INTRO_NAV_ANIMATION);
+// otherwise the sequence opens on the text. The masthead fades up on the
+// "text" beat, FigBuild on "leftCard", the rest on "restCards".
+// "shortcut" and "rightCard" no longer drive anything but keep their slots
+// so the beats' timing is unchanged.
+const ALL_INTRO_BEATS = ["nav", "text", "shortcut", "leftCard", "rightCard", "restCards"] as const;
+type IntroBeat = (typeof ALL_INTRO_BEATS)[number];
+const INTRO_BEATS: readonly IntroBeat[] = INTRO_NAV_ANIMATION
+  ? ALL_INTRO_BEATS
+  : ALL_INTRO_BEATS.filter(beat => beat !== "nav" && beat !== "shortcut");
+const INTRO_SPAN = 1.6;
+function introBeatAt(beat: IntroBeat) {
+  const index = INTRO_BEATS.indexOf(beat);
+  if (index < 0) return 0;
+  const progress = index / (INTRO_BEATS.length - 1);
+  // Inverse of easeInOutSine: the time at which that share of the beats
+  // has started.
+  return (INTRO_SPAN * Math.acos(1 - 2 * progress)) / Math.PI;
 }
+// How far before the FigBuild card's fade-in ends the mobile nav pill
+// starts its own fade/rise (see MobileMainNav's PILL_REVEAL_*).
+const MOBILE_NAV_REVEAL_LEAD = 0.2;
+// Mobile cards' plain fade; the rest follow FigBuild's by this delay.
+const MOBILE_CARD_FADE_DURATION = 0.6;
+const MOBILE_REST_CARDS_DELAY = 0.5;
 
-// Masthead lands MASTHEAD_TOP below the viewport's top edge — equal to
-// NAV_TOP_REST so its text's top line lands flush with the nav pill's own
-// top edge, rather than matching its baseline.
-const MASTHEAD_TOP = NAV_TOP_REST;
+// Desktop layout (Figma: Home Navigation, 6113:1878). Everything below the
+// nav sits in grid columns 3–10 as one stack: the masthead, then a
+// two-column masonry of 4-column cards (FigBuild opens the right column).
+// The stack's top is level with the nav's (fixed at NAV_TOP_HOME in
+// columns 1–2).
+const LAYOUT_GAP = 36;
+const DESKTOP_CONTENT_COLUMNS = "3 / span 8";
 
-// Every section's 2nd row starts exactly MASTHEAD_ROW below that section's
-// own top — each row 1 sits in its own fixed-height slot (row1Style, below)
-// instead of a gap computed from content. Sized to the tallest thing any
-// section puts in that slot — Introduction's name line — via the
-// type scale itself, rather than a flat px guess that could fall short.
-const MASTHEAD_ROW = "calc(var(--typography-body-default-font-size) * var(--typography-body-default-line-height) * 2)";
-// Pre-measurement estimate of the masthead's own content height, used only
-// as the intro card's marginTop for the very first paint, before Masthead's
-// ResizeObserver (onContentHeight) reports the real, viewport-dependent
-// height.
-const MASTHEAD_CONTENT_HEIGHT = 140;
-const MASTHEAD_BOTTOM_PAD = 24;
-// Masthead grid's side padding — same as the card grid below.
-const GRID_SIDE_PAD = 24;
-// Space between Experience and the Next year block when it stacks below.
-const NEXTYEAR_STACKED_GAP = 24;
+// Masthead (Figma 6192:3870): the Abby ribbon, then "Abby Hart" and the
+// bio below it — gap/text apart — then the "This year / Open to roles!"
+// details row a section gap below.
+const MASTHEAD_RIBBON_SIZE = 24;
+const MASTHEAD_RIBBON_TO_NAME_GAP = 16; // Figma gap/text
+const MASTHEAD_NAME_GAP = 8; // Figma gap/extra-small
+const MASTHEAD_BIO_WIDTH = 402;
+const MASTHEAD_NAME_TO_DETAILS_GAP = "var(--gap-section)";
+// Open space above and below the masthead: nav pill (44px tall, fixed at
+// NAV_TOP_HOME) to the ribbon, and the details row to the first case study.
+// MASTHEAD_SPACE and MASTHEAD_TOP (nav top + pill + space) live in
+// navPosition.ts, shared with the case study pages.
+const DESKTOP_CONTENT_TOP = MASTHEAD_TOP;
+const MASTHEAD_LABEL_GAP = 8; // Figma gap/extra-small: label to its rows
+const MASTHEAD_ROW_GAP = 4; // Figma gap/extra-extra-small: between rows
+const MASTHEAD_COLUMN_GAP = 24; // Figma: "This year" to "Open to roles!"
+const MASTHEAD_THIS_YEAR_WIDTH = 260;
+const MASTHEAD_OPEN_WIDTH = 245;
 
-// Multi-line labels use per-line <p>s (each given an explicit line-height,
-// margins zeroed) rather than a single <p> with <br />.
-const lineStyle: CSSProperties = { margin: 0, lineHeight: "var(--typography-body-default-line-height)" };
-const row1Style: CSSProperties = { height: MASTHEAD_ROW };
+const EMAIL = "abbyxhart@gmail.com";
+const EMAIL_URL = `mailto:${EMAIL}`;
+const LINKEDIN_URL = "https://linkedin.com/in/abbyxhart";
+const FIGMA_CAMPUS_URL = "https://www.instagram.com/figmacampusleaders/";
 
-// Experience rows sit 28px apart (Figma: 16px leading-none lines, 12px gap).
-// Lines keep the body line-height (24px) instead of leading-none so
-// SplitText's overflow-hidden line masks don't clip descenders — the 4px gap
-// makes up the rest of the 28px pitch.
-const EXPERIENCE_ROW_GAP = 4;
-// Two rows tall (56px) — "Earlier" and the Introduction's lines start level
-// with the first earlier-years row.
-const EXPERIENCE_ROW1_SLOT = `calc(${MASTHEAD_ROW} + ${EXPERIENCE_ROW_GAP * 2}px)`;
-const experienceListStyle: CSSProperties = { display: "flex", flexDirection: "column", gap: EXPERIENCE_ROW_GAP };
-// Figma: rows start 78px in; their right-aligned years end 365px in.
-const EXPERIENCE_LABEL_COLUMN_WIDTH = 78;
-const EXPERIENCE_ROW_WIDTH = 287;
-// Years sit inside their own row (baseline-aligned) so they can't drift off
-// it, but reveal on the Earlier toggle rather than with the row's text — the
-// class lets the row reveals skip them and ExperienceReveal pick them up.
-const EXPERIENCE_YEAR_CLASS = "experience-year";
-const experienceRowStyle: CSSProperties = {
-  display: "flex",
-  alignItems: "baseline",
-  justifyContent: "space-between",
-  width: EXPERIENCE_ROW_WIDTH,
-};
-const yearStyle: CSSProperties = {
-  margin: 0,
-  fontSize: "var(--typography-label-default-font-size)",
-  lineHeight: 1,
-  color: "var(--color-text-tertiary)",
+const mastheadTextStyle: CSSProperties = {
+  fontFamily: "var(--text-font\\/default)",
+  fontSize: "var(--typography-body-default-font-size)",
+  lineHeight: 1.45, // Figma Body/Default
+  color: "var(--color-text-primary)",
 };
 
-// "Role / Company — year": role primary, slash light, company secondary,
-// 4px apart; year tertiary, right-aligned.
-function ExperienceLine({ role, company, year }: { role: string; company: string; year: string }) {
+// Two-row label block: secondary label, then its rows MASTHEAD_LABEL_GAP below, MASTHEAD_ROW_GAP apart.
+function MastheadList({ label, width, children }: { label: string; width: number; children: ReactNode }) {
   return (
-    <div style={experienceRowStyle}>
-      <p style={lineStyle}>
-        <span style={{ color: "var(--color-text-primary)" }}>{role}</span>
-        <span style={{ color: "var(--color-text-light)", margin: "0 4px" }}>/</span>
-        <span style={{ color: "var(--color-text-secondary)" }}>{company}</span>
-      </p>
-      <p className={EXPERIENCE_YEAR_CLASS} style={yearStyle}>
-        {year}
-      </p>
+    <div style={{ width, display: "flex", flexDirection: "column", gap: MASTHEAD_LABEL_GAP, whiteSpace: "nowrap" }}>
+      <p style={{ margin: 0, color: "var(--color-text-secondary)" }}>{label}</p>
+      <div style={{ display: "flex", flexDirection: "column", gap: MASTHEAD_ROW_GAP }}>{children}</div>
     </div>
   );
 }
 
-const LETTER_DURATION = 0.3;
-const LETTER_STAGGER = 0.015;
-const LINE_STAGGER = 0.06;
-const LETTER_START_ROTATION = 10;
-const LETTER_EASE = "power4.out";
+const MASTHEAD_THIS_YEAR: { role: string; company: string; href?: string }[] = [
+  { role: "Campus Leader @ RIT", company: "Figma", href: FIGMA_CAMPUS_URL },
+  { role: "Designer", company: "Magic Spells Studios" },
+];
 
-// Introduction starts INTRO_START_DELAY after the nav morph begins (its
-// duration minus 100ms, so Introduction begins while the morph is still
-// finishing). Experience trails Introduction by a fixed EXPERIENCE_TRAIL_MS.
-// The shortcut buttons + Next year, by contrast, are keyed off Experience's
-// own *actual* GSAP timeline duration at runtime (handleExperienceDuration)
-// — NEXTYEAR_LEAD_MS before it ends — since a fixed offset would drift with
-// how Experience's content happens to size at the current viewport width.
-const INTRO_START_DELAY = NAV_BALL_EXPAND_DURATION - 0.1;
-const EXPERIENCE_TRAIL_MS = 50;
-const NEXTYEAR_LEAD_MS = 425;
+// The masthead (title and details row together) fades in while rising a
+// subtle MASTHEAD_RISE px once `show` flips (the intro's "text" beat). The
+// fade runs longer than the rise, so it reads mostly as a fade.
+const MASTHEAD_RISE = 20;
+const MASTHEAD_RISE_DURATION = 1.3;
+const MASTHEAD_FADE_DURATION = 1.6;
+const MASTHEAD_RISE_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+const MASTHEAD_FADE_EASE: [number, number, number, number] = [0.33, 0, 0.2, 1];
 
-// Splits every <p> inside containerRef into lines then characters (GSAP
-// SplitText, whose line detection is wrap-aware — plain per-<p> splitting
-// isn't, and several of these lines wrap depending on viewport width), and
-// reveals them staggered (LETTER_STAGGER within a line, LINE_STAGGER
-// layered across lines).
-//
-// Every caller must be wrapped in memo and isolated from any state besides
-// `show` (see IntroductionReveal/ExperienceTitleText/ExperienceListText) —
-// SplitText mutates the DOM directly, and an unrelated re-render would have
-// React reconciliation reset it back to plain text, undoing the split.
-// onTimelineReady, if given, fires once with the built timeline's total
-// duration — used to schedule the shortcut buttons + Next year relative to
-// Experience's *actual* reveal length, not a fixed guess. Its identity must
-// stay stable (useCallback by the caller) since it's not in the effect's
-// deps.
-// Module-level so every caller shares one fetch, and callers can kick it off
-// before they actually need it (see Masthead) so the dynamic import's own
-// fetch-and-parse time overlaps the reveal's start delay instead of adding
-// to it.
-let gsapModulesPromise: Promise<[typeof import("gsap"), typeof import("gsap/SplitText")]> | null = null;
-function preloadGsapModules() {
-  gsapModulesPromise ??= Promise.all([import("gsap"), import("gsap/SplitText")]);
-  return gsapModulesPromise;
-}
+// Hovering the Figma link shows a preview box (Figma 6143:3963) that follows
+// the cursor via CursorFollow. Instagram can't be embedded, so it's a
+// placeholder fill until a screenshot goes in.
+const linkPreview = <LinkPreview />;
 
-function useLineRevealAnimation(
-  containerRef: React.RefObject<HTMLElement | null>,
-  show: boolean,
-  onTimelineReady?: (durationSec: number) => void
-) {
-  useEffect(() => {
-    if (!show || !containerRef.current) return;
-    const paragraphs = containerRef.current.querySelectorAll(`p:not(.${EXPERIENCE_YEAR_CLASS})`);
-    let cancelled = false;
-    let ctx: { revert: () => void } | undefined;
-    let split: { revert: () => void } | undefined;
-    preloadGsapModules().then(([{ default: gsap }, { SplitText }]) => {
-      if (cancelled) return;
-      gsap.registerPlugin(SplitText);
-      ctx = gsap.context(() => {
-        split = SplitText.create(paragraphs, {
-          type: "lines,chars",
-          mask: "lines",
-          charsClass: "char",
-        });
-        // SplitText's line-wrap detection is measured on the original text;
-        // the char spans that replace it can sum to a fractionally different
-        // width and re-wrap a second time inside their own (unconstrained)
-        // mask, overlapping the next line. Forcing nowrap closes that gap.
-        (split as unknown as { masks: HTMLElement[] }).masks.forEach(mask => {
-          mask.style.whiteSpace = "nowrap";
-        });
-        // Container starts at opacity:0 (each caller's root style) so the
-        // plain, not-yet-split text never flashes visible before SplitText's
-        // hidden-by-default char spans are ready — flip it back on here, the
-        // same tick the split/timeline are actually ready.
-        containerRef.current!.style.opacity = "1";
-        const tl = gsap.timeline();
-        (split as unknown as { lines: HTMLElement[] }).lines.forEach((line, i) => {
-          const chars = line.querySelectorAll(".char");
-          tl.from(
-            chars,
-            {
-              yPercent: 100,
-              rotation: LETTER_START_ROTATION,
-              opacity: 0,
-              duration: LETTER_DURATION,
-              ease: LETTER_EASE,
-              stagger: LETTER_STAGGER,
-            },
-            i * LINE_STAGGER
-          );
-        });
-        onTimelineReady?.(tl.duration());
-      });
-    });
-    return () => {
-      cancelled = true;
-      ctx?.revert();
-      split?.revert();
-    };
-  }, [show]);
-}
-
-const IntroductionReveal = memo(function IntroductionReveal({ show }: { show: boolean }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  useLineRevealAnimation(containerRef, show);
-
-  return (
-    <div ref={containerRef} style={{ transform: "translateX(3px)", maxWidth: 268, opacity: 0 }}>
-      {/* Slot and line gap match Experience's rows so these three lines sit
-          level with the previous-year list beside them. */}
-      <div style={{ height: EXPERIENCE_ROW1_SLOT }}>
-        <p style={{ margin: 0, maxWidth: 206, fontSize: 24, lineHeight: 1.25 }}>Abby Hart</p>
-      </div>
-      <div style={experienceListStyle}>
-        <p style={{ ...lineStyle, color: "var(--color-text-secondary)" }}>Designer / Creative Technologist</p>
-        <p style={{ ...lineStyle, color: "var(--color-text-secondary)" }}>I design + build end to end </p>
-      </div>
-    </div>
-  );
-});
-
-// Isolated from PrevYearToggle beside it so that toggle's hover/click state
-// never re-renders this and resets its split.
-const ExperienceTitleText = memo(function ExperienceTitleText({ show }: { show: boolean }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  useLineRevealAnimation(containerRef, show);
-
-  return (
-    <div ref={containerRef} style={{ height: EXPERIENCE_ROW1_SLOT, opacity: 0 }}>
-      <p style={{ ...lineStyle, color: "var(--color-text-secondary)" }}>This Year</p>
-    </div>
-  );
-});
-
-// onRevealDuration reports this column's own reveal duration (the longer of
-// Experience's two SplitText targets) up to Masthead, which schedules the
-// shortcut buttons + Next year off it — see NEXTYEAR_LEAD_MS.
-const ExperienceListText = memo(function ExperienceListText({
-  show,
-  onRevealDuration,
-}: {
-  show: boolean;
-  onRevealDuration?: (durationSec: number) => void;
-}) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  useLineRevealAnimation(containerRef, show, onRevealDuration);
-
-  return (
-    <div ref={containerRef} style={{ ...experienceListStyle, opacity: 0 }}>
-      <ExperienceLine role="Communities" company="Figma Campus" year="2026" />
-      <ExperienceLine role="Games" company="Magic Studios" year="2026" />
-    </div>
-  );
-});
-
-// Its own component, separate from ExperienceTitleText/ExperienceListText,
-// since it owns real interactive state and needs to re-render freely on
-// hover/click without disturbing its SplitText'd siblings. The "Prev." hover
-// color is a real CSS :hover rule rather than React state for the same
-// reason — a JS-driven hover state here would reintroduce that same
-// re-render-resets-the-split problem one level down.
-function PrevYearToggle({ active, onToggle, show }: { active: boolean; onToggle: () => void; show: boolean }) {
-  return (
-    <>
-      {/* The row owns the toggle's highlight: it stays unhighlighted (even
-          while active) until the row — toggle or label — is hovered, then
-          both light up together. Doubled class outranks the module's
-          [data-active] rules. */}
-      <style>{`
-        .prev-toggle-row .prev-toggle-btn.prev-toggle-btn { background: transparent; }
-        .prev-toggle-row .prev-toggle-btn.prev-toggle-btn svg { color: var(--color-text-secondary); }
-        .prev-toggle-row:hover .prev-toggle-btn.prev-toggle-btn { background: var(--color-button-default-fill); }
-        .prev-toggle-row:hover .prev-toggle-btn.prev-toggle-btn svg { color: var(--color-text-primary); }
-        .prev-toggle-label { color: var(--color-text-secondary); }
-        .prev-toggle-row:hover .prev-toggle-label { color: var(--color-text-primary); }
-      `}</style>
-      <div
-        className="prev-toggle-row"
-        onClick={onToggle}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 4,
-          cursor: "pointer",
-          opacity: show ? 1 : 0,
-          transition: "opacity var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing)",
-        }}
-      >
-        {/* No onClick here — the row above already handles it via bubbling. */}
-        <ToggleIconButton
-          className="prev-toggle-btn"
-          active={active}
-          aria-pressed={active}
-          aria-label="Show earlier experience"
-        />
-        <span
-          className="prev-toggle-label"
-          style={{
-            transition: "color var(--motion-transition-interaction-duration) var(--motion-transition-interaction-easing)",
-          }}
-        >
-          Earlier
-        </span>
-      </div>
-    </>
-  );
-}
-
-// Same per-line, per-character reveal as ExperienceListText, but built as a
-// paused timeline kept across toggles (rather than useLineRevealAnimation's
-// one-shot `tl.from`) so flipping `shown` off can .reverse() it instead of
-// snapping to hidden. Opens at PREV_YEARS_OPEN_SPEED, then resets to normal
-// speed before reversing so the close matches every other line reveal's
-// pace.
-const PREV_YEARS_OPEN_SPEED = 1.4;
-
-// With closeDuration set, closing reverses the reveal at whatever speed
-// makes it take exactly that many seconds (rather than the default normal
-// speed), so callers can time other motion against it.
-function useToggleLineReveal(
-  containerRef: React.RefObject<HTMLElement | null>,
-  shown: boolean,
-  selector = "p",
-  closeDuration?: number
-) {
-  const timelineRef = useRef<ReturnType<typeof import("gsap").default.timeline> | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    preloadGsapModules().then(([{ default: gsap }, { SplitText }]) => {
-      if (cancelled || !containerRef.current) return;
-      if (!timelineRef.current) {
-        gsap.registerPlugin(SplitText);
-        const split = SplitText.create(containerRef.current.querySelectorAll(selector), {
-          type: "lines,chars",
-          mask: "lines",
-          charsClass: "char",
-        });
-        (split as unknown as { masks: HTMLElement[] }).masks.forEach(mask => {
-          mask.style.whiteSpace = "nowrap";
-        });
-        const tl = gsap.timeline({ paused: true });
-        (split as unknown as { lines: HTMLElement[] }).lines.forEach((line, i) => {
-          const chars = line.querySelectorAll(".char");
-          tl.fromTo(
-            chars,
-            { yPercent: 100, rotation: LETTER_START_ROTATION, opacity: 0 },
-            {
-              yPercent: 0,
-              rotation: 0,
-              opacity: 1,
-              duration: LETTER_DURATION,
-              ease: LETTER_EASE,
-              stagger: LETTER_STAGGER,
-            },
-            i * LINE_STAGGER
-          );
-        });
-        timelineRef.current = tl;
-      }
-      const tl = timelineRef.current;
-      if (shown) {
-        tl.timeScale(PREV_YEARS_OPEN_SPEED).play();
-      } else if (closeDuration !== undefined) {
-        tl.timeScale(tl.duration() / closeDuration).reverse();
-      } else {
-        tl.timeScale(1).reverse();
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [shown]);
-}
-
-function PrevYearsList({ shown }: { shown: boolean }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  useToggleLineReveal(containerRef, shown, `p:not(.${EXPERIENCE_YEAR_CLASS})`);
-
-  return (
-    <div ref={containerRef} style={{ ...experienceListStyle, marginTop: EXPERIENCE_ROW_GAP }}>
-      <ExperienceLine role="Visuals" company="RIT COS" year="2023 - 2026" />
-      <ExperienceLine role="Product & Systems" company="Capitol" year="2024" />
-      <ExperienceLine role="Brands" company="KaleidoscopeME" year="2022" />
-    </div>
-  );
-}
-
-// Deliberately NOT memoized like its children: its own re-renders (from
-// prevYearShown) are cheap since none of its own JSX is SplitText'd — only
-// ExperienceTitleText/ExperienceListText are, and being memoized on `show`
-// alone, they skip re-rendering when this re-renders for an unrelated
-// reason.
-function ExperienceReveal({
-  show,
-  onRevealDuration,
-}: {
-  show: boolean;
-  onRevealDuration?: (durationSec: number) => void;
-}) {
-  const [prevYearShown, setPrevYearShown] = useState(false);
-  // Every row's year, this year's included — hidden until Earlier is on.
-  const rootRef = useRef<HTMLDivElement>(null);
-  useToggleLineReveal(rootRef, prevYearShown, `.${EXPERIENCE_YEAR_CLASS}`);
-
-  return (
-    <div ref={rootRef} style={{ display: "flex", transform: "translateX(-3px)" }}>
-      <div style={{ width: EXPERIENCE_LABEL_COLUMN_WIDTH, flexShrink: 0, whiteSpace: "nowrap" }}>
-        <ExperienceTitleText show={show} />
-        <PrevYearToggle active={prevYearShown} onToggle={() => setPrevYearShown(v => !v)} show={show} />
-      </div>
-      <div style={{ flexShrink: 0, whiteSpace: "nowrap" }}>
-        <ExperienceListText show={show} onRevealDuration={onRevealDuration} />
-        <PrevYearsList shown={prevYearShown} />
-      </div>
-    </div>
-  );
-}
-
-// Not text, so it can't be SplitText'd — built to move the same way a
-// single reveal line does: one GSAP tween with the same yPercent/rotation/
-// opacity/duration/ease as a letter's own tween, in the same overflow-hidden
-// mask.
-const ShortcutButtonsReveal = memo(function ShortcutButtonsReveal({ show, alignStart }: { show: boolean; alignStart: boolean }) {
-  const innerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!show || !innerRef.current) return;
-    let cancelled = false;
-    let ctx: { revert: () => void } | undefined;
-    preloadGsapModules().then(([{ default: gsap }]) => {
-      if (cancelled || !innerRef.current) return;
-      ctx = gsap.context(() => {
-        gsap.fromTo(
-          innerRef.current,
-          { yPercent: 100, rotation: LETTER_START_ROTATION, opacity: 0 },
-          { yPercent: 0, rotation: 0, opacity: 1, duration: LETTER_DURATION, ease: LETTER_EASE }
-        );
-      });
-    });
-    return () => {
-      cancelled = true;
-      ctx?.revert();
-    };
-  }, [show]);
-
-  return (
-    <div style={{ overflow: "hidden" }}>
-      <div
-        ref={innerRef}
-        style={{ display: "flex", justifyContent: alignStart ? "flex-start" : "flex-end", alignItems: "flex-start", gap: 8, opacity: 0 }}
-      >
-        <ShortcutButton
-          surface="background"
-          size="small"
-          keys={["C", "V"]}
-          aria-label="LinkedIn"
-          onClick={() => window.open("https://linkedin.com/in/abbyxhart", "_blank", "noopener,noreferrer")}
-          icon={<SocialIcon icon={icons.social.linkedin} />}
-        />
-        <ShortcutButton
-          surface="background"
-          size="small"
-          keys={["A", "X"]}
-          aria-label="Instagram"
-          onClick={() => window.open("https://instagram.com/abbyxhart", "_blank", "noopener,noreferrer")}
-          // icons.json declares this path against a 24x24 viewBox, but the
-          // glyph only fills a centered 18x18 area — at 24x24 it reads
-          // noticeably smaller than the LinkedIn glyph beside it.
-          icon={<SocialIcon icon={icons.social.instagram} viewBox="0 0 18 18" />}
-        />
-      </div>
-    </div>
-  );
-});
-
-// A 6-column grid at the same gap as the 3-column card grid below
-// (GRID_GUTTER) — every adjacent pair of these 6 columns sums to exactly one
-// of that grid's column widths, so it still lines up despite being twice as
-// fine-grained. Column 1 is the nav's own space; 2/5 are empty breathing
-// room. Fixed to the top of the viewport, like the nav beside it.
-function Masthead({ show, cardVisible, onContentHeight }: { show: boolean; cardVisible: boolean; onContentHeight: (height: number) => void }) {
-  useKeySequence("c", "v", () => window.open("https://linkedin.com/in/abbyxhart", "_blank", "noopener,noreferrer"));
-  useKeySequence("a", "x", () => window.open("https://instagram.com/abbyxhart", "_blank", "noopener,noreferrer"));
-
-  // Reports this layer's real content height up to Home (ResizeObserver's
-  // default contentRect excludes the div's own padding), which mirrors it
-  // as the intro card's bottom margin so it matches MASTHEAD_TOP exactly
-  // instead of a hardcoded guess. Re-fires on any resize that reflows text.
-  // Takes the taller of the two layers, since the Next year block (overlay
-  // layer) can sit below Experience when stacked (see nextYearStacked).
-  const contentLayerRef = useRef<HTMLDivElement>(null);
-  const overlayLayerRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const layers = [contentLayerRef.current, overlayLayerRef.current].filter((el): el is HTMLDivElement => !!el);
-    if (!layers.length) return;
-    const observer = new ResizeObserver(() => {
-      const height = Math.max(...layers.map(el => el.getBoundingClientRect().height - MASTHEAD_TOP - MASTHEAD_BOTTOM_PAD));
-      if (height > 0) onContentHeight(height);
-    });
-    layers.forEach(el => observer.observe(el));
-    return () => observer.disconnect();
-  }, [onContentHeight]);
-
-  // Experience's fixed-width rows overflow its grid column at narrower
-  // widths; once they'd run into the right-aligned Next year block, that
-  // block moves under Experience instead. Both sides are measured at their
-  // natural (max-content) widths, which don't change with the stacking, so
-  // this can't flip back and forth.
-  const experienceRef = useRef<HTMLDivElement>(null);
-  const nextYearRef = useRef<HTMLDivElement>(null);
-  const [nextYearStacked, setNextYearStacked] = useState(false);
-  const [experienceHeight, setExperienceHeight] = useState(0);
-  useEffect(() => {
-    const measure = () => {
-      const experience = experienceRef.current;
-      const nextYear = nextYearRef.current;
-      const layer = contentLayerRef.current;
-      if (!experience || !nextYear || !layer) return;
-      const experienceRight = experience.getBoundingClientRect().left + experience.scrollWidth;
-      const nextYearLeft = layer.getBoundingClientRect().right - GRID_SIDE_PAD - nextYear.offsetWidth;
-      setNextYearStacked(experienceRight + GRID_GUTTER > nextYearLeft);
-      setExperienceHeight(experience.offsetHeight);
-    };
-    measure();
-    document.fonts?.ready.then(measure);
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
-
-  // Starts fetching GSAP/SplitText the moment the masthead mounts, well
-  // before `show`/INTRO_START_DELAY fire, so the reveal effects below almost
-  // always find the modules already loaded.
-  useEffect(() => {
-    preloadGsapModules();
-  }, []);
-
-  const [introShow, setIntroShow] = useState(false);
-  const [experienceShow, setExperienceShow] = useState(false);
-  const [nextYearShow, setNextYearShow] = useState(false);
-  const nextYearTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    if (!show) return;
-    const introTimer = setTimeout(() => setIntroShow(true), INTRO_START_DELAY * 1000);
-    const experienceTimer = setTimeout(() => setExperienceShow(true), INTRO_START_DELAY * 1000 + EXPERIENCE_TRAIL_MS);
-    return () => {
-      clearTimeout(introTimer);
-      clearTimeout(experienceTimer);
-      if (nextYearTimeoutRef.current) clearTimeout(nextYearTimeoutRef.current);
-    };
-  }, [show]);
-
-  // Stable identity (empty deps) — ExperienceListText is memoized on `show`
-  // alone, so a fresh function reference here every render would break that
-  // memoization and reset its split (see useLineRevealAnimation).
-  const handleExperienceDuration = useCallback((durationSec: number) => {
-    const delayMs = Math.max(0, durationSec * 1000 - NEXTYEAR_LEAD_MS);
-    nextYearTimeoutRef.current = setTimeout(() => setNextYearShow(true), delayMs);
-  }, []);
-
-  // Shared by both layers below so their 6 columns land on identical
-  // positions.
-  const gridStyle: CSSProperties = {
-    position: "fixed",
-    top: 0,
-    left: 0,
-    right: 0,
-    gridTemplateColumns: "repeat(6, 1fr)",
-    gap: GRID_GUTTER,
-    alignItems: "start",
-    // Same side padding as the card grid below, so column 6's right edge —
-    // and the shortcut buttons pinned to it — line up with that grid's
-    // edge instead of the raw viewport edge.
-    paddingLeft: GRID_SIDE_PAD,
-    paddingRight: GRID_SIDE_PAD,
-    paddingTop: MASTHEAD_TOP,
-    paddingBottom: MASTHEAD_BOTTOM_PAD,
-    fontFamily: "'SF Pro Display', sans-serif",
-    fontSize: "var(--typography-body-default-font-size)",
-    lineHeight: "var(--typography-body-default-line-height)",
-    color: "var(--color-text-primary)",
+function Masthead({ show }: { show: boolean }) {
+  const [emailCopied, setEmailCopied] = useState(false);
+  const copyEmail = (e: ReactMouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    // Flip to "copied" right away so the link and tag change together.
+    setEmailCopied(true);
+    navigator.clipboard.writeText(EMAIL);
   };
-
+  const mastheadRise = {
+    initial: { opacity: 0, y: MASTHEAD_RISE },
+    animate: show ? { opacity: 1, y: 0 } : { opacity: 0, y: MASTHEAD_RISE },
+    transition: {
+      opacity: { duration: MASTHEAD_FADE_DURATION, ease: MASTHEAD_FADE_EASE, delay: introBeatAt("text") },
+      y: { duration: MASTHEAD_RISE_DURATION, ease: MASTHEAD_RISE_EASE, delay: introBeatAt("text") },
+    },
+  };
   return (
-    <>
-  
-      <motion.div
-        ref={contentLayerRef}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: show && cardVisible ? 1 : 0 }}
-        transition={{ duration: 0.4, ease: CARD_REVEAL_EASE }}
-        className="hidden md:grid w-full"
-        style={{ ...gridStyle, zIndex: 0 }}
-      >
-        <div />
-        <div />
-
-        {/* Nudged 3px right/left (Introduction/Experience) — at this grid's
-            exact math each should land flush with the case-study grid's
-            middle columns, but rendered a couple px off; these correct it. */}
-        <IntroductionReveal show={introShow} />
-        <div ref={experienceRef}>
-          <ExperienceReveal show={experienceShow} onRevealDuration={handleExperienceDuration} />
+    // The stack's LAYOUT_GAP sits below this block; the margin tops it up so
+    // the details row clears the first case study by MASTHEAD_SPACE.
+    <div style={{ ...mastheadTextStyle, display: "flex", flexDirection: "column", gap: MASTHEAD_NAME_TO_DETAILS_GAP, marginBottom: MASTHEAD_SPACE - LAYOUT_GAP }}>
+      <motion.div {...mastheadRise} style={{ width: MASTHEAD_BIO_WIDTH, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: MASTHEAD_RIBBON_TO_NAME_GAP }}>
+        <img src={abbyRibbon} alt="" width={MASTHEAD_RIBBON_SIZE} height={MASTHEAD_RIBBON_SIZE} style={{ display: "block" }} />
+        <div style={{ display: "flex", flexDirection: "column", gap: MASTHEAD_NAME_GAP }}>
+          <p style={{ margin: 0, fontWeight: 500, lineHeight: 1.75 }}>Abby Hart</p>
+          {/* text-wrap: pretty evens out the last line where supported; the
+              non-breaking spaces keep "more thoughtful and responsive."
+              together everywhere else, so it never ends on a lone word. */}
+          <p style={{ margin: 0, color: "var(--color-text-between)", textWrap: "pretty" }}>
+            A product designer building detailed systems. <br></br> She follows ideas across mediums and practices; crafting interactions to make life more{"\u00A0"}thoughtful{"\u00A0"}and{"\u00A0"}responsive.
+          </p>
+            {/* <p style={{ margin: 0, color: "var(--color-text-between)", textWrap: "pretty" }}>
+            A product designer following ideas across mediums and practices. She is interested in building interactions to make life more{"\u00A0"}thoughtful{"\u00A0"}and{"\u00A0"}responsive.
+          </p> */}
         </div>
-
-        <div />
-        <div />
       </motion.div>
+      <motion.div {...mastheadRise} style={{ display: "flex", gap: MASTHEAD_COLUMN_GAP }}>
+        <MastheadList label="This year" width={MASTHEAD_THIS_YEAR_WIDTH}>
+          {MASTHEAD_THIS_YEAR.map(({ role, company, href }) => (
+            <p key={role} style={{ margin: 0 }}>
+              <span style={{ color: "var(--color-text-between)" }}>{role}</span>
+              <span style={{ color: "var(--color-text-light)", margin: "0 4px" }}>/</span>
+              {href ? (
+                <CursorFollow follower={linkPreview}>
+                  <a href={href} target="_blank" rel="noopener noreferrer" className="link-highlight">
+                    {company}
+                  </a>
+                </CursorFollow>
+              ) : (
+                <span style={{ color: "var(--color-text-between)" }}>{company}</span>
+              )}
+            </p>
+          ))}
+        </MastheadList>
+        <MastheadList label="Open to roles!" width={MASTHEAD_OPEN_WIDTH}>
+          <p style={{ margin: 0 }}>
+            <CursorTag label="new tab">
+              <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="link-highlight">LinkedIn</a>
+            </CursorTag>
+          </p>
+          <p style={{ margin: 0 }}>
+            {/* Clicking copies the address instead of opening the mail
+                client; the tag reads "copied :D" until the cursor leaves. */}
+            <CursorTag
+              label={emailCopied ? "copied :D" : "copy email"}
+              onMouseLeave={() => setEmailCopied(false)}
+            >
+              <a
+                href={EMAIL_URL}
+                className="link-highlight"
+                // Once copied, the link's fill matches the "copied :D" tag.
+                style={emailCopied ? { background: "var(--color-link-pressed-background)" } : undefined}
+                onClick={copyEmail}
+              >
+                Email
+              </a>
+            </CursorTag>
+          </p>
+        </MastheadList>
+      </motion.div>
+    </div>
+  );
+}
 
-      {/* Column 6 only (or column 4, under Experience, when stacked), above
-          scrolling content (z-index 40). Ignores pointer events across its
-          empty columns so it doesn't block clicks on cards scrolling
-          underneath — only the Next year block re-enables them. */}
-      <div
-        ref={overlayLayerRef}
-        className="hidden md:grid w-full"
-        style={{ ...gridStyle, zIndex: 40, pointerEvents: "none" }}
-      >
-        <div
-          style={
-            nextYearStacked
-              ? {
-                  gridColumn: 4,
-                  justifySelf: "start",
-                  marginTop: experienceHeight + NEXTYEAR_STACKED_GAP,
-                  transform: "translateX(-3px)",
-                  pointerEvents: "auto",
-                }
-              : { gridColumn: 6, justifySelf: "end", pointerEvents: "auto" }
-          }
-        >
-          <div ref={nextYearRef} style={{ width: "max-content" }}>
-            <div style={row1Style}>
-              <ShortcutButtonsReveal show={nextYearShow} alignStart={nextYearStacked} />
-            </div>
-          </div>
-        </div>
+// Desktop masonry's note card (Figma 6128:3122), under the first row of case studies: a note on the
+// surface-1 tile rather than a case study. The 51×40 block is Figma's own
+// image placeholder.
+function WelcomeCard() {
+  return (
+    <div
+      style={{
+        background: "var(--color-surface-layer1)",
+        borderRadius: CARD_MEDIA_RADIUS,
+        padding: 24,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        gap: 16,
+        overflow: "hidden",
+        fontFamily: "var(--text-font\\/default)",
+        fontSize: "var(--typography-body-default-font-size)",
+      }}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <p style={{ margin: 0, fontWeight: 500, lineHeight: 1.75, color: "var(--color-text-primary)" }}>
+          Hi, welcome to my portfolio!
+        </p>
+        <p style={{ margin: 0, lineHeight: 1.6, color: "var(--color-text-secondary)" }}>
+          My work spans products, visual identities, interactive exhibits, 3D... I like following ideas wherever they go and finding the right tools to make it happen.
+        </p>
       </div>
-    </>
+      <div style={{ display: "flex", alignItems: "center", gap: 4, whiteSpace: "nowrap" }}>
+        <p style={{ margin: 0, fontWeight: 500, lineHeight: 1.75, color: "var(--color-text-between)" }}>Enjoy the scroll</p>
+        <p style={{ margin: 0, lineHeight: 1, color: "var(--color-text-light)" }}>/</p>
+        <p style={{ margin: 0, lineHeight: 1.6, color: "var(--color-text-secondary)" }}>Abby</p>
+      </div>
+    </div>
   );
 }
 
 // Mobile masthead (Figma: Home Scroll, 5894:3346 collapsed / 5894:3443
-// expanded). Text reveals with the same GSAP per-character cascade as the
-// desktop masthead, starting as the case-study loading bar appears. Earlier
-// rows open in place with a height tween so the cards below slide down to
-// make room; every row's year stays hidden until then.
+// expanded). Plain text, no reveal. Earlier rows open in place with a height
+// tween so the cards below slide down to make room; every row's year stays
+// hidden (faded out) until then.
 const MOBILE_MASTHEAD_TOP = 48;
 const MOBILE_MASTHEAD_BOTTOM = 40;
-// Lines keep a 24px line-height (not Figma's leading-none) so SplitText's
-// overflow-hidden line masks don't clip descenders — same trade as the
-// desktop Experience rows. Gaps below are Figma's minus that extra leading,
-// so the visual pitch still matches: 16px text + 16px gap = 24px + 8px.
 const MOBILE_LINE_HEIGHT = "24px";
 const MOBILE_EXPERIENCE_ROW_GAP = 8;
 const MOBILE_EXPERIENCE_GAP = 16; // Figma 24
 const MOBILE_INTRO_GAP = 50; // Figma 54
 const MOBILE_EXPAND_TRANSITION = { duration: 0.3, ease: CARD_REVEAL_EASE };
-// Hide plays the earlier rows' and every year's letter reveal backwards,
-// slower than it opens (PREV_YEARS_OPEN_SPEED plays it in ~0.6s), over
-// MOBILE_COLLAPSE_DURATION; the list's height closes the same length but
-// starts MOBILE_COLLAPSE_HEIGHT_DELAY behind it, so the letters are seen
-// leaving rather than just clipped off.
-const MOBILE_COLLAPSE_DURATION = 0.8;
-const MOBILE_COLLAPSE_HEIGHT_DELAY = 0.15;
-const MOBILE_COLLAPSE_TRANSITION = { duration: MOBILE_COLLAPSE_DURATION, delay: MOBILE_COLLAPSE_HEIGHT_DELAY, ease: CARD_REVEAL_EASE };
-const MOBILE_COLLAPSE_END = MOBILE_COLLAPSE_HEIGHT_DELAY + MOBILE_COLLAPSE_DURATION;
-// Experience picks up where the intro's four lines leave off, so the cascade
-// keeps flowing down the page instead of both blocks starting together.
-const MOBILE_EXPERIENCE_DELAY_MS = 4 * LINE_STAGGER * 1000;
+const MOBILE_COLLAPSE_TRANSITION = { duration: 0.5, ease: CARD_REVEAL_EASE };
+const MOBILE_YEAR_FADE = "opacity 0.3s ease";
 
 const MOBILE_THIS_YEAR = [
   { role: "Communities", company: "Figma Campus", year: "2026" },
@@ -1188,137 +620,26 @@ const MOBILE_EARLIER = [
   { role: "Brands", company: "KaleidoscopeME", year: "2022" },
 ];
 
-const mobileLabelStyle: CSSProperties = { margin: 0, fontSize: 16, lineHeight: MOBILE_LINE_HEIGHT, color: "var(--color-text-tertiary)", whiteSpace: "nowrap" };
+const mobileLabelStyle: CSSProperties = { margin: 0, fontSize: "var(--typography-body-default-font-size)", lineHeight: MOBILE_LINE_HEIGHT, color: "var(--color-text-tertiary)", whiteSpace: "nowrap" };
 const mobileRowListStyle: CSSProperties = { display: "flex", flexDirection: "column", gap: MOBILE_EXPERIENCE_ROW_GAP };
 
-// Year carries EXPERIENCE_YEAR_CLASS so the row reveal skips it and
-// MobileMasthead's own toggle reveal picks it up instead (see
-// ExperienceLine for the desktop version of the same split).
-function MobileExperienceLine({ role, company, year }: { role: string; company: string; year: string }) {
+function MobileExperienceLine({ role, company, year, yearShown }: { role: string; company: string; year: string; yearShown: boolean }) {
   return (
     <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", width: "100%", whiteSpace: "nowrap" }}>
-      <p style={{ margin: 0, fontSize: 16, lineHeight: MOBILE_LINE_HEIGHT }}>
+      <p style={{ margin: 0, fontSize: "var(--typography-body-default-font-size)", lineHeight: MOBILE_LINE_HEIGHT }}>
         <span style={{ color: "var(--color-text-primary)" }}>{role}</span>
         <span style={{ color: "var(--color-text-light)", margin: "0 4px" }}>/</span>
         <span style={{ color: "var(--color-text-secondary)" }}>{company}</span>
       </p>
-      <p className={EXPERIENCE_YEAR_CLASS} style={{ margin: 0, fontSize: 12, lineHeight: 1, color: "var(--color-text-tertiary)" }}>
+      <p style={{ margin: 0, fontSize: "var(--typography-label-nav-font-size)", lineHeight: 1, letterSpacing: "0.009em", color: "var(--color-text-tertiary)", opacity: yearShown ? 1 : 0, transition: MOBILE_YEAR_FADE }}>
         {year}
       </p>
     </div>
   );
 }
 
-// Each SplitText'd block is memoized on `show` alone and kept apart from
-// MobileMasthead's `expanded` state — see useLineRevealAnimation.
-const MobileIntroText = memo(function MobileIntroText({ show }: { show: boolean }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  useLineRevealAnimation(containerRef, show);
-  return (
-    <div ref={containerRef} style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 268, opacity: 0 }}>
-      <p style={{ margin: 0, fontSize: 24, fontWeight: 400, lineHeight: 1.25 }}>Abby Hart</p>
-      <div style={{ fontSize: 16, lineHeight: 1.7 }}>
-        <p style={{ margin: 0 }}>Designer / Creative Tech</p>
-        <p style={{ margin: 0 }}>I design and build digital products</p>
-        <p style={{ margin: 0 }}>Prototypes, research, motion</p>
-      </div>
-    </div>
-  );
-});
-
-const MobileThisYearText = memo(function MobileThisYearText({ show }: { show: boolean }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  useLineRevealAnimation(containerRef, show);
-  return (
-    <div ref={containerRef} style={{ ...mobileRowListStyle, opacity: 0 }}>
-      {MOBILE_THIS_YEAR.map(line => (
-        <MobileExperienceLine key={line.role} {...line} />
-      ))}
-    </div>
-  );
-});
-
-// "This year" <-> "Experience" and "Earlier" <-> "Hide": the first appearance
-// uses the shared line reveal, then each toggle flips the current word into
-// the next one letter at a time, left to right — each old letter turns
-// straight into the new letter in its place (no random characters). React
-// only ever renders the initial word — the flip owns the <p>'s text from
-// then on, so React never tries to reconcile text it (or SplitText) has
-// rewritten. On collapse the flip is delayed so it lands right as the list
-// finishes closing (MOBILE_COLLAPSE_END).
-const MOBILE_SCRAMBLE_DURATION = 0.25;
-const MOBILE_SCRAMBLE_COLLAPSE_DELAY = MOBILE_COLLAPSE_END - MOBILE_SCRAMBLE_DURATION;
-
-const MobileScrambleLabel = memo(function MobileScrambleLabel({ text, show, delay = 0 }: { text: string; show: boolean; delay?: number }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLParagraphElement>(null);
-  const initialText = useRef(text).current;
-  const isFirstText = useRef(true);
-  useLineRevealAnimation(containerRef, show);
-
-  useEffect(() => {
-    if (isFirstText.current) {
-      isFirstText.current = false;
-      return;
-    }
-    let cancelled = false;
-    let tween: { kill: () => void } | undefined;
-    preloadGsapModules().then(([{ default: gsap }]) => {
-      const el = textRef.current;
-      if (cancelled || !el) return;
-      const from = el.textContent ?? "";
-      const length = Math.max(from.length, text.length);
-      const progress = { flipped: 0 };
-      tween = gsap.to(progress, {
-        flipped: length,
-        duration: MOBILE_SCRAMBLE_DURATION,
-        delay,
-        ease: "none",
-        onUpdate: () => {
-          const n = Math.round(progress.flipped);
-          el.textContent = text.slice(0, n) + from.slice(n);
-        },
-      });
-    });
-    return () => {
-      cancelled = true;
-      tween?.kill();
-    };
-  }, [text]);
-
-  return (
-    <div ref={containerRef} style={{ opacity: 0 }}>
-      <p ref={textRef} style={mobileLabelStyle}>{initialText}</p>
-    </div>
-  );
-});
-
-// Always mounted (rather than AnimatePresence'd) so its paused timeline can
-// .reverse() on Hide, same as the desktop PrevYearsList.
-function MobileEarlierList({ shown }: { shown: boolean }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  useToggleLineReveal(containerRef, shown, `p:not(.${EXPERIENCE_YEAR_CLASS})`, MOBILE_COLLAPSE_DURATION);
-  return (
-    <div ref={containerRef} style={{ ...mobileRowListStyle, paddingTop: MOBILE_EXPERIENCE_ROW_GAP }}>
-      {MOBILE_EARLIER.map(line => (
-        <MobileExperienceLine key={line.role} {...line} />
-      ))}
-    </div>
-  );
-}
-
-function MobileMasthead({ show }: { show: boolean }) {
+function MobileMasthead() {
   const [expanded, setExpanded] = useState(false);
-  const [experienceShow, setExperienceShow] = useState(false);
-  // Every row's year, this year's included — hidden until Earlier is on.
-  const experienceRef = useRef<HTMLDivElement>(null);
-  useToggleLineReveal(experienceRef, expanded, `.${EXPERIENCE_YEAR_CLASS}`, MOBILE_COLLAPSE_DURATION);
-
-  useEffect(() => {
-    if (!show) return;
-    const t = setTimeout(() => setExperienceShow(true), MOBILE_EXPERIENCE_DELAY_MS);
-    return () => clearTimeout(t);
-  }, [show]);
 
   return (
     <div
@@ -1330,24 +651,39 @@ function MobileMasthead({ show }: { show: boolean }) {
         display: "flex",
         flexDirection: "column",
         gap: MOBILE_INTRO_GAP,
-        fontFamily: "'SF Pro Display', sans-serif",
+        fontFamily: "var(--text-font\\/default)",
         color: "var(--color-text-primary)",
       }}
     >
-      <MobileIntroText show={show} />
+      <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 268 }}>
+        <p style={{ margin: 0, fontSize: "var(--typography-body-default-font-size)", fontWeight: 500, lineHeight: 1.75 }}>Abby Hart</p>
+        <div style={{ fontSize: "var(--typography-body-default-font-size)", lineHeight: 1.7 }}>
+          <p style={{ margin: 0 }}>Designer / Creative Tech</p>
+          <p style={{ margin: 0 }}>I design and build digital products</p>
+          <p style={{ margin: 0 }}>Prototypes, research, motion</p>
+        </div>
+      </div>
 
-      <div ref={experienceRef} style={{ display: "flex", flexDirection: "column", gap: MOBILE_EXPERIENCE_GAP }}>
-        <MobileScrambleLabel text={expanded ? "Experience" : "This year"} show={experienceShow} delay={expanded ? 0 : MOBILE_SCRAMBLE_COLLAPSE_DELAY} />
+      <div style={{ display: "flex", flexDirection: "column", gap: MOBILE_EXPERIENCE_GAP }}>
+        <p style={mobileLabelStyle}>{expanded ? "Experience" : "This year"}</p>
 
         <div>
-          <MobileThisYearText show={experienceShow} />
+          <div style={mobileRowListStyle}>
+            {MOBILE_THIS_YEAR.map(line => (
+              <MobileExperienceLine key={line.role} {...line} yearShown={expanded} />
+            ))}
+          </div>
           <motion.div
             initial={false}
             animate={{ height: expanded ? "auto" : 0 }}
             transition={expanded ? MOBILE_EXPAND_TRANSITION : MOBILE_COLLAPSE_TRANSITION}
             style={{ overflow: "hidden" }}
           >
-            <MobileEarlierList shown={expanded} />
+            <div style={{ ...mobileRowListStyle, paddingTop: MOBILE_EXPERIENCE_ROW_GAP }}>
+              {MOBILE_EARLIER.map(line => (
+                <MobileExperienceLine key={line.role} {...line} yearShown={expanded} />
+              ))}
+            </div>
           </motion.div>
         </div>
 
@@ -1366,8 +702,8 @@ function MobileMasthead({ show }: { show: boolean }) {
         >
           <motion.span
             initial={false}
-            animate={{ rotate: expanded ? -90 : 90, opacity: experienceShow ? 1 : 0 }}
-            transition={{ rotate: MOBILE_EXPAND_TRANSITION, opacity: { duration: LETTER_DURATION, delay: experienceShow ? 3 * LINE_STAGGER : 0 } }}
+            animate={{ rotate: expanded ? -90 : 90 }}
+            transition={MOBILE_EXPAND_TRANSITION}
             style={{ display: "flex" }}
           >
             {/* No onClick — the row above handles it via bubbling. */}
@@ -1377,7 +713,7 @@ function MobileMasthead({ show }: { show: boolean }) {
               aria-label={expanded ? "Hide earlier experience" : "Show earlier experience"}
             />
           </motion.span>
-          <MobileScrambleLabel text={expanded ? "Hide" : "Earlier"} show={experienceShow} delay={expanded ? 0 : MOBILE_SCRAMBLE_COLLAPSE_DELAY} />
+          <p style={mobileLabelStyle}>{expanded ? "Hide" : "Earlier"}</p>
         </div>
       </div>
     </div>
@@ -1387,54 +723,39 @@ function MobileMasthead({ show }: { show: boolean }) {
 export default function Home() {
   const isMobile = useIsMobile();
   const [introStart, setIntroStart] = useState(false);
+  // True once FigBuild's loading bar starts unfolding (IntroCard's onReveal).
   const [introReady, setIntroReady] = useState(false);
-  // Casestudies pill waits for the intro card's unfold to finish —
+  // Desktop intro beats for the cards (see INTRO_BEATS).
+  const [leftCardStart, setLeftCardStart] = useState(false);
+  const [restCardsShow, setRestCardsShow] = useState(false);
+  // Casestudies pill waits for FigBuild's unfold to finish —
   // introReady fires as it begins, CARD_REVEAL_DURATION before it lands.
   const [introCardSettled, setIntroCardSettled] = useState(false);
   // 1-based index of the case-study card in view, for MobileCasestudyNav's
   // "N of M" counter.
   const [activeCasestudy, setActiveCasestudy] = useState(1);
   const navigate = useNavigate();
-  const introCardWrapperRef = useRef<HTMLDivElement>(null);
-  const [introCardVisible, setIntroCardVisible] = useState(true);
-  // Masthead's own real content height (see its onContentHeight); starts at
-  // MASTHEAD_CONTENT_HEIGHT's estimate so the very first paint (before the
-  // ResizeObserver has measured anything) has a sensible clearance rather
-  // than collapsing to 0.
-  const [mastheadContentHeight, setMastheadContentHeight] = useState(MASTHEAD_CONTENT_HEIGHT);
 
   // Everything downstream (nav morph, masthead Introduction -> Experience
   // cascade) is timed off this one moment.
+  // Started on an animation frame after a short settle, so the first frame
+  // of the bar lines up with a paint instead of landing mid-frame.
   useEffect(() => {
-    const t = setTimeout(() => setIntroStart(true), 100);
-    return () => clearTimeout(t);
-  }, []);
-
-  // Drives Masthead's cardVisible text fade: false once the card's top edge
-  // hits the viewport top; back true only once at least half the card is
-  // back in view — an asymmetric threshold so it doesn't flicker at one
-  // boundary.
-  useEffect(() => {
-    if (isMobile) {
-      setIntroCardVisible(true);
-      return;
-    }
-    const handleScroll = () => {
-      const el = introCardWrapperRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      setIntroCardVisible(prevVisible => (prevVisible ? rect.top > 0 : rect.top >= -rect.height / 2));
+    let raf = 0;
+    const t = setTimeout(() => {
+      raf = requestAnimationFrame(() => setIntroStart(true));
+    }, 100);
+    return () => {
+      clearTimeout(t);
+      cancelAnimationFrame(raf);
     };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [isMobile]);
+  }, []);
 
   useEffect(() => {
     if (!introReady) return;
     const t = setTimeout(() => setIntroCardSettled(true), CARD_REVEAL_DURATION * 1000);
-    // MobileMainNav's pill + social buttons start rising in just before the
-    // unfold lands and finish shortly after it.
+    // MobileMainNav's pill + social buttons start rising in just before
+    // FigBuild's unfold lands and finish shortly after it.
     const navTimer = setTimeout(
       () => document.dispatchEvent(new CustomEvent("home:mobile-nav:reveal")),
       (CARD_REVEAL_DURATION - MOBILE_NAV_REVEAL_LEAD) * 1000
@@ -1463,12 +784,130 @@ export default function Home() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [isMobile]);
 
-  // Nav's ball-into-pill morph fires the instant the loading bar starts,
-  // rather than waiting on the card's own reveal.
+  useEffect(() => {
+    if (!introStart) return;
+    const timers = [
+      // FigBuild's loading bar starts with the masthead's fade-up, so the
+      // two read as one opening gesture.
+      setTimeout(() => setLeftCardStart(true), introBeatAt("text") * 1000),
+      setTimeout(() => setRestCardsShow(true), introBeatAt("restCards") * 1000),
+    ];
+    return () => timers.forEach(clearTimeout);
+  }, [introStart]);
+
+  // The nav is the intro's first beat — it appears the moment the
+  // sequence starts.
   useEffect(() => {
     if (!introStart) return;
     document.dispatchEvent(new CustomEvent("home:nav:expand"));
   }, [introStart]);
+
+  // Desktop: the remaining cards are the intro's last beat. Mobile: they
+  // follow FigBuild's unfold.
+  const restCardsVisible = isMobile ? introReady : restCardsShow;
+  // Desktop: the remaining cards arrive in the masthead's own language — the
+  // same long fade and subtle rise (MASTHEAD_*) — so text and cards
+  // feel like one continuous motion. Mobile keeps its plain fade.
+  const fadeIn = (visible: boolean, mobileDelay = 0) =>
+    isMobile
+      ? {
+          initial: { opacity: 0 },
+          animate: { opacity: visible ? 1 : 0 },
+          transition: { duration: MOBILE_CARD_FADE_DURATION, ease: [0.33, 0, 0, 1] as const, delay: visible ? mobileDelay : 0 },
+        }
+      : {
+          initial: { opacity: 0, y: MASTHEAD_RISE },
+          animate: visible ? { opacity: 1, y: 0 } : { opacity: 0, y: MASTHEAD_RISE },
+          transition: {
+            opacity: { duration: MASTHEAD_FADE_DURATION, ease: MASTHEAD_FADE_EASE },
+            y: { duration: MASTHEAD_RISE_DURATION, ease: MASTHEAD_RISE_EASE },
+          },
+        };
+  const cardFade = fadeIn(restCardsVisible, MOBILE_REST_CARDS_DELAY);
+
+  // Each card is built once and placed by the layout below: desktop's
+  // masonry (Figma 6113:1878) or mobile's single column.
+  // FigBuild is the singular hero: loading bar, then unfold. Its reveal
+  // (introReady) drives the rest of the page's timing.
+  const figbuildCard = (
+    <div data-casestudy-card>
+      <IntroCard start={isMobile ? introStart : leftCardStart} onReveal={() => setIntroReady(true)}>
+        <CasestudyCard
+          video={CARD_DATA[2].video}
+          cover={CARD_DATA[2].cover}
+          title={CARD_DATA[2].title}
+          tag={isMobile ? undefined : "Shipped 2026"}
+          description={CARD_DATA[2].description}
+          isMobile={isMobile}
+          showFigmaLogo
+          mediaAspectRatio={isMobile ? undefined : HERO_ASPECT_RATIO}
+          onSelect={() => navigate(CARD_DATA[2].path)}
+        />
+      </IntroCard>
+    </div>
+  );
+  const gentleMonsterCard = (
+    <motion.div data-casestudy-card {...cardFade}>
+      <CasestudyCard
+        video={CARD_DATA[0].video}
+        cover={CARD_DATA[0].cover}
+        title={CARD_DATA[0].title}
+        tag="Handed Off 2024"
+        description={CARD_DATA[0].description}
+        isMobile={isMobile}
+        showFigmaLogo
+        brandIcon={{ viewBox: icons.brands.gentlemonster.viewBox, d: icons.brands.gentlemonster.paths[0].d, background: "var(--color-surface-primary)" }}
+        mediaAspectRatio="4 / 3"
+        onSelect={() => navigate(CARD_DATA[0].path)}
+      />
+    </motion.div>
+  );
+  const aixelsCard = (
+    <motion.div data-casestudy-card {...cardFade}>
+      <CasestudyCard
+        video={CARD_DATA[3].video}
+        cover={CARD_DATA[3].cover}
+        title={CARD_DATA[3].title}
+        tag="Hackathon Winner 2026"
+        description={CARD_DATA[3].description}
+        isMobile={isMobile}
+        showFigmaLogo
+        brandIcon={{ viewBox: icons.brands.aixels.viewBox, d: icons.brands.aixels.paths[0].d, background: "#2F0023", fill: "#FF00D0" }}
+        mediaAspectRatio="1 / 1"
+        onSelect={() => navigate(CARD_DATA[3].path)}
+      />
+    </motion.div>
+  );
+  const texasCard = (
+    <motion.div data-casestudy-card {...cardFade}>
+      <CasestudyCard
+        video={CARD_DATA[4].video}
+        cover={CARD_DATA[4].cover}
+        title={CARD_DATA[4].title}
+        description={CARD_DATA[4].description}
+        isMobile={isMobile}
+        showFigmaLogo
+        brandIcon={{ viewBox: icons.brands.texid.viewBox, d: icons.brands.texid.paths[0].d, background: "var(--color-surface-primary)" }}
+        onSelect={() => navigate(CARD_DATA[4].path)}
+      />
+    </motion.div>
+  );
+  // Kandi has no media or case-study page yet: placeholder box, not clickable.
+  const kandiCard = (
+    <motion.div data-casestudy-card {...cardFade}>
+      <CasestudyCard
+        title={CARD_DATA[1].title}
+        tag="Magic Spells Studios"
+        description={CARD_DATA[1].description}
+        isMobile={isMobile}
+        showFigmaLogo
+        brandIcon={{ background: "var(--color-surface-primary)", letter: "K" }}
+        mediaAspectRatio="3 / 2"
+      />
+    </motion.div>
+  );
+
+  const masonryColumn: CSSProperties = { flex: "1 1 0", minWidth: 0, display: "flex", flexDirection: "column", gap: LAYOUT_GAP };
 
   return (
     <div className="relative min-h-screen">
@@ -1477,105 +916,67 @@ export default function Home() {
 
       <div style={{ position: "relative", zIndex: 1 }}>
 
-      <Masthead show={introStart} cardVisible={introCardVisible} onContentHeight={setMastheadContentHeight} />
-
-      {/* Masthead above is desktop-only (leans on the 3-column grid and the
-          nav's fixed position); mobile gets its own stacked version. */}
-      {isMobile && <MobileMasthead show={introStart} />}
-
-      <div
-        ref={introCardWrapperRef}
-        style={{
-          paddingLeft: 24,
-          paddingRight: 24,
-          // MASTHEAD_TOP twice: once for the masthead's own top clearance,
-          // once mirrored below its real (measured) content, so the card's
-          // top margin matches the masthead text's exactly.
-          marginTop: isMobile ? 0 : MASTHEAD_TOP * 2 + mastheadContentHeight,
-        }}
-      >
-        <div data-casestudy-card style={{ position: "relative", width: "100%" }}>
-          <IntroCard data={CARD_DATA[0]} isMobile={isMobile} start={introStart} onReveal={() => setIntroReady(true)} />
-        </div>
-      </div>
-      <div
-        style={{
-          paddingLeft: 24,
-          paddingRight: 24,
-          marginTop: GRID_GUTTER,
-          marginBottom: 100,
-        }}
-      >
-    
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: introReady ? 1 : 0 }}
-          transition={{ duration: 0.6, ease: [0.33, 0, 0, 1], delay: introReady ? 0.5 : 0 }}
-          style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(3, 1fr)", gap: GRID_GUTTER }}
-        >
-          <div data-casestudy-card style={{ gridColumn: !isMobile ? "span 2" : undefined }}>
-            <EditorialGridTile
-              video={CARD_DATA[1].video}
-              cover={CARD_DATA[1].cover}
-              title={CARD_DATA[1].title}
-              description={CARD_DATA[1].description}
-              readTime={CARD_DATA[1].readTime}
-              isMobile={isMobile}
-              showFigmaLogo
-              brandIcon={{ background: "var(--color-surface-primary)", letter: "C" }}
-              onSelect={() => navigate(CARD_DATA[1].path)}
-            />
+      {isMobile ? (
+        <>
+          <MobileMasthead />
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              gap: MOBILE_CARD_GAP,
+              paddingLeft: GRID_SIDE_PAD,
+              paddingRight: GRID_SIDE_PAD,
+              marginBottom: 100,
+            }}
+          >
+            {figbuildCard}
+            {gentleMonsterCard}
+            {aixelsCard}
+            {texasCard}
+            {kandiCard}
+            {/* Intentionally blank -- nothing left to mark yet. */}
+            <motion.div {...cardFade}>
+              <CasestudyCard title="Title" isMobile />
+            </motion.div>
           </div>
-          <div data-casestudy-card>
-            <EditorialGridTile
-              video={CARD_DATA[2].video}
-              cover={CARD_DATA[2].cover}
-              title={CARD_DATA[2].title}
-              description={CARD_DATA[2].description}
-              readTime={CARD_DATA[2].readTime}
-              aspectRatio={GRID_CELL_ASPECT_RATIO}
-              isMobile={isMobile}
-              showFigmaLogo
-              onSelect={() => navigate(CARD_DATA[2].path)}
-            />
+        </>
+      ) : (
+        <>
+          <LocationTimeMark />
+          {/* Same 12-column grid as before; everything lives in columns
+              3–10. The masonry's two halves each span exactly four of
+              those columns (8 columns minus one gutter, halved). */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: gridTemplate,
+              columnGap: GRID_GUTTER,
+              paddingLeft: GRID_SIDE_PAD,
+              paddingRight: GRID_SIDE_PAD,
+              paddingTop: DESKTOP_CONTENT_TOP,
+              marginBottom: 100,
+            }}
+          >
+            <div style={{ gridColumn: DESKTOP_CONTENT_COLUMNS, display: "flex", flexDirection: "column", gap: LAYOUT_GAP }}>
+              <Masthead show={introStart} />
+              {figbuildCard}
+              <div style={{ display: "flex", alignItems: "flex-start", gap: GRID_GUTTER }}>
+                <div style={masonryColumn}>
+                  {aixelsCard}
+                  <motion.div {...cardFade}>
+                    <WelcomeCard />
+                  </motion.div>
+                  {kandiCard}
+                </div>
+                <div style={masonryColumn}>
+                  {gentleMonsterCard}
+                  {texasCard}
+                </div>
+              </div>
+            </div>
           </div>
-          <div data-casestudy-card>
-            <EditorialGridTile
-              video={CARD_DATA[3].video}
-              cover={CARD_DATA[3].cover}
-              title={CARD_DATA[3].title}
-              description={CARD_DATA[3].description}
-              readTime={CARD_DATA[3].readTime}
-              aspectRatio={GRID_CELL_ASPECT_RATIO}
-              isMobile={isMobile}
-              showFigmaLogo
-              // No icon for Aixels — a brandIcon with no d/letter renders
-              // blank instead of falling back to the generic Figma mark.
-              brandIcon={{ background: "var(--color-surface-primary)" }}
-              onSelect={() => navigate(CARD_DATA[3].path)}
-            />
-          </div>
-          <div data-casestudy-card>
-            <EditorialGridTile
-              video={CARD_DATA[4].video}
-              cover={CARD_DATA[4].cover}
-              title={CARD_DATA[4].title}
-              description={CARD_DATA[4].description}
-              readTime={CARD_DATA[4].readTime}
-              aspectRatio={GRID_CELL_ASPECT_RATIO}
-              isMobile={isMobile}
-              showFigmaLogo
-              brandIcon={{ viewBox: icons.brands.texid.viewBox, d: icons.brands.texid.paths[0].d, background: "var(--color-surface-primary)" }}
-              onSelect={() => navigate(CARD_DATA[4].path)}
-            />
-          </div>
-          {/* Intentionally blank -- nothing left to mark yet (see
-              CardTitleBlock's showFigmaLogo=false placeholder-tile branch). */}
-          <div>
-            <EditorialGridTile title="Title" aspectRatio={GRID_CELL_ASPECT_RATIO} isMobile={isMobile} />
-          </div>
-        </motion.div>
-      </div>
+        </>
+      )}
 
       </div> {/* end scrollable content */}
 

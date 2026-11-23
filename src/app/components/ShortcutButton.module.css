@@ -28,23 +28,31 @@
 
 /* Surface (background type) contexts */
 .button[data-surface="background"] {
-  background: var(--color-button-default-fill);
+  background: var(--color-button-primary-default);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 .button[data-surface="background"]:hover {
-  background: var(--color-button-default-hover-fill);
+  background: var(--color-button-primary-hover);
 }
 
 .button[data-surface="surface1"] {
-  background: var(--color-button-default-hover-fill);
+  background: var(--color-button-primary-hover);
 }
 
 .button[data-surface="ghost"] {
   background: transparent;
 }
 .button[data-surface="ghost"]:hover {
-  background: var(--color-button-default-hover-fill);
+  background: var(--color-button-primary-hover);
+}
+
+/* Sits on a surface/layer-1 popup (Lab modal's esc button). */
+.button[data-surface="layer2"] {
+  background: var(--color-surface-layer2);
+}
+.button[data-surface="layer2"]:hover {
+  background: var(--color-surface-layer3);
 }
 
 .icon {
@@ -108,8 +116,16 @@
 .button[data-surface="ghost"]:hover .key {
   background: var(--color-surface-layer3);
 }
-.button[data-surface="surface1"] .key {
+.button[data-surface="surface1"] .key,
+.button[data-surface="layer2"] .key {
   background: var(--color-surface-layer3);
+}
+/* Label/Smallest keycap text (Lab modal's esc button). */
+.button[data-surface="layer2"] .key {
+  font-family: var(--text-font\/default);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1;
 }
 .button:hover .key {
   color: var(--color-text-primary);

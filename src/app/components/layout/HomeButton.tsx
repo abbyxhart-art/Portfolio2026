@@ -7,7 +7,12 @@ export default function HomeButton() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.shiftKey && e.key === "A") navigate("/");
+      if (e.shiftKey && e.key === "A") {
+        // Drop focus from whatever was last clicked so the keypress doesn't
+        // trigger its :focus-visible ring on the way home.
+        (document.activeElement as HTMLElement | null)?.blur();
+        navigate("/");
+      }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);

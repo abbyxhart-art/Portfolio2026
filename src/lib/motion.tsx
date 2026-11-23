@@ -16,6 +16,7 @@ export {
   useAnimationControls,
   useIsPresent,
   useDragControls,
+  MotionConfig,
 } from 'motion/react';
 
 const MOTION_KEYS = new Set([

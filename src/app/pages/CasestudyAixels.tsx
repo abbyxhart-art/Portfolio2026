@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import { useNavEntrance } from "../hooks/useNavEntrance";
+import { MASTHEAD_TOP } from "../navPosition";
 import { motion } from "@/lib/motion";
 import UpNext from "../components/casestudy/UpNext";
 import SectionNavigation from "../components/casestudy/SectionNavigation";
+import CasestudyIntro from "../components/casestudy/CasestudyIntro";
 import VideoControls from "../components/VideoControls";
 
 const AIXELS_SECTIONS = [
@@ -37,7 +39,7 @@ export default function CasestudyAixels() {
   }, []);
 
   return (
-    <div className="relative min-h-screen overflow-x-clip" style={{ backgroundColor: "#161617" }}>
+    <div className="relative min-h-screen overflow-x-clip" style={{ backgroundColor: "var(--color-surface-primary)" }}>
       <SectionNavigation sections={AIXELS_SECTIONS} title="AIXELS Casestudy Navigation" />
 
 
@@ -45,44 +47,28 @@ export default function CasestudyAixels() {
         initial={shouldAnimate ? { opacity: 0, y: 24 } : false}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: "easeOut" }}
-        className="flex flex-col items-center px-[16px] md:pl-[calc(var(--main-nav-right,240px)_+_24px)] md:pr-[16vw] pt-[20vh] pb-[15vh] relative z-[1]"
+        // Desktop: start level with Home's masthead text (MASTHEAD_TOP).
+        style={{ "--masthead-top": `${MASTHEAD_TOP}px` } as React.CSSProperties}
+        className="flex flex-col items-center px-[16px] md:pl-[var(--casestudy-padding-left)] md:pr-[var(--casestudy-padding-right)] pt-[20vh] md:pt-[var(--masthead-top)] pb-[15vh] relative z-[1]"
       >
         <div className="flex flex-col gap-[var(--gap-section)] items-center w-full">
 
-          <div className="flex flex-col gap-[32px] items-center w-full">
+          <div className="flex flex-col gap-[64px] items-center w-full">
+
+            <CasestudyIntro
+              title="Aixels"
+              paragraphs={[
+                "RIT hosts a creative collision every year.",
+                "In just two days we created an installation that checks all the boxes: art, a line of people dancing, screaming, clapping for all 5 hours, and a working product.",
+              ]}
+              meta={[
+                { label: "Team", value: "4 New Media Designers, 2 Visual Communication" },
+                { label: "Scope", value: "Agentic Design" },
+                { label: "Year", value: "2026" },
+              ]}
+            />
 
             <motion.div
-              className="flex flex-col md:flex-row items-start justify-between md:gap-[24px] w-full font-['SF_Pro_Display',sans-serif]"
-            >
-              <div className="flex flex-col gap-[16px] items-start w-full md:w-[565px] shrink-0">
-                <p className="font-medium leading-[1.65] text-[#faf9ff] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
-                  Aixels
-                </p>
-                <div className="font-regular text-[#908e99] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
-                  <p className="leading-[1.65] mb-[16px]">RIT hosts a creative collision every year.</p>
-                  <p className="leading-[1.65]">In just two days we created an installation that checks all the boxes: art, a line of people dancing, screaming, clapping for all 5 hours, and a working product.</p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-[32px] self-stretch shrink-0 font-regular text-[length:var(--typography-body-default-font-size)]">
-                <div className="flex flex-col gap-[16px] items-start h-full">
-                  <p className="leading-[1.65] font-medium text-[#faf9ff]">Team</p>
-                  <div className="text-[#908e99] leading-none">
-                    <p className="mb-[12px]">4 New Media Designers</p>
-                    <p>2 Visual Communication</p>
-                  </div>
-                </div>
-                <div className="flex flex-col gap-[32px] items-start h-full">
-                  <div className="flex flex-col gap-[16px] items-start">
-                    <p className="leading-[1.65] font-medium text-[#faf9ff]">Scope</p>
-                    <p className="text-[#908e99] leading-none">Agentic Design</p>
-                  </div>
-                  <p className="text-[#908e99] leading-none">2026</p>
-                </div>
-              </div>
-            </motion.div>
-
-            <div
               className="aspect-[3/2] bg-[#505050] w-full overflow-hidden relative"
               style={{ borderRadius: "var(--radius-component-image)" }}
             >
@@ -93,7 +79,7 @@ export default function CasestudyAixels() {
                 src={vidHero}
               />
               <VideoControls videoRef={heroVideoRef} />
-            </div>
+            </motion.div>
 
           </div>
 
@@ -101,36 +87,36 @@ export default function CasestudyAixels() {
 
             <div className="flex flex-col gap-[24px] items-start w-full">
               <div className="flex flex-col gap-[16px] items-start w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[15px]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[15px]">
                   The result
                 </p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-display-title-smallest-font-size)]">
+                <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)]">
                   5 hours of nonstop fun
                 </p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[var(--typography-body-default-line-height)] text-[color:var(--text\/secondary,#908e99)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[var(--typography-body-default-line-height)] text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                   Our booth was never without a crowd of people. Everyone had something fun and nice to say about our project, even a potential promise to come back to the project later.
                 </p>
               </div>
-              <div className="aspect-[3/2] w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[#242326] p-[16px]">
+              <div className="aspect-[3/2] w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[color:var(--color-surface-layer1)] p-[16px]">
                 <img src={imgFeedback} className="w-full h-full object-cover rounded-[var(--radius-component-image)]" alt="5 hours of nonstop fun at the booth" />
               </div>
             </div>
 
             <div
               className="flex gap-[24px] items-start p-[24px] rounded-[8px] w-full h-[132px]"
-              style={{ backgroundColor: "#242326" }}
+              style={{ backgroundColor: "var(--color-surface-layer1)" }}
             >
               <img
                 src={imgMe}
-                className="h-full aspect-square rounded-[8px] object-cover shrink-0 bg-[#242326]"
+                className="h-full aspect-square rounded-[8px] object-cover shrink-0 bg-[color:var(--color-surface-layer1)]"
                 style={{ objectPosition: "85% 35%" }}
                 alt="Presenting Aixels at the creative collision showcase"
               />
               <div className="flex flex-col items-start flex-1 min-w-0 font-['SF_Pro_Display',sans-serif] text-[length:var(--typography-body-default-font-size)]">
-                <p className="font-[var(--typography-body-default-intense-font-weight)] leading-[var(--typography-body-default-intense-line-height)] text-[color:var(--text\/secondary,#D1CEDC)] max-w-[65ch] w-full">
+                <p className="font-[var(--typography-body-default-intense-font-weight)] leading-[var(--typography-body-default-intense-line-height)] text-[color:var(--color-text-between)] max-w-[65ch] w-full">
                   Poke the bear: AI  →  this was the first year students were mixed in their opinion with the prompt
                 </p>
-                <p className="font-regular leading-[var(--typography-body-default-line-height)] text-[color:var(--text\/secondary,#908e99)] max-w-[65ch] w-full">
+                <p className="font-regular leading-[var(--typography-body-default-line-height)] text-[color:var(--color-text-secondary)] max-w-[65ch] w-full">
                   Student debate greatly narrowed our scope. We stayed away from interactions with filters, generated content, or chatbots! Mars, my teammate, said AI was a mirror to craft and we ran with that concept.
                 </p>
               </div>
@@ -140,13 +126,13 @@ export default function CasestudyAixels() {
           <div id="cs-process" className="flex flex-col gap-[var(--gap-section)] items-start w-full">
 
             <div className="flex flex-col gap-[16px] items-center w-full font-['SF_Pro_Display',sans-serif]">
-              <p className="font-regular text-[12px] tracking-[0.08em] leading-[16.5px] uppercase text-[#908e99] text-center">
+              <p className="font-regular text-[12px] tracking-[0.08em] leading-[16.5px] uppercase text-[color:var(--color-text-secondary)] text-center">
                 Process Work
               </p>
-              <p className="font-medium text-[clamp(28px,4vw,40px)] leading-[1.2] text-[#faf9ff] text-center">
+              <p className="font-medium text-[clamp(28px,4vw,40px)] leading-[1.2] text-[color:var(--color-text-primary)] text-center">
                 Four layers of pixels that shift based on sound
               </p>
-              <p className="font-regular text-[length:var(--typography-body-default-font-size)] leading-[1.65] text-[#908e99] text-center">
+              <p className="font-regular text-[length:var(--typography-body-default-font-size)] leading-[1.65] text-[color:var(--color-text-secondary)] text-center">
                 We wanted noise for users to shout at AI, to scream, to laugh, to feel large emotions
               </p>
             </div>
@@ -154,37 +140,37 @@ export default function CasestudyAixels() {
             <div className="flex flex-col gap-[var(--gap-section)] items-start w-full">
 
               <div
-                className="border border-[#302f34] flex flex-col gap-[var(--gap-section)] items-start p-[24px] relative rounded-[8px] w-full"
+                className="border border-[color:var(--color-border-dark)] flex flex-col gap-[var(--gap-section)] items-start p-[24px] relative rounded-[8px] w-full"
                 style={{ background: "linear-gradient(to bottom, rgba(55,54,61,0.1) 0%, rgba(22,22,23,0.1) 50%)" }}
               >
-                <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-display-title-smallest-font-size)] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)] max-w-[65ch] w-full">
                   Pixels + Interactions
                 </p>
 
                 <div className="flex gap-[24px] items-start w-full">
                   <div className="flex flex-col gap-[24px] items-start flex-1 min-w-0">
                     <div className="flex flex-col gap-[16px] items-start w-full">
-                      <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[15px]">
+                      <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[15px]">
                         Pixel color
                       </p>
-                      <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-display-title-smallest-font-size)]">
+                      <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)]">
                         Color is mapped to the tone of the room
                       </p>
                     </div>
-                    <div className="aspect-square w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[#1c1b1f]">
+                    <div className="aspect-square w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[color:var(--color-surface-layer1)]">
                       <video autoPlay loop muted playsInline preload="auto" className="w-full h-full object-cover" src={vidPixelLayer} />
                     </div>
                   </div>
                   <div className="flex flex-col gap-[24px] items-start flex-1 min-w-0">
                     <div className="flex flex-col gap-[16px] items-start w-full">
-                      <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[15px]">
+                      <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[15px]">
                         Pixel size
                       </p>
-                      <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-display-title-smallest-font-size)]">
+                      <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)]">
                         Size is mapped to volume
                       </p>
                     </div>
-                    <div className="aspect-square w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[#1c1b1f]">
+                    <div className="aspect-square w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[color:var(--color-surface-layer1)]">
                       <video autoPlay loop muted playsInline preload="auto" className="w-full h-full object-cover" src={vidSoundGrid} />
                     </div>
                   </div>
@@ -192,44 +178,44 @@ export default function CasestudyAixels() {
 
                 <div className="flex flex-col gap-[24px] items-start w-full">
                   <div className="flex flex-col gap-[16px] items-start w-full">
-                    <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[15px]">
+                    <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[15px]">
                       User inputs
                     </p>
-                    <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-display-title-smallest-font-size)]">
+                    <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)]">
                       Screenshot and delightful sound
                     </p>
-                    <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--text\/secondary,#908e99)] text-[15px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                    <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[15px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                       Using Mediapipe, I mapped common hand signals, the most common being a screenshot for people to share later
                     </p>
                   </div>
-                  <div className="w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[#242326]">
+                  <div className="w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[color:var(--color-surface-layer1)]">
                     <img src={imgUserInputs} className="w-full h-auto object-contain" alt="Hand signal inputs mapped to sounds" />
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-[24px] items-start w-full">
                   <div className="flex flex-col gap-[16px] items-start w-full">
-                    <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[15px]">
+                    <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[15px]">
                       Layers
                     </p>
-                    <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-display-title-smallest-font-size)]">
+                    <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)]">
                       AI icons
                     </p>
-                    <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--text\/secondary,#908e99)] text-[15px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                    <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[15px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                       Icons were chosen based on clarity of size, with Claude, Gemini, and ChatGPT going from light to dark
                     </p>
                   </div>
-                  <div className="aspect-[3/2] w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[#242326]">
+                  <div className="aspect-[3/2] w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[color:var(--color-surface-layer1)]">
                     <img src={imgStructure} className="w-full h-full object-cover" alt="Four layers of the pixel system, from base color to AI icon overlay" />
                   </div>
                 </div>
               </div>
 
               <div
-                className="border border-[#302f34] flex flex-col gap-[var(--gap-section)] items-start p-[24px] relative rounded-[8px] w-full"
+                className="border border-[color:var(--color-border-dark)] flex flex-col gap-[var(--gap-section)] items-start p-[24px] relative rounded-[8px] w-full"
                 style={{ background: "linear-gradient(to bottom, rgba(55,54,61,0.1) 0%, rgba(22,22,23,0.1) 50%)" }}
               >
-                <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-display-title-smallest-font-size)] max-w-[65ch] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)] max-w-[65ch] w-full">
                   Testing the grid
                 </p>
 
@@ -242,21 +228,21 @@ export default function CasestudyAixels() {
                   ].map(({ time, caption, media }, i) => (
                     <div key={i} className="flex flex-col gap-[24px] items-start">
                       <div className="flex flex-col gap-[16px] items-start w-full">
-                        <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[15px]">
+                        <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[15px]">
                           {time}
                         </p>
-                        <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-display-title-smallest-font-size)]">
+                        <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)]">
                           {caption}
                         </p>
                       </div>
                       {media === "pass1" ? (
-                        <div className="aspect-[2/1] w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[#242326]">
+                        <div className="aspect-[2/1] w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[color:var(--color-surface-layer1)]">
                           <video autoPlay loop muted playsInline className="w-full h-full object-cover" src={vidPass1} />
                         </div>
                       ) : (
                         <img
                           src={media === "pass2" ? imgPass2 : media === "pass3" ? imgPass3 : imgPass4}
-                          className="aspect-[2/1] rounded-[var(--radius-component-image)] w-full object-cover bg-[#242326]"
+                          className="aspect-[2/1] rounded-[var(--radius-component-image)] w-full object-cover bg-[color:var(--color-surface-layer1)]"
                           alt={caption}
                         />
                       )}
@@ -267,17 +253,17 @@ export default function CasestudyAixels() {
 
               <div className="flex flex-col gap-[24px] items-start w-full">
                 <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--text\/secondary,#908e99)] text-[15px]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[15px]">
                     Final Setup
                   </p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--text\/primary,#faf9ff)] text-[length:var(--typography-display-title-smallest-font-size)]">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-[350] leading-[var(--typography-display-title-smallest-line-height)] font-medium text-[color:var(--color-text-primary)] text-[length:var(--typography-display-title-smallest-font-size)]">
                     A macbook and a dream
                   </p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--text\/secondary,#908e99)] text-[15px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[15px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                     The whole experience ran off my macbook and a chrome browser!
                   </p>
                 </div>
-                <div className="aspect-[3/2] w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[#242326] p-[16px]">
+                <div className="aspect-[3/2] w-full overflow-hidden rounded-[var(--radius-component-image)] bg-[color:var(--color-surface-layer1)] p-[16px]">
                   <img src={imgSetup} className="w-full h-full object-cover rounded-[var(--radius-component-image)]" alt="Final setup" />
                 </div>
               </div>
@@ -288,38 +274,38 @@ export default function CasestudyAixels() {
 
           <div id="cs-review" className="flex flex-col gap-[16px] items-start w-full">
 
-            <p className="font-['SF_Pro_Display',sans-serif] font-regular text-[12px] tracking-[0.08em] leading-[16.5px] uppercase text-[#908e99] text-center max-w-[65ch] w-full">
+            <p className="font-['SF_Pro_Display',sans-serif] font-regular text-[12px] tracking-[0.08em] leading-[16.5px] uppercase text-[color:var(--color-text-secondary)] text-center max-w-[65ch] w-full">
               Results + Reflections
             </p>
 
             <div className="flex flex-col gap-[16px] items-start w-full">
 
-              <div className="bg-[#242326] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] leading-[2.05] text-[color:var(--text\/tertiary,#585564)] text-[14px] w-[10px] shrink-0">1</p>
+              <div className="bg-[color:var(--color-surface-layer1)] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] leading-[2.05] text-[color:var(--color-text-tertiary)] text-[14px] w-[10px] shrink-0">1</p>
                 <div className="flex flex-col items-start flex-1 min-w-0">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-[var(--typography-body-default-intense-font-weight)] leading-[var(--typography-body-default-intense-line-height)] text-[color:var(--text\/between,#d1cedc)] text-[length:var(--typography-body-default-intense-font-size)] whitespace-nowrap">Simplicity &gt; Complexity</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[var(--typography-body-default-line-height)] text-[color:var(--text\/secondary,#908e99)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-[var(--typography-body-default-intense-font-weight)] leading-[var(--typography-body-default-intense-line-height)] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-intense-font-size)] whitespace-nowrap">Simplicity &gt; Complexity</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[var(--typography-body-default-line-height)] text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                     The response was incredible! Our work ended up being the lightest project in the showcase, with other teams having lots of touch points and long flows to work with over two days
                   </p>
                 </div>
               </div>
 
-              <div className="bg-[#242326] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] leading-[2.05] text-[color:var(--text\/tertiary,#585564)] text-[14px] w-[10px] shrink-0">2</p>
+              <div className="bg-[color:var(--color-surface-layer1)] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] leading-[2.05] text-[color:var(--color-text-tertiary)] text-[14px] w-[10px] shrink-0">2</p>
                 <div className="flex flex-col items-start flex-1 min-w-0">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-[var(--typography-body-default-intense-font-weight)] leading-[var(--typography-body-default-intense-line-height)] text-[color:var(--text\/between,#d1cedc)] text-[length:var(--typography-body-default-intense-font-size)] whitespace-nowrap">Winning T-Shirts!</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[var(--typography-body-default-line-height)] text-[color:var(--text\/secondary,#908e99)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-[var(--typography-body-default-intense-font-weight)] leading-[var(--typography-body-default-intense-line-height)] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-intense-font-size)] whitespace-nowrap">Winning T-Shirts!</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[var(--typography-body-default-line-height)] text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                     THANK YOU Mauvis and Grace @ Sogni.AI! I really learned a lot from Mauvis especially sharing his personal story and motivation to start Sogni.AI!
                   </p>
-                  <img src={imgSogniai} className="aspect-[2/1] rounded-[var(--radius-component-image)] object-cover w-[255px] bg-[#242326] mt-[16px]" alt="Sogni.AI" />
+                  <img src={imgSogniai} className="aspect-[2/1] rounded-[var(--radius-component-image)] object-cover w-[255px] bg-[color:var(--color-surface-layer1)] mt-[16px]" alt="Sogni.AI" />
                 </div>
               </div>
 
-              <div className="bg-[#242326] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] leading-[2.05] text-[color:var(--text\/tertiary,#585564)] text-[14px] w-[10px] shrink-0">3</p>
+              <div className="bg-[color:var(--color-surface-layer1)] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
+                <p className="font-['SF_Pro_Display',sans-serif] leading-[2.05] text-[color:var(--color-text-tertiary)] text-[14px] w-[10px] shrink-0">3</p>
                 <div className="flex flex-col items-start flex-1 min-w-0">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-[var(--typography-body-default-intense-font-weight)] leading-[var(--typography-body-default-intense-line-height)] text-[color:var(--text\/between,#d1cedc)] text-[length:var(--typography-body-default-intense-font-size)] whitespace-nowrap">Side questing music beats with Strudel</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[var(--typography-body-default-line-height)] text-[color:var(--text\/secondary,#908e99)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
+                  <p className="font-['SF_Pro_Display',sans-serif] font-[var(--typography-body-default-intense-font-weight)] leading-[var(--typography-body-default-intense-line-height)] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-intense-font-size)] whitespace-nowrap">Side questing music beats with Strudel</p>
+                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[var(--typography-body-default-line-height)] text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                     I also made a custom beat for our experience! It was so fun being able to experiment, though music producer will never be in my future LOL
                   </p>
                 </div>

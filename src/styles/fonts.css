@@ -7,6 +7,24 @@
   font-display: swap;
 }
 
+/* Inter Display = Inter 4 variable with the optical-size axis pinned to 32
+   (Display); weight axis stays variable so 380/450 weights render exactly. */
+@font-face {
+  font-family: 'Inter Display';
+  src: url('../assets/fonts/InterDisplay-VariableFont_wght.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter Display';
+  src: url('../assets/fonts/InterDisplay-Italic-VariableFont_wght.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
 @font-face {
   font-family: 'Inter Tight';
   src: url('../assets/fonts/InterTight-VariableFont_wght.woff2') format('woff2');
@@ -55,5 +73,15 @@
   src: url('../assets/fonts/SF-Pro-Display-MediumItalic.otf') format('opentype');
   font-weight: 500;
   font-style: italic;
+  font-display: swap;
+}
+
+/* Literata Light by TypeTogether (Google Fonts, OFL), latin subset — the
+   home page's serif name heading. */
+@font-face {
+  font-family: 'Literata';
+  src: url('../assets/fonts/Literata-Light-latin.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
   font-display: swap;
 }

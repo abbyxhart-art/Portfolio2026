@@ -9,10 +9,10 @@
   /* Text size scale */
   --text-size\/largest: 50px;
   --text-size\/body-large: 1.0625rem; /* 17px @ 16px root, in rem per web best practice */
-  --text-size\/default: 18px;
+  --text-size\/default: 14px;
   --text-size\/small: 16px;
   --text-size\/extra-small: 14px;
-  --text-size\/smallest: 12px;
+  --text-size\/smallest: 11px;
 
   /* Card text sizes */
   --text-size\/card-title: 17px;
@@ -43,8 +43,8 @@
   --popover:               var(--color-surface-secondary-default);
   --popover-foreground:    var(--color-text-primary);
 
-  --primary:               var(--color-button-primary-default-background);
-  --primary-foreground:    var(--color-button-primary-default-foreground);
+  --primary:               var(--color-button-primary-default);
+  --primary-foreground:    var(--color-button-primary-label);
 
   --secondary:             var(--color-surface-secondary-default);
   --secondary-foreground:  var(--color-text-primary);
@@ -76,12 +76,21 @@
   /* Sidebar */
   --sidebar:                      var(--color-surface-secondary-default);
   --sidebar-foreground:           var(--color-text-primary);
-  --sidebar-primary:              var(--color-button-primary-default-background);
-  --sidebar-primary-foreground:   var(--color-button-primary-default-foreground);
+  --sidebar-primary:              var(--color-button-primary-default);
+  --sidebar-primary-foreground:   var(--color-button-primary-label);
   --sidebar-accent:               var(--color-surface-tertiary-default);
   --sidebar-accent-foreground:    var(--color-text-secondary);
   --sidebar-border:               var(--color-border-default);
   --sidebar-ring:                 var(--color-interactive-focus-ring);
+
+  /* Case study content's desktop side margins — matched to Home's desktop
+     content column (Home.tsx: 12-column grid, 24px side padding, 16px
+     gutters, content in columns 3–10), so both pages share the same left
+     and right edges. Used as padding, so 100% is the page width:
+       one column = (100% - 2*24px - 11*16px) / 12
+       margin     = 24px + 2 * (one column + 16px gutter) */
+  --casestudy-padding-left: calc(24px + 2 * ((100% - 224px) / 12 + 16px));
+  --casestudy-padding-right: calc(24px + 2 * ((100% - 224px) / 12 + 16px));
 }
 
 /* ─── Tailwind theme mapping ─────────────────────────────────────────────── */
@@ -245,4 +254,36 @@
     from { opacity: 0; transform: translateY(-20px); }
     to   { opacity: 1; transform: translateY(0); }
   }
+}
+
+/* ─── Links ──────────────────────────────────────────────────────────────── */
+
+/* Colors live in tokens.json under color.link (→ --color-link-*).
+   Hover = Figma 6143:3856; pressed (clicked) = Figma 6143:3896. */
+.link-highlight {
+  color: var(--color-link-default-foreground);
+  text-decoration: none;
+}
+
+.link-highlight:hover {
+  background: var(--color-link-hover-background);
+  color: var(--color-link-hover-foreground);
+}
+
+.link-highlight:active {
+  background: var(--color-link-pressed-background);
+  color: var(--color-link-pressed-foreground);
+}
+
+/* Footer Friends / Elsewhere: plain text/primary links (no highlight);
+   while one is hovered, the other fades to text/secondary (200ms ease-out).
+   Returning to text/primary is instant. */
+.footer-page-links a {
+  color: var(--color-text-primary);
+  transition: none;
+}
+
+.footer-page-links:has(a:hover) a:not(:hover) {
+  color: var(--color-text-secondary);
+  transition: color 200ms ease-out;
 }

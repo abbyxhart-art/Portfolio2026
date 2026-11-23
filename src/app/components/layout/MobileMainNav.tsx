@@ -10,6 +10,7 @@ const PILL_NAV_LINKS = [
   { label: "Home",  to: "/",      end: true },
   { label: "Lab",   to: "/lab",   end: false },
   { label: "About", to: "/about", end: false },
+  { label: "Friends", to: "/friends", end: false },
 ];
 
 // Round buttons beside the pill. icons.json's instagram path is drawn on an
@@ -34,7 +35,7 @@ const SOCIALS_COLLAPSE_DURATION = 0.6;
 const SOCIALS_COLLAPSE_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
 
 const pillSurfaceStyle: React.CSSProperties = {
-  background: "var(--color-button-default-fill)",
+  background: "var(--color-button-primary-default)",
   backdropFilter: "blur(6px)",
   WebkitBackdropFilter: "blur(6px)",
 };
@@ -106,7 +107,7 @@ export default function MobileMainNav() {
               <span>{label}</span>
               {to === "/lab" && (
                 <span
-                  className="flex items-center justify-center shrink-0 h-[16px] px-[6px] rounded-[12px] text-[12px] leading-none"
+                  className="flex items-center justify-center shrink-0 h-[16px] px-[6px] rounded-[12px] text-[length:var(--typography-label-nav-font-size)] leading-none"
                   style={{ background: "rgba(63,62,71,0.5)", color: "var(--color-text-secondary)" }}
                 >
                   {LAB_CARD_COUNT}
@@ -139,7 +140,7 @@ export default function MobileMainNav() {
               aria-label={label}
               tabIndex={socialsHidden ? -1 : undefined}
               className="flex items-center justify-center shrink-0 p-[8px] rounded-[50px]"
-              style={{ width: MAIN_NAV_PILL_HEIGHT, height: MAIN_NAV_PILL_HEIGHT, background: "var(--color-button-default-fill)" }}
+              style={{ width: MAIN_NAV_PILL_HEIGHT, height: MAIN_NAV_PILL_HEIGHT, background: "var(--color-button-primary-default)" }}
             >
               <svg width="24" height="24" viewBox={iconViewBox} fill="none" xmlns="http://www.w3.org/2000/svg">
                 {icon.paths.map((p, i) => (

@@ -48,14 +48,14 @@ export default function UpNext({ currentId }: { currentId: string }) {
         onMouseLeave={() => setIsHover(false)}
       >
         <div className="flex items-center px-[16px]">
-          <p className="font-['Inter_Tight',sans-serif] leading-none text-[#908e99] text-[length:var(--typography-body-default-font-size)] whitespace-nowrap">
+          <p className="font-['Inter_Tight',sans-serif] leading-none text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] whitespace-nowrap">
             Up next
           </p>
         </div>
 
         <div className="relative flex flex-col gap-[16px] items-start p-[16px] w-full">
           <div
-            className="absolute pointer-events-none rounded-[8px] border border-[#d1cedc] transition-all duration-300 ease-out"
+            className="absolute pointer-events-none rounded-[8px] border border-[color:var(--color-border-light)] transition-all duration-300 ease-out"
             style={{
               inset: isHover ? "0px" : "8px",
               opacity: isHover ? 1 : 0,
@@ -64,7 +64,7 @@ export default function UpNext({ currentId }: { currentId: string }) {
 
           <p
             className={`font-['Inter_Tight',sans-serif] leading-[1.25] text-[length:var(--typography-display-title-smallest-font-size)] whitespace-nowrap transition-colors duration-300 ease-out ${isHover ? "font-medium" : "font-normal"}`}
-            style={{ color: isHover ? "var(--text\\/primary, #faf9ff)" : "#585564" }}
+            style={{ color: isHover ? "var(--color-text-primary)" : "var(--color-text-tertiary)" }}
           >
             {next.title}
           </p>

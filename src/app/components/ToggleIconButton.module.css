@@ -33,7 +33,7 @@
 
 .button:hover,
 .button[data-active="true"] {
-  background: var(--color-button-default-fill);
+  background: var(--color-button-primary-default);
 }
 
 .icon {

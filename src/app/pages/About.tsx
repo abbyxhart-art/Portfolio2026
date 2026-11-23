@@ -1,382 +1,150 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import gsap from "gsap";
-import { motion, useAnimationControls } from "@/lib/motion";
-import icons from "../../assets/icons/icons.json";
-import SpotifyPlayer, { PillLink } from "../components/about/SpotifyPlayer";
-import config from "../../assets/project/about/config.JPG";
-import art1 from "../../assets/project/about/art_1.JPG";
-import about3 from "../../assets/project/about/about_3.png";
-import eye3 from "../../assets/project/about/eye_3.png";
+import type { CSSProperties, ReactNode } from "react";
+import { useIsMobile } from "../components/ui/use-mobile";
+import { NAV_TOP_HOME } from "../navPosition";
+import abbyMarkOrange from "../../assets/icons/abby-mark-orange.svg";
+import visitingPhoto from "../../assets/project/about/visiting.JPG";
 
-// Same 6-column grid as Home's masthead (GRID_SIDE_PAD / GRID_GUTTER there),
-// so the bio's columns 3–4 line up with Home's Introduction/Experience.
-const GRID_SIDE_PAD = 24;
-const GRID_GUTTER = 16;
-// Figma (About, 5914:4549): heading sits 188px from the top.
-const ABOUT_TOP = 188;
-const ABOUT_BOTTOM = 188;
-// One gap for everything in the bio — heading to first paragraph and
-// paragraph to paragraph.
-const BIO_GAP = 16;
+// Figma (About, 6180:2568). One column on the site's theoretical 12-column
+// grid — 24px gutters, 24px side margins — starting on column 5 and spanning
+// the middle 4 columns. COL is one column's width, read off the page's
+// content box (100cqw inside the container-type wrapper in About()).
+const COLUMNS = 12;
+const GUTTER = 24;
+const SIDE_MARGIN = 24;
+const COL = `((100cqw - ${GUTTER * (COLUMNS - 1)}px) / ${COLUMNS})`;
+// Width of `n` columns plus the gutters between them.
+const span = (n: number) => `calc(${COL} * ${n} + ${GUTTER * (n - 1)}px)`;
+// Distance from the content's left edge to the start of column `n + 1`.
+const offset = (n: number) => `calc(${COL} * ${n} + ${GUTTER * n}px)`;
 
-const gridStyle: CSSProperties = {
-  gridTemplateColumns: "repeat(6, 1fr)",
-  gap: GRID_GUTTER,
-  alignItems: "start",
-  paddingLeft: GRID_SIDE_PAD,
-  paddingRight: GRID_SIDE_PAD,
-  paddingTop: ABOUT_TOP,
-  paddingBottom: 0,
+// Content (the image first) starts level with the top of the main nav.
+const ABOUT_TOP = NAV_TOP_HOME;
+const ABOUT_BOTTOM = 150;
+const MOBILE_TOP = 120;
+const SECTION_GAP = 72; // between image / intro / experience / influences
+const BLOCK_GAP = 16; // heading → body inside a section
+
+const IMAGE_HEIGHT = 240;
+const IMAGE_RADIUS = "var(--radius-component-image)";
+
+// Body/Default: 15px / 1.6.
+const bodyStyle: CSSProperties = {
+  margin: 0,
+  fontSize: "var(--typography-body-default-font-size)",
+  lineHeight: 1.6,
 };
+const primary: CSSProperties = { ...bodyStyle, color: "var(--color-text-primary)" };
+const secondary: CSSProperties = { ...bodyStyle, color: "var(--color-text-secondary)" };
 
-// Photo panel (Figma: 5928:5066). Three cards on the 6-column grid —
-// a square in column 2, a 3:2 across 3–4 (left edge on the bio's), and a
-// square in column 5 — inside a panel with "Series" tabs that swap
-// every card at once. The panel's fill and tabs stay hidden until the
-// visitor first hovers the photos, then stay for the rest of the visit;
-// they always take up their space, so revealing them never moves a card.
-const PHOTO_ROW_TOP = "14vh";
-const PANEL_PAD = 24;
-// Same fill as the main navigation pill (SectionNavigation).
-const PANEL_FILL = "var(--color-button-default-fill)";
-const PANEL_REVEAL = "400ms cubic-bezier(0.33, 0, 0, 1)";
-// The panel's grid area is columns 2–6 (5 columns + 4 gaps); its right
-// margin trims it back to 24px past the right card, which ends at column
-// 5's right edge — one column (plus the last gap) short of that area.
-const PANEL_RIGHT_TRIM = `calc((100% - ${GRID_GUTTER * 4}px) / 5 + ${GRID_GUTTER - PANEL_PAD}px)`;
-// One page column, from inside the panel's content box (4 columns + 3 gaps).
-const PANEL_COL = `calc((100% - ${GRID_GUTTER * 3}px) / 4)`;
-
-// Each card holds one layer per series, stacked; only the current series'
-// layer shows, crossfading on change. Every layer stays mounted, so the
-// playlist keeps playing while it's hidden.
-type PhotoLayer = { content: ReactNode; caption?: string };
-const SET_FADE = "opacity 1000ms cubic-bezier(0.33, 0, 0, 1)";
-
-function PhotoCard({ style, layers, set }: { style: CSSProperties; layers: PhotoLayer[]; set: number }) {
+function Section({ heading, children }: { heading: string; children: ReactNode }) {
   return (
-    <figure
-      style={{
-        margin: 0,
-        position: "relative",
-        overflow: "hidden",
-        borderRadius: 12,
-        background: "var(--color-surface-layer1)",
-        ...style,
-      }}
-    >
-      {layers.map((layer, i) => (
-        <div
-          key={i}
-          className="absolute inset-0"
-          aria-hidden={i !== set}
-          style={{ opacity: i === set ? 1 : 0, pointerEvents: i === set ? "auto" : "none", transition: SET_FADE }}
-        >
-          {layer.content}
-          {/* Matches SpotifyPlayer's own "The BEST instrumental playlist"
-              label — same inset, font, size and leading. The scrim uses the
-              stronger of SpotifyPlayer's two top gradients (its darkHeader
-              one), since these photos are brighter up top than album art. */}
-          {layer.caption && (
-            <>
-              <div
-                className="absolute inset-0 pointer-events-none"
-                style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 50%)" }}
-              />
-              <figcaption
-                className="absolute font-['Inter_Tight',sans-serif] font-normal leading-[1.35]"
-                style={{ top: 9, left: 8, right: 8, margin: 0, fontSize: 14, color: "#fff" }}
-              >
-                {layer.caption}
-              </figcaption>
-            </>
-          )}
-        </div>
-      ))}
-    </figure>
+    <section style={{ display: "flex", flexDirection: "column", gap: BLOCK_GAP }}>
+      <p style={secondary}>{heading}</p>
+      {children}
+    </section>
   );
 }
 
-const photoImgClass = "absolute inset-0 size-full object-cover";
-const photo = (src: string, alt: string) => (
-  <img src={src} alt={alt} loading="lazy" draggable={false} className={photoImgClass} style={{ opacity: 0.9 }} />
-);
-
-const SERIES = ["Series 1", "Series 2"];
-const VIDEO_URL = "https://youtu.be/BClnBeCDG98?si=0cI1bRgA-bWZyt6f";
-const VIDEO_THUMB = "https://i.ytimg.com/vi/BClnBeCDG98/maxresdefault.jpg";
-
-// One list per card, one layer per series (Series 1, 2).
-const LEFT_LAYERS: PhotoLayer[] = [
-  // SpotifyPlayer already labels itself in its top-left corner.
-  { content: <SpotifyPlayer /> },
-  {
-    content: (
-      <>
-        {photo(VIDEO_THUMB, "")}
-        {/* Same bottom scrim and pill link as SpotifyPlayer's own Spotify
-            button, bottom-right. */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{ background: "linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,0.35) 100%)" }}
-        />
-        <div className="absolute" style={{ bottom: 12, right: 12 }}>
-          <PillLink href={VIDEO_URL} label="Watch the video on YouTube">
-            <svg width="18" height="18" viewBox={icons.social.youtube.viewBox} fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d={icons.social.youtube.paths[0].d} fill="white" />
-            </svg>
-          </PillLink>
+// Intro (6184:2716): the orange Abby mark — tilted -14.19° in a 28.79 × 27.73
+// box, 16px from the line — then the bio.
+function Intro() {
+  return (
+    <section style={{ display: "flex", flexDirection: "column", gap: BLOCK_GAP }}>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 16 }}>
+        <div style={{ width: 28.79, height: 27.725, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+          <img src={abbyMarkOrange} alt="" width={24} height={22.4177} style={{ display: "block", transform: "rotate(-14.19deg)" }} />
         </div>
-      </>
-    ),
-    caption: "A favorite YT video",
-  },
-];
-const CENTER_LAYERS: PhotoLayer[] = [
-  { content: photo(config, "Abby, Troy, and Charlotte at Config"), caption: "Me + Troy + Charlotte @ Config" },
-  { content: photo(about3, "Miggi and New Media Club"), caption: "Miggi and New Media Club" },
-];
-const RIGHT_LAYERS: PhotoLayer[] = [
-  { content: photo(art1, "Hand-painted Nike sneakers"), caption: "Had a 5 star Etsy" },
-  { content: photo(eye3, "Cafe pastries"), caption: "Exploring new eats" },
-];
-
-function SeriesTabs({ series, onChange }: { series: number; onChange: (i: number) => void }) {
-  return (
-    <div role="tablist" className="flex" style={{ gap: 16 }}>
-      {SERIES.map((label, i) => (
-        <button
-          key={label}
-          role="tab"
-          aria-selected={i === series}
-          onClick={() => onChange(i)}
-          className="whitespace-nowrap transition-colors duration-300 hover:text-[var(--color-text-primary)]"
-          style={{
-            background: "none",
-            border: "none",
-            padding: 0,
-            cursor: "pointer",
-            fontFamily: "'SF Pro Display', sans-serif",
-            fontSize: 16,
-            lineHeight: 1.5,
-            color: i === series ? "#fff" : "var(--color-text-secondary)",
-          }}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-function PhotoPanel({ mobile = false }: { mobile?: boolean }) {
-  const [series, setSeries] = useState(0);
-  const [revealed, setRevealed] = useState(false);
-  const reveal = () => setRevealed(true);
-
-  // Desktop: the panel starts at grid column 2, pulled out by its own
-  // padding so the cards land on the page's columns, and ends 24px past the
-  // right card (column 5). Card widths are in page columns, worked back from
-  // the panel's content width: 4 columns plus three 16px gaps.
-  const cards = mobile ? (
-    <div className="flex flex-col" style={{ gap: GRID_GUTTER }} onPointerEnter={reveal}>
-      <PhotoCard style={{ aspectRatio: "1 / 1" }} layers={LEFT_LAYERS} set={series} />
-      <PhotoCard style={{ aspectRatio: "3 / 2" }} layers={CENTER_LAYERS} set={series} />
-      <PhotoCard style={{ aspectRatio: "1 / 1" }} layers={RIGHT_LAYERS} set={series} />
-    </div>
-  ) : (
-    <div className="flex items-start" style={{ gap: GRID_GUTTER }} onPointerEnter={reveal}>
-      <PhotoCard style={{ width: PANEL_COL, flexShrink: 0, aspectRatio: "1 / 1" }} layers={LEFT_LAYERS} set={series} />
-      <PhotoCard
-        style={{ width: `calc(${PANEL_COL} * 2 + ${GRID_GUTTER}px)`, flexShrink: 0, aspectRatio: "3 / 2" }}
-        layers={CENTER_LAYERS}
-        set={series}
-      />
-      <PhotoCard style={{ width: PANEL_COL, flexShrink: 0, aspectRatio: "1 / 1" }} layers={RIGHT_LAYERS} set={series} />
-    </div>
-  );
-
-  return (
-    <div
-      style={{
-        gridColumn: mobile ? undefined : "2 / span 5",
-        margin: mobile ? `0 -${PANEL_PAD}px` : `0 ${PANEL_RIGHT_TRIM} 0 -${PANEL_PAD}px`,
-        padding: PANEL_PAD,
-        borderRadius: 24,
-        display: "flex",
-        flexDirection: "column",
-        gap: 32,
-        background: revealed ? PANEL_FILL : "transparent",
-        transition: `background ${PANEL_REVEAL}`,
-      }}
-    >
-      <div
-        aria-hidden={!revealed}
-        style={{
-          opacity: revealed ? 1 : 0,
-          pointerEvents: revealed ? "auto" : "none",
-          transition: `opacity ${PANEL_REVEAL}`,
-        }}
-      >
-        <SeriesTabs series={series} onChange={setSeries} />
+        <p style={primary}>I’m a product designer :D</p>
       </div>
-      {cards}
-    </div>
-  );
-}
-
-const paragraphStyle: CSSProperties = { margin: 0, fontSize: 16, lineHeight: 1.5 };
-
-// Right-aligned into the column to the left, one gutter (GRID_GUTTER) off
-// the heading, centered on its line. Each hover spins it one full turn from
-// 0, so it always settles back where it started.
-const STAR_SPIN_DURATION = 1.8;
-const STAR_SPIN_EASE = [0.9, 0, 0.3, 1] as const;
-
-function StarMark() {
-  const controls = useAnimationControls();
-  return (
-    <motion.svg
-      width={44}
-      height={44}
-      viewBox={icons.system.star.viewBox}
-      aria-hidden="true"
-      className="text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] transition-colors duration-500 ease-in-out"
-      animate={controls}
-      onMouseEnter={() =>
-        controls.start({ rotate: [0, 360], transition: { duration: STAR_SPIN_DURATION, ease: STAR_SPIN_EASE } })
-      }
-      style={{
-        position: "absolute",
-        right: `calc(100% + ${GRID_GUTTER}px)`,
-        top: "calc(50% - 22px)",
-      }}
-    >
-      {icons.system.star.paths.map((p, i) => (
-        <path key={i} d={p.d} fill="currentColor" />
-      ))}
-    </motion.svg>
-  );
-}
-
-// "interesting" trades places with the next of these on each hover, cycling
-// through them in order, and returns to "interesting" when the cursor leaves.
-const RESTING_WORD = "interesting";
-const SWAP_WORDS = ["challenging", "fun", "engaging", "exploratory"];
-const ALL_WORDS = [RESTING_WORD, ...SWAP_WORDS];
-
-// Same letter flip as Home's mobile "This year" <-> "Experience" label
-// (MobileScrambleLabel there): the old word turns into the new one a letter
-// at a time, left to right, each old letter becoming the new letter in its
-// place — no random characters.
-const SCRAMBLE_DURATION = 0.25;
-
-function SwapWord() {
-  const [hovered, setHovered] = useState(false);
-  const [index, setIndex] = useState(0);
-  const current = hovered ? SWAP_WORDS[index] : RESTING_WORD;
-  const textRef = useRef<HTMLSpanElement>(null);
-  const isFirstRender = useRef(true);
-
-  // React only ever renders the resting word — the flip owns the span's
-  // text from then on, so React never reconciles text GSAP has rewritten.
-  useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-    const el = textRef.current;
-    if (!el) return;
-    const from = el.textContent ?? "";
-    const to = `${current}.`;
-    const length = Math.max(from.length, to.length);
-    const progress = { flipped: 0 };
-    const tween = gsap.to(progress, {
-      flipped: length,
-      duration: SCRAMBLE_DURATION,
-      ease: "none",
-      onUpdate: () => {
-        const n = Math.round(progress.flipped);
-        el.textContent = to.slice(0, n) + from.slice(n);
-      },
-    });
-    return () => {
-      tween.kill();
-    };
-  }, [current]);
-
-  return (
-    // Invisible copies of every word share the visible one's grid cell, so
-    // the hover area keeps the widest word's width — a short swap like "fun"
-    // never slides out from under the cursor and flickers back.
-    <span
-      style={{ display: "inline-grid", color: "#d5d3dc" }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => {
-        setHovered(false);
-        setIndex(i => (i + 1) % SWAP_WORDS.length);
-      }}
-    >
-      {ALL_WORDS.map(word => (
-        <span key={word} aria-hidden="true" style={{ gridArea: "1 / 1", visibility: "hidden" }}>
-          {word}.
-        </span>
-      ))}
-      <span ref={textRef} style={{ gridArea: "1 / 1" }}>
-        {`${RESTING_WORD}.`}
-      </span>
-    </span>
-  );
-}
-
-function Bio({ showMark = false }: { showMark?: boolean }) {
-  return (
-    <div style={{ fontFamily: "'SF Pro Display', sans-serif" }}>
-      <div style={{ position: "relative" }}>
-        {showMark && <StarMark />}
-        <p style={{ margin: 0, fontSize: 24, fontWeight: 400, lineHeight: 1.25, color: "var(--color-text-primary)" }}>
-          Hi, I’m Abby!
+      <div style={{ display: "flex", flexDirection: "column", gap: "1.6em" }}>
+        <p style={primary}>
+          Most of my experience so far has been figuring out what it takes to make an idea work in practice. Whether it’s asking what new feature people need, or building interactive exhibits, I enjoy finding the right tools.
+        </p>
+        <p style={primary}>
+          I’m drawn to systems, structures, and how things connect. What started as meticulously sorting my Crayola markers has grown into a love for untangling complexity and finding simplicity with thoughtful craft.
+        </p>
+        <p style={primary}>
+          I think a lot. To me, design carries the weight of people, aesthetics, and functionality.
+          <br />
+          That’s what makes it exciting!
         </p>
       </div>
-      <div
-        style={{
-          marginTop: BIO_GAP,
-          display: "flex",
-          flexDirection: "column",
-          gap: BIO_GAP,
-          color: "var(--color-text-secondary)",
-        }}
-      >
-        <p style={paragraphStyle}>I’m a product designer and creative technologist.</p>
-        <p style={paragraphStyle}>My best work covers design and code, helping shape ideas into outcomes.</p>
-        <p style={paragraphStyle}>
-          I think <em>a lot</em>. Design carries the weight of people, aesthetic, and functionality.<br></br> These
-          constraints are what makes design <SwapWord />
-        </p>
-        <p style={paragraphStyle}>Outside of design, you can find me running or at a pop-up event!</p>
-      </div>
+    </section>
+  );
+}
+
+const EXPERIENCE: { years: string; company: string; role: string }[] = [
+  { years: "2025-2026", company: "Figma", role: "Campus Leader" },
+  { years: "2025", company: "Magic Spells Studio", role: "Producer" },
+  { years: "2023-2026", company: "RIT College of Science", role: "Design Intern" },
+  { years: "2024", company: "Capitol Aluminum", role: "Design CoOp" },
+  { years: "2023", company: "RIT Student Government", role: "Design Intern" },
+  { years: "2023", company: "KaleidoscopeME", role: "Design Intern" },
+];
+
+// Experience List (6180:2677): a 98px years column, 32px gap, then
+// "company / role"; rows 12px apart.
+function Experience() {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "98px auto", columnGap: 32, rowGap: 12 }}>
+      {EXPERIENCE.map(({ years, company, role }) => (
+        <div key={company} style={{ display: "contents" }}>
+          <p style={primary}>{years}</p>
+          <p style={{ ...bodyStyle, display: "flex", gap: 4, whiteSpace: "nowrap" }}>
+            <span style={{ color: "var(--color-text-primary)" }}>{company}</span>
+            <span style={{ color: "var(--color-text-tertiary)" }}>/</span>
+            <span style={{ color: "var(--color-text-between)" }}>{role}</span>
+          </p>
+        </div>
+      ))}
     </div>
   );
 }
+
+const INFLUENCES = [
+  "My dad loves Star Wars and tech. He gamified learning with Code.Org Star Wars.",
+  "Lana and I wanted to start a girl’s hackathon in our small town. Our school lacked budget, but I opened figma for the first time to build a website.",
+  "Mr. Higgins helped me with AP CompSci, patiently explaining public void vs public static void during lunch, leading to games like poker and battleship.",
+  "Prof. Hye Jin taught me to see design as architecture and a functional system.",
+];
 
 export default function About() {
+  const isMobile = useIsMobile();
+
   return (
     <div className="relative min-h-screen overflow-x-clip" style={{ background: "var(--color-surface-primary)" }}>
-      {/* Desktop/tablet: bio in columns 3–4 of the 6-column grid */}
-      <div className="hidden md:grid w-full" style={gridStyle}>
-        <div style={{ gridColumn: "3 / span 2" }}>
-          <Bio showMark />
-        </div>
-      </div>
-      <div className="hidden md:grid w-full" style={{ ...gridStyle, paddingTop: PHOTO_ROW_TOP, paddingBottom: ABOUT_BOTTOM }}>
-        <PhotoPanel />
-      </div>
+      <div
+        style={{
+          containerType: "inline-size",
+          padding: isMobile
+            ? `${MOBILE_TOP}px ${SIDE_MARGIN}px ${MOBILE_TOP}px`
+            : `${ABOUT_TOP}px ${SIDE_MARGIN}px ${ABOUT_BOTTOM}px`,
+          fontFamily: "var(--text-font\\/default)",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: SECTION_GAP,
+            marginLeft: isMobile ? 0 : offset(4),
+            width: isMobile ? "100%" : span(4),
+          }}
+        >
+          {/* Image (6184:2844). */}
+          <img src={visitingPhoto} alt="" style={{ display: "block", width: "100%", height: IMAGE_HEIGHT, borderRadius: IMAGE_RADIUS, objectFit: "cover" }} />
 
-      {/* Mobile: single column, same side padding */}
-      <div className="md:hidden" style={{ padding: `120px ${GRID_SIDE_PAD}px 120px` }}>
-        <Bio />
-        <div style={{ marginTop: 64 }}>
-          <PhotoPanel mobile />
+          <Intro />
+
+          <Section heading="Experience. Seeking new ones">
+            <Experience />
+          </Section>
+
+          <Section heading="Influencers. Who got me started">
+            {INFLUENCES.map((text) => (
+              <p key={text} style={primary}>{text}</p>
+            ))}
+          </Section>
         </div>
       </div>
     </div>
