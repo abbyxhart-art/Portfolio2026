@@ -1,11 +1,11 @@
 import { useState, type CSSProperties } from "react";
 import { useIsMobile } from "../components/ui/use-mobile";
 import { NAV_TOP_HOME } from "../navPosition";
-import abbyRibbon from "../../assets/icons/abby-ribbon.svg";
+import icons from "../../assets/icons/icons.json";
 import dividerLine from "../../assets/icons/divider-line.svg";
 import friendsData from "../friends.json";
 
-// Friends (Figma 6192:4517): the ribbon and a one-line intro, then a list of
+// Friends (Figma 6192:4517): the star and a one-line intro, then a list of
 // people — name, what they do, and their site — each row followed by a
 // hairline divider. Laid out on Home's desktop grid (12 columns, 16px
 // gutters, 24px sides) in the same columns 3–10, starting at the same
@@ -20,8 +20,10 @@ const DESKTOP_CONTENT_TOP = NAV_TOP_HOME + NAV_PILL_HEIGHT + MASTHEAD_SPACE;
 const MOBILE_CONTENT_TOP = 48;
 const CONTENT_BOTTOM = 100;
 
-const RIBBON_SIZE = 24;
-const INTRO_GAP = 16; // Figma gap/text: ribbon to intro line
+// Same sparkle star as the footer, at the footer's size and color.
+const STAR_WIDTH = 22.891;
+const STAR_HEIGHT = 22.562;
+const INTRO_GAP = 16; // Figma gap/text: star to intro line
 const INTRO_TO_LIST_GAP = 96;
 // Row frame (Figma 6192:4435): 16px top/bottom, 24px sides, dividers butted
 // against it with no gap — so the row fills the whole band between two
@@ -55,7 +57,7 @@ const rowTextStyle: CSSProperties = {
   fontSize: "var(--typography-body-default-font-size)",
   fontWeight: 500,
   lineHeight: 1.75,
-  color: "#fff",
+  color: "var(--color-text-secondary)",
 };
 
 // Hovering a row turns its whole line (name, description, link) the link
@@ -101,7 +103,17 @@ export default function Friends() {
   const content = (
     <div style={{ display: "flex", flexDirection: "column", gap: INTRO_TO_LIST_GAP, fontFamily: "'SF Pro Display', sans-serif" }}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: INTRO_GAP }}>
-        <img src={abbyRibbon} alt="" width={RIBBON_SIZE} height={RIBBON_SIZE} style={{ display: "block" }} />
+        <svg
+          width={STAR_WIDTH}
+          height={STAR_HEIGHT}
+          viewBox={icons.system.sparkle.viewBox}
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden
+          style={{ display: "block" }}
+        >
+          <path d={icons.system.sparkle.paths[0].d} fill="var(--color-text-tertiary)" />
+        </svg>
         <p style={{ ...rowTextStyle, color: "var(--color-text-primary)" }}>The swaggiest and most inspiring people.</p>
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>

@@ -10,8 +10,6 @@ export const LETTER_EASE = "power4.out";
 // Intro switches. Off means that piece doesn't animate in at all — it's
 // simply there from the first paint. Interaction-driven reveals (the Past
 // Yrs toggle) still animate either way.
-// The masthead text's letter reveal.
-export const INTRO_TEXT_ANIMATION = true;
 // The main nav (fade + label reveal) and Home's LinkedIn shortcut button.
 export const INTRO_NAV_ANIMATION = false;
 

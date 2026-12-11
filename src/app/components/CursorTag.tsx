@@ -139,7 +139,7 @@ function TagPill({ label }: { label: ReactNode }) {
         // more distracting than helpful). The label still changes, e.g.
         // "copy email" -> "copied :D".
         background: "var(--color-link-hover-background)",
-        color: "var(--color-link-hover-foreground)",
+        color: "var(--color-surface-primary)",
         fontFamily: "var(--text-font\\/default)",
         fontSize: "var(--typography-body-default-font-size)",
         lineHeight: 1.6,

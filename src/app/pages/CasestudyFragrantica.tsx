@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useNavEntrance } from "../hooks/useNavEntrance";
+import { useCasestudyScrollMargin } from "../hooks/useCasestudyScrollMargin";
 import { MASTHEAD_TOP } from "../navPosition";
 import { motion } from "@/lib/motion";
 import UpNext from "../components/casestudy/UpNext";
@@ -25,6 +26,7 @@ const FRAG_SECTIONS = [
 
 export default function CasestudyFragrantica() {
   const shouldAnimate = useNavEntrance();
+  useCasestudyScrollMargin();
 
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
@@ -46,7 +48,7 @@ export default function CasestudyFragrantica() {
 
             <motion.div
               className="aspect-[3/2] bg-[color:var(--color-surface-layer1)] w-full overflow-hidden"
-              style={{ borderRadius: "24px" }}
+              style={{ borderRadius: "var(--radius-casestudy-image)" }}
             />
 
             <CasestudyIntro
@@ -136,9 +138,9 @@ export default function CasestudyFragrantica() {
                   </div>
                   <div className="flex flex-1 min-w-0">
                     {img ? (
-                      <img src={img} alt="" className="w-full rounded-[var(--radius-component-image)] object-cover" />
+                      <img src={img} alt="" className="w-full rounded-[var(--radius-casestudy-image)] object-cover" />
                     ) : (
-                      <div className="aspect-square bg-[color:var(--color-surface-layer1)] rounded-[var(--radius-component-image)] w-full" />
+                      <div className="aspect-square bg-[color:var(--color-surface-layer1)] rounded-[var(--radius-casestudy-image)] w-full" />
                     )}
                   </div>
                 </div>
@@ -157,9 +159,9 @@ export default function CasestudyFragrantica() {
                   New ability to organize different types of content, distills product details to what matters most, and leverages color as a navigational and organizational tool.
                 </p>
                 <div className="grid grid-cols-3 gap-[24px] w-full">
-                  <img src={imgHome1} alt="" className="w-full rounded-[var(--radius-component-image)] object-cover" />
-                  <img src={imgHome2} alt="" className="w-full rounded-[var(--radius-component-image)] object-cover" />
-                  <img src={imgHome3} alt="" className="w-full rounded-[var(--radius-component-image)] object-cover" />
+                  <img src={imgHome1} alt="" className="w-full rounded-[var(--radius-casestudy-image)] object-cover" />
+                  <img src={imgHome2} alt="" className="w-full rounded-[var(--radius-casestudy-image)] object-cover" />
+                  <img src={imgHome3} alt="" className="w-full rounded-[var(--radius-casestudy-image)] object-cover" />
                 </div>
               </div>
 
@@ -170,9 +172,9 @@ export default function CasestudyFragrantica() {
                   Groups content into clearer categories (scent, scent education, with ratings presented last), reduces visual noise with standardized buttons and clearer affordances for interactions!
                 </p>
                 <div className="grid grid-cols-3 gap-[24px] w-full">
-                  <img src={imgScent1} alt="" className="w-full rounded-[var(--radius-component-image)] object-cover" />
-                  <img src={imgScent2} alt="" className="w-full rounded-[var(--radius-component-image)] object-cover" />
-                  <img src={imgScent3} alt="" className="w-full rounded-[var(--radius-component-image)] object-cover" />
+                  <img src={imgScent1} alt="" className="w-full rounded-[var(--radius-casestudy-image)] object-cover" />
+                  <img src={imgScent2} alt="" className="w-full rounded-[var(--radius-casestudy-image)] object-cover" />
+                  <img src={imgScent3} alt="" className="w-full rounded-[var(--radius-casestudy-image)] object-cover" />
                 </div>
               </div>
             </div>

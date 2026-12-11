@@ -16,6 +16,7 @@ export {
   useAnimationControls,
   useIsPresent,
   useDragControls,
+  useReducedMotion,
   MotionConfig,
 } from 'motion/react';
 

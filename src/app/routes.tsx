@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type MutableRefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode, type MutableRefObject } from "react";
 import { createBrowserRouter, useLocation, useOutlet } from "react-router";
 import { motion, AnimatePresence, MotionConfig, useIsPresent } from "@/lib/motion";
 import { useLenis } from "./context/LenisContext";
@@ -9,9 +9,9 @@ import Home from "./pages/Home";
 import DrinkFloater from "./components/drinks/DrinkFloater";
 import MobileMainNav from "./components/layout/MobileMainNav";
 import MainNavigation from "../imports/MainNavigation";
-import { NameMark } from "./components/layout/CornerMarks";
 import SiteFooter from "./components/layout/SiteFooter";
 import TopBlur from "./components/layout/TopBlur";
+import { NameMark } from "./components/layout/CornerMarks";
 import { NAV_TOP_HOME } from "./navPosition";
 import { INTRO_NAV_ANIMATION } from "./textReveal";
 
@@ -157,7 +157,7 @@ function RootLayout() {
           // It sits at the same spot on every page (NAV_TOP_HOME).
           style={{ top: NAV_TOP_HOME }}
           transition={{ duration: 0.4, ease: [0.5, 0, 0.5, 1] }}
-          className="hidden md:block fixed left-[24px] right-[24px] z-50"
+          className="hidden md:block fixed left-[16px] right-[16px] z-50"
         >
           <MainNavigation ref={mainNavShapeRef} ballExpand={navReady} />
         </motion.div>
@@ -185,10 +185,13 @@ export const router = createBrowserRouter([
         path: "/",
         Component: Home,
       },
-      {
+      // HomeTest is a local-only scratch page (gitignored). The glob matches
+      // nothing when the file is absent, so the route simply drops out of
+      // builds made from the repo.
+      ...Object.values(import.meta.glob<{ default: ComponentType }>("./pages/HomeTest.tsx")).map((load) => ({
         path: "/home-test",
-        lazy: () => import("./pages/HomeTest").then(m => ({ Component: m.default })),
-      },
+        lazy: () => load().then((m) => ({ Component: m.default })),
+      })),
       {
         path: "/project",
         lazy: () => import("./components/InteractiveWebpage").then(m => ({ Component: m.default })),

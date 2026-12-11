@@ -1,32 +1,35 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import aixelsMeImg from "../../../assets/project/aixels/me.JPG";
-import gmTeaserVideo from "../../../assets/project/gentlemonster/GM_Teaser_2x1.mp4";
+// Same cover videos as the home page case study cards (Home.tsx CARD_DATA).
+import aixelsVideo from "../../../assets/project/aixels/pixel-layer_900x900.mp4";
+import gmVideo from "../../../assets/project/gentlemonster/flow-best-match.mp4";
+import figbuildVideo from "../../../assets/project/figbuild/figbuild-cover.mp4";
 import VideoControls from "../VideoControls";
+import CursorTag from "../CursorTag";
 
-const figbuildVideo  = new URL("../../../assets/project/figbuild/figbuild_macstudio_2x1.mp4", import.meta.url).href;
+// Capitol isn't on the home page, so it keeps its own video.
 const capitolVideo   = new URL("../../../assets/project/capitol/capitol_fullflow.mp4", import.meta.url).href;
 
 type CasestudyEntry = {
   id: string;
   title: string;
+  description: string;
   path: string;
   mediaType: "video" | "image" | null;
   mediaSrc?: string;
 };
 
 const ALL: CasestudyEntry[] = [
-  { id: "gentle-monster",    title: "Gentle Monster Kiosk", path: "/casestudy/gentle-monster",    mediaType: "video", mediaSrc: gmTeaserVideo },
-  { id: "capitol-aluminum",  title: "Capitol Aluminum",     path: "/casestudy/capitol-aluminum",  mediaType: "video", mediaSrc: capitolVideo },
-  { id: "figma-rit",         title: "FigBuild 2026",        path: "/casestudy/figma-rit",         mediaType: "video", mediaSrc: figbuildVideo },
-  { id: "aixels",            title: "AIXELS",               path: "/casestudy/aixels",            mediaType: "image", mediaSrc: aixelsMeImg },
+  { id: "gentle-monster",    title: "Gentle Monster Kiosk", description: "Reducing 15 minute decision paralysis into a 2 minute experience", path: "/casestudy/gentle-monster",    mediaType: "video", mediaSrc: gmVideo },
+  { id: "capitol-aluminum",  title: "Capitol Aluminum",     description: "Rebranding a family-owned Ohio manufacturer to attract new clients", path: "/casestudy/capitol-aluminum",  mediaType: "video", mediaSrc: capitolVideo },
+  { id: "figma-rit",         title: "FigBuild 2026",        description: "A digital playground for students", path: "/casestudy/figma-rit",         mediaType: "video", mediaSrc: figbuildVideo },
+  { id: "aixels",            title: "AIXELS",               description: "Bringing 5 hours of fun to students", path: "/casestudy/aixels",            mediaType: "video", mediaSrc: aixelsVideo },
 ];
 
 const VISITED_KEY = (id: string) => `visited_${id}`;
 
 export default function UpNext({ currentId }: { currentId: string }) {
   const [next, setNext] = useState<CasestudyEntry | null>(null);
-  const [isHover, setIsHover] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -41,35 +44,25 @@ export default function UpNext({ currentId }: { currentId: string }) {
 
   return (
     <div className="flex flex-col items-start pt-[100px] pb-[100px] w-full">
+      {/* Hover = the home cards' "open" cursor tag, no other hover styling. */}
+      <CursorTag label="open" style={{ display: "block", width: "100%" }}>
       <Link
         to={next.path}
         className="flex flex-col gap-[17px] items-start w-full no-underline"
-        onMouseEnter={() => setIsHover(true)}
-        onMouseLeave={() => setIsHover(false)}
       >
-        <div className="flex items-center px-[16px]">
-          <p className="font-['Inter_Tight',sans-serif] leading-none text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] whitespace-nowrap">
-            Up next
-          </p>
-        </div>
+        <p className="font-[family-name:var(--text-font-body)] leading-none text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] whitespace-nowrap">
+          Up next
+        </p>
 
-        <div className="relative flex flex-col gap-[16px] items-start p-[16px] w-full">
-          <div
-            className="absolute pointer-events-none rounded-[8px] border border-[color:var(--color-border-light)] transition-all duration-300 ease-out"
-            style={{
-              inset: isHover ? "0px" : "8px",
-              opacity: isHover ? 1 : 0,
-            }}
-          />
+        {/* Flow 1/4 (Figma 6303:5473): title + description gap/extra-extra-small
+            (4px) apart, then the 2:1 media gap/images (24px) below. */}
+        <div className="flex flex-col gap-[var(--gap-images)] items-start w-full">
+          <div className="flex flex-col gap-[4px] items-start w-full font-[family-name:var(--text-font-body)] text-[length:var(--typography-body-default-font-size)] [word-break:break-word]">
+            <p className="font-medium leading-[1.75] text-[color:var(--color-text-primary)] whitespace-nowrap">{next.title}</p>
+            <p className="leading-[var(--line-height-body)] text-[color:var(--color-text-secondary)] w-full">{next.description}</p>
+          </div>
 
-          <p
-            className={`font-['Inter_Tight',sans-serif] leading-[1.25] text-[length:var(--typography-display-title-smallest-font-size)] whitespace-nowrap transition-colors duration-300 ease-out ${isHover ? "font-medium" : "font-normal"}`}
-            style={{ color: isHover ? "var(--color-text-primary)" : "var(--color-text-tertiary)" }}
-          >
-            {next.title}
-          </p>
-
-          <div className="relative aspect-[2/1] rounded-[8px] w-full overflow-hidden bg-[#d9d9d9]">
+          <div className="relative aspect-[2/1] rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
             {next.mediaType === "video" && next.mediaSrc && (
               <>
                 <video ref={videoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={next.mediaSrc} />
@@ -82,6 +75,7 @@ export default function UpNext({ currentId }: { currentId: string }) {
           </div>
         </div>
       </Link>
+      </CursorTag>
     </div>
   );
 }

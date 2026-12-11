@@ -4,7 +4,7 @@
 
 :root {
   --font-size: 16px;
-  --text-font\/default: 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+  --text-font\/default: 'Inter Display', 'Helvetica Neue', Arial, sans-serif;
 
   /* Text size scale */
   --text-size\/largest: 50px;
@@ -13,6 +13,32 @@
   --text-size\/small: 16px;
   --text-size\/extra-small: 14px;
   --text-size\/smallest: 11px;
+
+  /* Case study type (rem / % so it scales with the root font size), all
+     Inter Display. Line heights from Figma's text styles. */
+  --text-font-body: 'Inter Display', sans-serif;
+  --text-size-body: 0.875rem;              /* 14px */
+  --line-height-body: 150%;                /* Body/Default — 21px at 14px */
+  --line-height-body-intense: 175%;        /* Body/Default I — 24.5px at 14px */
+  --line-height-label: 1.25rem;            /* Label/Default — 20px */
+  --line-height-tight: 145%;               /* 1.45 (intro, section title, Headline/Smallest) */
+  --text-size-title-small: 1.125rem;       /* 18px */
+  --text-size-headline-smallest: 1rem;     /* 16px — Headline/Smallest 0 (Figma text-size/medium) */
+  --text-size-label-small: 0.6875rem;      /* 11px — Label/Small (Figma text-size/smallest) */
+  --text-size-title-medium: 1.25rem;       /* 20px, line height 100% */
+
+  /* Case study gaps (Figma gap/* variables). */
+  --gap-text: 8px;          /* gap/text — label ↔ title pairs, meta rows */
+  --gap-text-blocks: 16px;  /* gap/text-blocks — stacked text blocks */
+  --gap-images: 24px;       /* gap/images — text ↔ media */
+  --gap-titles: 30px;       /* gap/titles — section title lines, reflection blocks */
+
+  /* Corner radius for every photo/video on case study pages — follows the
+     site-wide image default (--radius-component-image, 24px). */
+  --radius-casestudy-image: var(--radius-component-image);
+
+  /* Figma border-radius/default — 24px, the Home page card radius. */
+  --border-radius-default: var(--radius-component-image);
 
   /* Card text sizes */
   --text-size\/card-title: 17px;
@@ -89,8 +115,13 @@
      and right edges. Used as padding, so 100% is the page width:
        one column = (100% - 2*24px - 11*16px) / 12
        margin     = 24px + 2 * (one column + 16px gutter) */
-  --casestudy-padding-left: calc(24px + 2 * ((100% - 224px) / 12 + 16px));
-  --casestudy-padding-right: calc(24px + 2 * ((100% - 224px) / 12 + 16px));
+  /* Outer margin starts at Home's 24px and shrinks the content toward 10vw
+     as the page scrolls; --casestudy-scroll-progress (0 → 1) is set on <html>
+     by useCasestudyScrollMargin. */
+  --casestudy-scroll-progress: 0;
+  --casestudy-margin: calc(24px + var(--casestudy-scroll-progress) * (10vw - 24px));
+  --casestudy-padding-left: calc(var(--casestudy-margin) + 2 * ((100% - 2 * var(--casestudy-margin) - 176px) / 12 + 16px));
+  --casestudy-padding-right: calc(var(--casestudy-margin) + 2 * ((100% - 2 * var(--casestudy-margin) - 176px) / 12 + 16px));
 }
 
 /* ─── Tailwind theme mapping ─────────────────────────────────────────────── */
@@ -178,13 +209,13 @@
 
   html {
     font-size: var(--font-size);
-    font-weight: 400;
+    font-weight: var(--typography-weight-regular);
   }
 
   body {
     @apply text-foreground;
     font-family: var(--text-font\/default);
-    font-weight: 400;
+    font-weight: var(--typography-weight-regular);
   }
 
   /* Force all text elements to inherit from body — no accidental override */
@@ -195,48 +226,48 @@
 
   h1 {
     font-size: var(--text-2xl);
-    font-weight: 400;
+    font-weight: var(--typography-weight-regular);
     line-height: 1.5;
   }
 
   h2 {
     font-size: var(--text-xl);
-    font-weight: 400;
+    font-weight: var(--typography-weight-regular);
     line-height: 1.5;
   }
 
   h3 {
     font-size: var(--text-lg);
-    font-weight: 400;
+    font-weight: var(--typography-weight-regular);
     line-height: 1.5;
   }
 
   h4 {
     font-size: var(--text-base);
-    font-weight: 400;
+    font-weight: var(--typography-weight-regular);
     line-height: 1.5;
   }
 
   h5, h6 {
-    font-weight: 400;
+    font-weight: var(--typography-weight-regular);
     line-height: 1.5;
   }
 
   label {
     font-size: var(--text-base);
-    font-weight: 400;
+    font-weight: var(--typography-weight-regular);
     line-height: 1.5;
   }
 
   button {
     font-size: var(--text-base);
-    font-weight: 400;
+    font-weight: var(--typography-weight-regular);
     line-height: 1.5;
   }
 
   input {
     font-size: var(--text-base);
-    font-weight: 400;
+    font-weight: var(--typography-weight-regular);
     line-height: 1.5;
   }
 

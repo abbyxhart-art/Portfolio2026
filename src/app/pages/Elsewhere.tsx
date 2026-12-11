@@ -34,7 +34,7 @@ const CONTENT_BOTTOM = NOTE_GAP - FOOTER_PADDING;
 const FEATURED_TITLE_GAP = 36;
 const CAPTION_GAP = 16;
 const CAPTION_LINE_GAP = 4;
-const CARD_RADIUS = 24;
+const CARD_RADIUS = "var(--radius-component-image)";
 const MOBILE_FEATURED_CARD_WIDTH = "45%";
 
 const ASPECT = { portrait: "408 / 458", square: "1 / 1" } as const;

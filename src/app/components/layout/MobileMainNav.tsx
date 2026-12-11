@@ -7,7 +7,7 @@ import { motion } from "@/lib/motion";
 
 // Pill order (Figma: Home Nav - Static).
 const PILL_NAV_LINKS = [
-  { label: "Home",  to: "/",      end: true },
+  { label: "Work",  to: "/",      end: true },
   { label: "Lab",   to: "/lab",   end: false },
   { label: "About", to: "/about", end: false },
   { label: "Friends", to: "/friends", end: false },
@@ -48,7 +48,9 @@ export default function MobileMainNav() {
   const { pathname } = useLocation();
   // Hidden only when the site is first opened on Home, until Home says the
   // intro card is done; any other page (or leaving Home early) shows it.
-  const [pillRevealed, setPillRevealed] = useState(pathname !== "/");
+  // Now shown from the first paint everywhere — no entrance on Home. Flip
+  // the initial value back to `pathname !== "/"` to restore the reveal.
+  const [pillRevealed, setPillRevealed] = useState(true);
 
   useEffect(() => {
     const reveal = () => setPillRevealed(true);

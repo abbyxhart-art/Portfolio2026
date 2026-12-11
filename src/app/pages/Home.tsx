@@ -1,23 +1,23 @@
 import { motion } from "@/lib/motion";
-import { useState, useEffect, useRef, type ReactNode, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
+import { useState, useEffect, type ReactNode, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
 import { useIsMobile } from "../components/ui/use-mobile";
 import icons from "../../assets/icons/icons.json";
 import { useNavigate } from "react-router";
 import CursorTag, { CursorFollow, LinkPreview } from "../components/CursorTag";
 import { LocationTimeMark } from "../components/layout/CornerMarks";
 import ToggleIconButton from "../components/ToggleIconButton";
-import aixelsVideo from "../../assets/project/aixels/SoundGrid_Match.mp4";
-import gmVideo from "../../assets/project/gentlemonster/flow-best-match.mp4";
+import aixelsVideo from "../../assets/project/aixels/sound-grid_900x900.mp4";
 import figbuildVideo from "../../assets/project/figbuild/figbuild-cover.mp4";
-import texasIdVideo from "../../assets/project/texasid/texasid-cover-01.mp4";
-import gentlemonsterCover from "../../assets/project/gentlemonster/gentlemonster-cover.jpg";
+// The case study's "Age view" solution video doubles as the home cover.
+import texasIdVideo from "../../assets/project/texasid/solution-age-view.mp4";
+import gentlemonsterCover from "../../assets/project/gentlemonster/cover.png";
 import figbuildCover from "../../assets/project/figbuild/figbuild-cover.jpg";
 import aixelsCover from "../../assets/project/aixels/aixels-cover.jpg";
 import texasIdCover from "../../assets/project/texasid/texid-cover.jpg";
 import abbyRibbon from "../../assets/icons/abby-ribbon.svg";
 
 import MobileCasestudyNav from "../components/layout/MobileCasestudyNav";
-import { NAV_TOP_HOME, MASTHEAD_SPACE, MASTHEAD_TOP } from "../navPosition";
+import { MASTHEAD_SPACE, MASTHEAD_TOP } from "../navPosition";
 import { INTRO_NAV_ANIMATION } from "../textReveal";
 
 type BrandIcon = { viewBox?: string; d?: string; background: string; fill?: string; transform?: string; letter?: string };
@@ -32,6 +32,8 @@ type CardData = {
   path?: string;
   video?: string;
   cover?: string;
+  // Hidden from the home page (and the mobile "N of M" count) for now.
+  hidden?: boolean;
 };
 
 
@@ -42,7 +44,7 @@ const CARD_DATA: CardData[] = [
     tag2: "UX Research",
     description: "Reducing 15 minute decision paralysis to a 2 minute experience.",
     path: "/casestudy/gentle-monster",
-    video: gmVideo,
+    // Still image for now (was flow-best-match.mp4 over gentlemonster-cover.jpg).
     cover: gentlemonsterCover,
   },
   {
@@ -50,9 +52,10 @@ const CARD_DATA: CardData[] = [
     tag1: "Magic Spells Studios",
     tag2: "Producer",
     description: "Producing and designing a full body 1v1 game based on rave culture.",
+    hidden: true,
   },
   {
-    title: "FigBuild 2026",
+    title: "FigBuild Badges",
     tag1: "Brand Activation",
     tag2: "Design Lead",
     tag3: "shipped",
@@ -178,17 +181,18 @@ function MobileCasestudyCard({ video, cover, title, description, showFigmaLogo, 
   );
 }
 
-// Desktop case-study card (Figma: Home Navigation — Static, 5979:4063):
-// media on top with the caption below it — "title / tag" row, then the
-// description at 50% — rather than laid over the media. On mobile it
-// renders as a MobileCasestudyCard instead.
-const CARD_MEDIA_RADIUS = "var(--radius-component-card)";
-const CARD_CAPTION_GAP = 16;
-const CARD_CAPTION_ROW_GAP = 8; // Figma 6138:3152 "Titles": title row to description
+// Desktop case-study card (Figma "Casestudy Frame", 6351:2803): media on
+// top with the caption below it, gap/text-blocks apart — "title / tag" row,
+// then the description in text/primary. On mobile it renders as a
+// MobileCasestudyCard instead.
+const CARD_MEDIA_RADIUS = "var(--border-radius-default)"; // 24px
+const CARD_CAPTION_GAP = "var(--gap-text-blocks)"; // Figma gap/text-blocks (16)
+const CARD_CAPTION_ROW_GAP = 4; // Figma 6351:2814 "Text": title row to description
+const CARD_CAPTION_LINE_HEIGHT = "21px"; // Figma Body/Default
 
 // Desktop media is cover-cropped into the shared CARD_ASPECT_RATIO box, or
 // `mediaAspectRatio`, which overrides the shared crop for one card.
-function CasestudyCard({ video, cover, title, tag, description, isMobile, showFigmaLogo, brandIcon, mediaAspectRatio, onSelect }: { video?: string; cover?: string; title: string; tag?: string; description?: string; isMobile?: boolean; showFigmaLogo?: boolean; brandIcon?: BrandIcon; mediaAspectRatio?: string; onSelect?: () => void }) {
+function CasestudyCard({ video, cover, title, tag, description, isMobile, showFigmaLogo, brandIcon, mediaAspectRatio, onSelect, hoverTag }: { video?: string; cover?: string; title: string; tag?: string; description?: string; isMobile?: boolean; showFigmaLogo?: boolean; brandIcon?: BrandIcon; mediaAspectRatio?: string; onSelect?: () => void; hoverTag?: string }) {
   if (isMobile) {
     return (
       <MobileCasestudyCard
@@ -229,16 +233,18 @@ function CasestudyCard({ video, cover, title, tag, description, isMobile, showFi
           {tag && (
             <>
               <p style={{ margin: 0, lineHeight: 1, color: "var(--color-text-light)" }}>/</p>
-              <p style={{ margin: 0, lineHeight: 1.6, color: "var(--color-text-secondary)" }}>{tag}</p>
+              <p style={{ margin: 0, lineHeight: CARD_CAPTION_LINE_HEIGHT, color: "var(--color-text-secondary)" }}>{tag}</p>
             </>
           )}
         </div>
-        {description && <p style={{ margin: 0, lineHeight: 1, color: "#fff", opacity: 0.5 }}>{description}</p>}
+        {description && <p style={{ margin: 0, lineHeight: CARD_CAPTION_LINE_HEIGHT, color: "var(--color-text-primary)" }}>{description}</p>}
       </div>
     </div>
   );
-  // Clickable cards get the "open" cursor tag; placeholders stay plain.
-  return onSelect ? <CursorTag label="open" style={{ display: "block" }}>{card}</CursorTag> : card;
+  // Clickable cards get the "open" cursor tag; unclickable ones can still
+  // show a tag (e.g. "coming soon") via hoverTag; placeholders stay plain.
+  const label = hoverTag ?? (onSelect ? "open" : undefined);
+  return label ? <CursorTag label={label} style={{ display: "block" }}>{card}</CursorTag> : card;
 }
 
 // One theoretical desktop grid shared by the masthead and the case-study
@@ -258,123 +264,15 @@ const CARD_ASPECT_RATIO = "3 / 4";
 // Mobile masthead's expand/collapse ease.
 const CARD_REVEAL_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
 
-// FigBuild's full-width hero media box on desktop (width:height).
-const HERO_ASPECT_RATIO = "3 / 2";
+// FigBuild's media box on desktop (width:height).
+const FIGBUILD_ASPECT_RATIO = "544 / 390";
+// Desktop: the top two cards start at this scale and grow to full size as
+// they rise in.
+const TOP_CARD_START_SCALE = 0.85;
 
-// The loading bar stays this one gray the whole time — the same fill as the
-// card's media box, so bar and card read as one surface through the unfold.
-const BAR_COLOR = "#35353b";
-// As the unfold begins, the card's front face fades in over this, then the
-// bar fades out over the same span, BAR_HANDOFF_OVERLAP in — the card is
-// already solid underneath before the bar's edge goes, so neither shows
-// through the other.
-const BAR_HANDOFF_DURATION = 0.3;
-const BAR_HANDOFF_OVERLAP = 0.15;
-// A flat (zero-thickness) plane rotated to near-90° under CSS perspective
-// foreshortens unevenly into a tapered trapezoid, not a clean rectangle.
-// Giving the card a real box thickness sidesteps that — the loading "bar"
-// is a separate face, pre-rotated 90° in local space, viewed dead-on when
-// closed instead of at a raking angle.
-const CARD_EDGE_THICKNESS = 4;
-// How long the loading bar holds its flat-growth phase before it starts
-// flipping open (see RevealCard's rotateX delay below).
-const BAR_FLAT_DURATION = 0.7;
-// The unfold's duration: eases in gently, then spends most of its time
-// settling (CARD_FLIP_EASE's long tail) rather than snapping flat.
+// How long after FigBuild starts fading in the page counts its intro card
+// as settled (mobile case-study counter and nav pill key off this).
 const CARD_REVEAL_DURATION = 1.4;
-const CARD_FLIP_EASE: [number, number, number, number] = [0.5, 0, 0.08, 1];
-// The bar's growth: a soft start and a long, gliding finish.
-const BAR_GROW_EASE: [number, number, number, number] = [0.45, 0, 0.12, 1];
-
-// A thin 3D box with two faces sharing one rotateX timeline: an edge face
-// (the bar) and the real card content as the front face — the same box seen
-// from a different side, not a handoff between two elements.
-//
-// Performance: everything here runs on the browser's compositor (WAAPI), not
-// the main thread, so the bar stays smooth while the rest of the intro (nav
-// letter reveal, other cards, video start-up, route chunks) is busy.
-//   • scaleX and rotateX are animated as two full `transform` strings on two
-//     nested layers. Motion only hardware-accelerates `transform`/`opacity`;
-//     individual keys like scaleX/rotateX would run per-frame in JS.
-//     Nesting keeps them independent (each its own duration/delay) and is
-//     the same math as one "scaleX() rotateX()" with a shared top-left
-//     origin; preserve-3d on both keeps the wrapper's perspective.
-//   • The face handoff is scheduled up front with delays when `start` flips,
-//     instead of waiting on a JS timer, so it can't drift from the flip.
-//   • will-change promotes the layers before the first frame, so there's no
-//     layer-creation hitch when the bar starts.
-const BAR_SCALE_HIDDEN = "scaleX(0)";
-const BAR_SCALE_SHOWN = "scaleX(1)";
-const CARD_TILT_CLOSED = "rotateX(-89.5deg)";
-const CARD_TILT_OPEN = "rotateX(0deg)";
-
-function RevealCard({ start, children }: { start: boolean; children: ReactNode }) {
-  return (
-    <div style={{ perspective: "1800px", perspectiveOrigin: "0% 0%" }}>
-      {/* Bar growth: one continuous scaleX tween. */}
-      <motion.div
-        initial={{ transform: BAR_SCALE_HIDDEN }}
-        animate={{ transform: start ? BAR_SCALE_SHOWN : BAR_SCALE_HIDDEN }}
-        transition={{ duration: BAR_FLAT_DURATION + CARD_REVEAL_DURATION, ease: BAR_GROW_EASE }}
-        style={{ transformStyle: "preserve-3d", transformOrigin: "top left", willChange: "transform" }}
-      >
-        {/* Unfold: one rotateX tween, held flat (delay) for the bar's growth. */}
-        <motion.div
-          initial={{ transform: CARD_TILT_CLOSED }}
-          animate={{ transform: start ? CARD_TILT_OPEN : CARD_TILT_CLOSED }}
-          transition={{ duration: CARD_REVEAL_DURATION, delay: start ? BAR_FLAT_DURATION : 0, ease: CARD_FLIP_EASE }}
-          style={{ position: "relative", transformStyle: "preserve-3d", transformOrigin: "top left", willChange: "transform" }}
-        >
-          {/* Front face, hidden via opacity: at rotateX -89.5 it hasn't crossed
-              the 90° cull cutoff and would otherwise show as a tapered sliver.
-              Fades in as the unfold begins. */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: start ? 1 : 0 }}
-            transition={{ duration: BAR_HANDOFF_DURATION, delay: start ? BAR_FLAT_DURATION : 0, ease: "easeOut" }}
-            style={{ transform: `translateZ(${CARD_EDGE_THICKNESS / 2}px)`, backfaceVisibility: "hidden" }}
-          >
-            {children}
-          </motion.div>
-          {/* Edge face (the bar) — pre-rotated 90° so the group's rotation
-              cancels it out while closed; fades BAR_HANDOFF_OVERLAP after the
-              front face starts, once the card is solid underneath. */}
-          <motion.div
-            initial={{ opacity: 1 }}
-            animate={{ opacity: start ? 0 : 1 }}
-            transition={{ duration: BAR_HANDOFF_DURATION, delay: start ? BAR_FLAT_DURATION + BAR_HANDOFF_OVERLAP : 0, ease: "easeOut" }}
-            style={{
-              backgroundColor: BAR_COLOR,
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              height: CARD_EDGE_THICKNESS,
-              borderRadius: "var(--radius-component-card)",
-              transform: `rotateX(90deg) translateZ(${CARD_EDGE_THICKNESS / 2}px)`,
-              backfaceVisibility: "hidden",
-            }}
-          />
-        </motion.div>
-      </motion.div>
-    </div>
-  );
-}
-
-// Loading bar, then unfold. onReveal (which drives the rest of the page's
-// timing) fires BAR_FLAT_DURATION after `start`, as the unfold begins. The
-// callback is read through a ref so a new function each render doesn't
-// re-run anything.
-function IntroCard({ start, onReveal, children }: { start: boolean; onReveal?: () => void; children: ReactNode }) {
-  const onRevealRef = useRef(onReveal);
-  onRevealRef.current = onReveal;
-  useEffect(() => {
-    if (!start) return;
-    const t = setTimeout(() => onRevealRef.current?.(), BAR_FLAT_DURATION * 1000);
-    return () => clearTimeout(t);
-  }, [start]);
-  return <RevealCard start={start}>{children}</RevealCard>;
-}
 
 // Desktop intro choreography: one sequence rather than separate animations
 // handed off one after another. Each beat's start time is placed along an
@@ -411,10 +309,10 @@ const MOBILE_REST_CARDS_DELAY = 0.5;
 
 // Desktop layout (Figma: Home Navigation, 6113:1878). Everything below the
 // nav sits in grid columns 3–10 as one stack: the masthead, then a
-// two-column masonry of 4-column cards (FigBuild opens the right column).
+// two-column masonry of 4-column cards (FigBuild opens the left column).
 // The stack's top is level with the nav's (fixed at NAV_TOP_HOME in
 // columns 1–2).
-const LAYOUT_GAP = 36;
+const LAYOUT_GAP = 48;
 const DESKTOP_CONTENT_COLUMNS = "3 / span 8";
 
 // Masthead (Figma 6192:3870): the Abby ribbon, then "Abby Hart" and the
@@ -467,6 +365,9 @@ const MASTHEAD_THIS_YEAR: { role: string; company: string; href?: string }[] = [
 // subtle MASTHEAD_RISE px once `show` flips (the intro's "text" beat). The
 // fade runs longer than the rise, so it reads mostly as a fade.
 const MASTHEAD_RISE = 20;
+// The masthead text itself starts lower than the cards' rise, so it drops
+// in and travels up a little further.
+const MASTHEAD_TEXT_RISE = 40;
 const MASTHEAD_RISE_DURATION = 1.3;
 const MASTHEAD_FADE_DURATION = 1.6;
 const MASTHEAD_RISE_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
@@ -486,8 +387,8 @@ function Masthead({ show }: { show: boolean }) {
     navigator.clipboard.writeText(EMAIL);
   };
   const mastheadRise = {
-    initial: { opacity: 0, y: MASTHEAD_RISE },
-    animate: show ? { opacity: 1, y: 0 } : { opacity: 0, y: MASTHEAD_RISE },
+    initial: { opacity: 0, y: MASTHEAD_TEXT_RISE },
+    animate: show ? { opacity: 1, y: 0 } : { opacity: 0, y: MASTHEAD_TEXT_RISE },
     transition: {
       opacity: { duration: MASTHEAD_FADE_DURATION, ease: MASTHEAD_FADE_EASE, delay: introBeatAt("text") },
       y: { duration: MASTHEAD_RISE_DURATION, ease: MASTHEAD_RISE_EASE, delay: introBeatAt("text") },
@@ -563,6 +464,7 @@ function Masthead({ show }: { show: boolean }) {
 // Desktop masonry's note card (Figma 6128:3122), under the first row of case studies: a note on the
 // surface-1 tile rather than a case study. The 51×40 block is Figma's own
 // image placeholder.
+const SHOW_WELCOME_CARD = false;
 function WelcomeCard() {
   return (
     <div
@@ -723,12 +625,12 @@ function MobileMasthead() {
 export default function Home() {
   const isMobile = useIsMobile();
   const [introStart, setIntroStart] = useState(false);
-  // True once FigBuild's loading bar starts unfolding (IntroCard's onReveal).
+  // True once FigBuild starts fading in; drives the rest of the intro.
   const [introReady, setIntroReady] = useState(false);
   // Desktop intro beats for the cards (see INTRO_BEATS).
   const [leftCardStart, setLeftCardStart] = useState(false);
   const [restCardsShow, setRestCardsShow] = useState(false);
-  // Casestudies pill waits for FigBuild's unfold to finish —
+  // Casestudies pill waits for FigBuild's fade-in to finish —
   // introReady fires as it begins, CARD_REVEAL_DURATION before it lands.
   const [introCardSettled, setIntroCardSettled] = useState(false);
   // 1-based index of the case-study card in view, for MobileCasestudyNav's
@@ -750,6 +652,12 @@ export default function Home() {
       cancelAnimationFrame(raf);
     };
   }, []);
+
+  // FigBuild starts fading in on mobile's introStart / desktop's leftCard
+  // beat; that moment is introReady.
+  useEffect(() => {
+    if (isMobile ? introStart : leftCardStart) setIntroReady(true);
+  }, [isMobile, introStart, leftCardStart]);
 
   useEffect(() => {
     if (!introReady) return;
@@ -824,30 +732,48 @@ export default function Home() {
           },
         };
   const cardFade = fadeIn(restCardsVisible, MOBILE_REST_CARDS_DELAY);
+  // FigBuild fades in like the other cards (no loading bar / flip), first.
+  const figbuildShown = isMobile ? introStart : leftCardStart;
+  // Desktop: the two top cards (FigBuild, Gentle Monster) arrive together on
+  // FigBuild's beat, starting small and growing to full size as they rise.
+  const topCardIn = (mobileVisible: boolean, mobileDelay = 0) =>
+    isMobile
+      ? fadeIn(mobileVisible, mobileDelay)
+      : {
+          initial: { opacity: 0, y: MASTHEAD_RISE, scale: TOP_CARD_START_SCALE },
+          animate: leftCardStart
+            ? { opacity: 1, y: 0, scale: 1 }
+            : { opacity: 0, y: MASTHEAD_RISE, scale: TOP_CARD_START_SCALE },
+          transition: {
+            opacity: { duration: MASTHEAD_FADE_DURATION, ease: MASTHEAD_FADE_EASE },
+            y: { duration: MASTHEAD_RISE_DURATION, ease: MASTHEAD_RISE_EASE },
+            scale: { duration: MASTHEAD_RISE_DURATION, ease: MASTHEAD_RISE_EASE },
+          },
+        };
 
   // Each card is built once and placed by the layout below: desktop's
   // masonry (Figma 6113:1878) or mobile's single column.
-  // FigBuild is the singular hero: loading bar, then unfold. Its reveal
+  // FigBuild opens the left column and fades in first; its fade-in
   // (introReady) drives the rest of the page's timing.
   const figbuildCard = (
     <div data-casestudy-card>
-      <IntroCard start={isMobile ? introStart : leftCardStart} onReveal={() => setIntroReady(true)}>
+      <motion.div {...topCardIn(figbuildShown)}>
         <CasestudyCard
           video={CARD_DATA[2].video}
           cover={CARD_DATA[2].cover}
-          title={CARD_DATA[2].title}
+          title={isMobile ? CARD_DATA[2].title : "FigBuild Badges"}
           tag={isMobile ? undefined : "Shipped 2026"}
-          description={CARD_DATA[2].description}
+          description={isMobile ? CARD_DATA[2].description : "Creating a space for student connection"}
           isMobile={isMobile}
           showFigmaLogo
-          mediaAspectRatio={isMobile ? undefined : HERO_ASPECT_RATIO}
+          mediaAspectRatio={isMobile ? undefined : FIGBUILD_ASPECT_RATIO}
           onSelect={() => navigate(CARD_DATA[2].path)}
         />
-      </IntroCard>
+      </motion.div>
     </div>
   );
   const gentleMonsterCard = (
-    <motion.div data-casestudy-card {...cardFade}>
+    <motion.div data-casestudy-card {...topCardIn(restCardsVisible, MOBILE_REST_CARDS_DELAY)}>
       <CasestudyCard
         video={CARD_DATA[0].video}
         cover={CARD_DATA[0].cover}
@@ -857,8 +783,10 @@ export default function Home() {
         isMobile={isMobile}
         showFigmaLogo
         brandIcon={{ viewBox: icons.brands.gentlemonster.viewBox, d: icons.brands.gentlemonster.paths[0].d, background: "var(--color-surface-primary)" }}
-        mediaAspectRatio="4 / 3"
-        onSelect={() => navigate(CARD_DATA[0].path)}
+        // Desktop: a 16:9 (width:height) box — 1080:1920 height:width.
+        mediaAspectRatio={isMobile ? "4 / 3" : "16 / 9"}
+        // Not open yet: no navigation, "coming soon" tag on hover.
+        hoverTag="coming soon"
       />
     </motion.div>
   );
@@ -888,7 +816,8 @@ export default function Home() {
         isMobile={isMobile}
         showFigmaLogo
         brandIcon={{ viewBox: icons.brands.texid.viewBox, d: icons.brands.texid.paths[0].d, background: "var(--color-surface-primary)" }}
-        onSelect={() => navigate(CARD_DATA[4].path)}
+        // Not open yet: no navigation, "coming soon" tag on hover.
+        hoverTag="coming soon"
       />
     </motion.div>
   );
@@ -912,7 +841,7 @@ export default function Home() {
   return (
     <div className="relative min-h-screen">
 
-      <MobileCasestudyNav show={introCardSettled} current={activeCasestudy} total={CARD_DATA.length} />
+      <MobileCasestudyNav show={introCardSettled} current={activeCasestudy} total={CARD_DATA.filter((c) => !c.hidden).length} />
 
       <div style={{ position: "relative", zIndex: 1 }}>
 
@@ -933,7 +862,7 @@ export default function Home() {
             {gentleMonsterCard}
             {aixelsCard}
             {texasCard}
-            {kandiCard}
+            {!CARD_DATA[1].hidden && kandiCard}
             {/* Intentionally blank -- nothing left to mark yet. */}
             <motion.div {...cardFade}>
               <CasestudyCard title="Title" isMobile />
@@ -959,14 +888,17 @@ export default function Home() {
           >
             <div style={{ gridColumn: DESKTOP_CONTENT_COLUMNS, display: "flex", flexDirection: "column", gap: LAYOUT_GAP }}>
               <Masthead show={introStart} />
-              {figbuildCard}
               <div style={{ display: "flex", alignItems: "flex-start", gap: GRID_GUTTER }}>
                 <div style={masonryColumn}>
+                  {figbuildCard}
                   {aixelsCard}
-                  <motion.div {...cardFade}>
-                    <WelcomeCard />
-                  </motion.div>
-                  {kandiCard}
+                  {/* Welcome note hidden for now. */}
+                  {SHOW_WELCOME_CARD && (
+                    <motion.div {...cardFade}>
+                      <WelcomeCard />
+                    </motion.div>
+                  )}
+                  {!CARD_DATA[1].hidden && kandiCard}
                 </div>
                 <div style={masonryColumn}>
                   {gentleMonsterCard}

@@ -1,16 +1,10 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { motion } from "@/lib/motion";
-import icons from "../../../assets/icons/icons.json";
+import { createPortal } from "react-dom";
 import { CORNER_INSET } from "../../navPosition";
 
 // Corner marks, desktop only, CORNER_INSET from the edges and fixed to the
-// viewport so they stay put on scroll. NameMark is "Abby Hart" top-left;
-// RoleMark (Figma 6139:3617) is "Product Designer" with a sparkle on its
-// right, 8px apart. CORNER_INSET lives in navPosition so the nav can sit
-// relative to NameMark.
-const CORNER_ICON_SIZE = 18;
-const SPARKLE_HOVER_ROTATION = 180;
-const SPARKLE_HOVER_DURATION = 0.8;
+// viewport so they stay put on scroll. NameMark is "Abby Hart" top-left.
+// CORNER_INSET lives in navPosition so the nav can sit relative to NameMark.
 
 const cornerLabelStyle: CSSProperties = {
   margin: 0,
@@ -20,35 +14,6 @@ const cornerLabelStyle: CSSProperties = {
   color: "var(--color-text-tertiary)",
   whiteSpace: "nowrap",
 };
-
-export function RoleMark() {
-  return (
-    <div
-      className="hidden md:flex"
-      style={{ position: "fixed", top: CORNER_INSET, right: CORNER_INSET, zIndex: 40, alignItems: "flex-start", gap: 8 }}
-    >
-      <p style={cornerLabelStyle}>Product Designer</p>
-      <motion.div
-        // Hover spins it half a turn (ease in-out), and back on leave.
-        whileHover={{ rotate: SPARKLE_HOVER_ROTATION }}
-        transition={{ rotate: { duration: SPARKLE_HOVER_DURATION, ease: "easeInOut" } }}
-        style={{ width: CORNER_ICON_SIZE, height: CORNER_ICON_SIZE, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}
-      >
-        <svg
-          width={CORNER_ICON_SIZE}
-          height={CORNER_ICON_SIZE}
-          viewBox={icons.system.sparkle.viewBox}
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden
-          style={{ display: "block" }}
-        >
-          <path d={icons.system.sparkle.paths[0].d} fill="var(--color-text-tertiary)" />
-        </svg>
-      </motion.div>
-    </div>
-  );
-}
 
 export function NameMark() {
   return (
@@ -85,15 +50,19 @@ function useNycTime() {
   return nycTimeFormat.format(now);
 }
 
+// Portaled to <body>: rendered inside the page's fade wrapper, its z 40
+// was trapped in that wrapper's stacking context, below TopBlur (z 30 at
+// the root), so the progressive blur smeared it.
 export function LocationTimeMark() {
   const time = useNycTime();
-  return (
+  return createPortal(
     <div
       className="hidden md:flex"
       style={{ position: "fixed", top: CORNER_INSET, right: CORNER_INSET, zIndex: 40, alignItems: "center", gap: LOCATION_TIME_GAP }}
     >
       <p style={cornerLabelStyle}>New York City</p>
       <p style={cornerLabelStyle}>{time}</p>
-    </div>
+    </div>,
+    document.body
   );
 }

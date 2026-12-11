@@ -6,9 +6,9 @@ import CursorTag from "../CursorTag";
 // Site footer (Figma 6192:3974), on every page: "The End!" sign-off on the
 // left (Figma 6192:3971: Friends / Elsewhere page links over a sign-off
 // line), the portfolio stamp in the middle, contact links on the right, all
-// bottom-aligned with 24px padding. Wraps onto separate rows on narrow
+// bottom-aligned with 16px padding. Wraps onto separate rows on narrow
 // screens.
-export const FOOTER_PADDING = 24;
+export const FOOTER_PADDING = 16;
 const FOOTER_BLOCK_GAP = 24; // between blocks once they wrap
 const GAP_TEXT = 16; // Figma gap/text
 const GAP_EXTRA_SMALL = 8; // Figma gap/extra-small

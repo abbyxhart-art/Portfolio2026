@@ -27,7 +27,7 @@ export default function CasestudySectionHeader({ id, eyebrow, headline, subtitle
         )}
         {eyebrow && (
           <p style={{
-            fontFamily: "'Inter Tight', sans-serif",
+            fontFamily: "var(--text-font-body)",
             fontSize: 12,
             fontWeight: 400,
             color: "var(--color-text-secondary)",
@@ -42,7 +42,7 @@ export default function CasestudySectionHeader({ id, eyebrow, headline, subtitle
           </p>
         )}
         <p style={{
-          fontFamily: "'Inter Tight', sans-serif",
+          fontFamily: "var(--text-font-body)",
           fontSize: "clamp(28px, 4vw, 40px)",
           fontWeight: "var(--typography-weight-medium)",
           color: "var(--color-text-primary)",
@@ -56,7 +56,7 @@ export default function CasestudySectionHeader({ id, eyebrow, headline, subtitle
         </p>
         {subtitle && (
           <p style={{
-            fontFamily: "'Inter Tight', sans-serif",
+            fontFamily: "var(--text-font-body)",
             fontSize: 17,
             fontWeight: 400,
             color: "var(--color-text-secondary)",

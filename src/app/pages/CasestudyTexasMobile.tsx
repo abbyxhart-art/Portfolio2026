@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavEntrance } from "../hooks/useNavEntrance";
+import { useCasestudyScrollMargin } from "../hooks/useCasestudyScrollMargin";
 import { MASTHEAD_TOP } from "../navPosition";
 import { motion } from "@/lib/motion";
 import UpNext from "../components/casestudy/UpNext";
@@ -51,8 +52,9 @@ const cardLayersVideo = new URL("../../assets/project/texasid/cardlayers.mov", i
 const cardFlipVideo = new URL("../../assets/project/texasid/cardflip.mov", import.meta.url).href;
 const fullIdVideo = new URL("../../assets/project/texasid/fullid.mp4", import.meta.url).href;
 const ageIdVideo = new URL("../../assets/project/texasid/ageid.mp4", import.meta.url).href;
-const fullCodeVideo = new URL("../../assets/project/texasid/fullcode.mp4", import.meta.url).href;
 const ageCodeVideo = new URL("../../assets/project/texasid/agecode.mp4", import.meta.url).href;
+const solutionAgeViewVideo = new URL("../../assets/project/texasid/solution-age-view.mp4", import.meta.url).href;
+const solutionQrCodeVideo = new URL("../../assets/project/texasid/solution-qrcode.mp4", import.meta.url).href;
 import imgCardTypes from "../../assets/project/texasid/cardtypes.png";
 import imgIterationExploration from "../../assets/project/texasid/iterationexploration.png";
 import imgTxt from "../../assets/project/texasid/txt.png";
@@ -66,7 +68,68 @@ import imgComponent4 from "../../assets/project/texasid/component_4.png";
 import imgComponent5 from "../../assets/project/texasid/component_5.png";
 import imgCursor02 from "../../assets/icons/cursor-02.svg";
 
+// Solution (Figma 6375:4324): label, headline and description, then
+// rows of a 2:1 image (still empty in Figma) with its text bottom-aligned
+// beside it — same "Pixel Group" layout as the Figma@RIT sticker rows.
+// `video` fills the slot at `aspect` (defaults to the 567:284 crop).
+// `width` narrows the slot (default 64.6%, Figma's 567px of the row).
+// Age view and Add to wallet are 3:4 portrait at 50% of the row, about twice as tall
+// as the 2:1 slots.
+const SOLUTION_ROWS: { title: string; description: string; video?: string; aspect?: string; width?: string }[] = [
+  { title: "Full age view", description: "Prioritizes users’ name, ID, age, and key law enforcement and security details. Organized into User, Address, Vehicle, and Anatomy categories." },
+  { title: "Age view", video: solutionAgeViewVideo, aspect: "3/4", width: "50%", description: "People cover ID details when getting checked, prioritizing age and hiding unnecessary information. Verifiers can tap to confirm it’s legitimate." },
+  { title: "Add to wallet", video: solutionQrCodeVideo, aspect: "3/4", width: "50%", description: "I integrated a QR version and a wallet ecosystem token." },
+  { title: "Add a new card", description: "Scan, input information, and go!" },
+];
+
+// Case study type (theme.css), all Inter Display.
+const FONT = "font-[family-name:var(--text-font-body)] not-italic [word-break:break-word]";
+// Body/Default — 14px, 21px line height.
+const BODY = `${FONT} text-[length:var(--text-size-body)] leading-[var(--line-height-body)]`;
+// Headline/Smallest 0 — 16px, 145% line height.
+const HEADLINE = `${FONT} text-[length:var(--text-size-headline-smallest)] leading-[var(--line-height-tight)]`;
+
+function SolutionVideo({ src, aspect, width }: { src: string; aspect: string; width: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  return (
+    <div className="relative shrink-0 overflow-hidden rounded-[var(--border-radius-default)]" style={{ width, aspectRatio: aspect }}>
+      {/* Scaled up 2% so the dark 1–2px line baked into the export's right
+          edge is cropped out by the frame. */}
+      <video ref={videoRef} autoPlay loop muted playsInline className="block w-full h-full object-cover scale-[1.02]" src={src} />
+      <VideoControls videoRef={videoRef} />
+    </div>
+  );
+}
+
+function SolutionSection() {
+  return (
+    <div id="cs-solution" className="flex flex-col gap-[var(--gap-images)] items-start w-full">
+      <div className="flex flex-col gap-[var(--gap-text-blocks)] items-start w-full max-w-[651px]">
+        <p className={`${BODY} text-[color:var(--color-text-secondary)]`}>Solution</p>
+        <p className={`${HEADLINE} text-[color:var(--color-text-primary)]`}>Texas Mobile : designed to change</p>
+        <p className={`${BODY} text-[color:var(--color-text-between)]`}>The main flow builds on a concept of Full View and Age View</p>
+      </div>
+      <div className="flex flex-col gap-[var(--gap-images)] items-start w-full">
+        {SOLUTION_ROWS.map(({ title, description, video, aspect = "567/284", width = "64.6%" }) => (
+          <div key={title} className="flex gap-[var(--gap-images)] items-end w-full">
+            {video ? (
+              <SolutionVideo src={video} aspect={aspect} width={width} />
+            ) : (
+              <div className="shrink-0 bg-[#d9d9d9] rounded-[var(--border-radius-default)]" style={{ width, aspectRatio: aspect }} />
+            )}
+            <div className="flex flex-col flex-1 min-w-0 gap-[var(--gap-text)] items-start">
+              <p className={`${BODY} text-[color:var(--color-text-primary)]`}>{title}</p>
+              <p className={`${BODY} text-[color:var(--color-text-secondary)]`}>{description}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const TEXAS_SECTIONS = [
+  { id: "cs-solution",     label: "Solution"              },
   { id: "cs-card",         label: "Highlights"            },
   { id: "cs-explorations", label: "Explorations"          },
   { id: "cs-component",    label: "Component Redesign"    },
@@ -76,6 +139,7 @@ const TEXAS_SECTIONS = [
 
 export default function CasestudyTexasMobile() {
   const shouldAnimate = useNavEntrance();
+  useCasestudyScrollMargin();
   const [peerView, setPeerView] = useState<"after" | "before">("after");
 
   const heroVideoRef = useRef<HTMLVideoElement>(null);
@@ -115,7 +179,7 @@ export default function CasestudyTexasMobile() {
             <div className="flex flex-col gap-[4px] w-full">
               <motion.div
                 className="aspect-[3/2] w-full overflow-hidden relative"
-                style={{ borderRadius: "24px" }}
+                style={{ borderRadius: "var(--radius-casestudy-image)" }}
               >
                 <video ref={heroVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={texasIdVideo} />
                 <VideoControls videoRef={heroVideoRef} />
@@ -127,6 +191,8 @@ export default function CasestudyTexasMobile() {
 
           </div>
 
+          <SolutionSection />
+
           <div id="cs-card" className="flex flex-col gap-[64px] w-full">
 
             <CasestudySectionHeader
@@ -137,7 +203,7 @@ export default function CasestudyTexasMobile() {
             />
 
             <div className="flex flex-col gap-[31px] items-start w-full">
-              <img src={imgTxt} alt="Texas by Texas" className="shrink-0 size-[82px] rounded-[var(--radius-component-image)] object-cover" />
+              <img src={imgTxt} alt="Texas by Texas" className="shrink-0 size-[82px] rounded-[var(--radius-casestudy-image)] object-cover" />
               <div className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
                 <p className="mb-[16px]">Texas has a mobile app called Texas by Texas (or TxT).</p>
                 <p>TxT can renew licenses, as well as order a lost or stolen card, but TxT does not replace physical identification. The goal became to create a newer, solid brand that builds off the old TxT.</p>
@@ -203,7 +269,7 @@ export default function CasestudyTexasMobile() {
                 </p>
               </div>
               <div className="flex flex-col gap-[24px] items-start w-full">
-                <img src={imgPeer1} alt="" className="w-full rounded-[var(--radius-component-image)] object-cover border border-[color:var(--color-border-dark)]" />
+                <img src={imgPeer1} alt="" className="w-full rounded-[var(--radius-casestudy-image)] object-cover border border-[color:var(--color-border-dark)]" />
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px]">
                   Iteration #4 was submitted for review and testing
                 </p>
@@ -293,13 +359,13 @@ export default function CasestudyTexasMobile() {
 
               <div className="flex gap-[24px] items-start w-full">
                 <div className="flex flex-1 flex-col gap-[4px] items-start min-w-0">
-                  <img src={imgComponent1} alt="" className="aspect-square rounded-[var(--radius-component-image)] w-full object-cover border border-[color:var(--color-border-dark)]" />
+                  <img src={imgComponent1} alt="" className="aspect-square rounded-[var(--radius-casestudy-image)] w-full object-cover border border-[color:var(--color-border-dark)]" />
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.5] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch]">
                     Illustrations for the home page
                   </p>
                 </div>
                 <div className="flex flex-1 flex-col gap-[4px] items-start min-w-0">
-                  <img src={imgComponent2} alt="" className="aspect-square rounded-[var(--radius-component-image)] w-full object-cover border border-[color:var(--color-border-dark)]" />
+                  <img src={imgComponent2} alt="" className="aspect-square rounded-[var(--radius-casestudy-image)] w-full object-cover border border-[color:var(--color-border-dark)]" />
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.5] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch]">
                     A dynamic navigation to only show buttons when necessary
                   </p>
@@ -308,15 +374,15 @@ export default function CasestudyTexasMobile() {
 
               <div className="flex gap-[24px] items-start w-full">
                 <div className="flex flex-1 flex-col gap-[4px] items-start min-w-0">
-                  <img src={imgComponent4} alt="" className="aspect-square rounded-[var(--radius-component-image)] w-full object-cover border border-[color:var(--color-border-dark)]" />
+                  <img src={imgComponent4} alt="" className="aspect-square rounded-[var(--radius-casestudy-image)] w-full object-cover border border-[color:var(--color-border-dark)]" />
                 </div>
                 <div className="flex flex-1 flex-col gap-[4px] items-start min-w-0">
-                  <img src={imgComponent5} alt="" className="aspect-square rounded-[var(--radius-component-image)] w-full object-cover border border-[color:var(--color-border-dark)]" />
+                  <img src={imgComponent5} alt="" className="aspect-square rounded-[var(--radius-casestudy-image)] w-full object-cover border border-[color:var(--color-border-dark)]" />
                 </div>
               </div>
 
               <div className="flex flex-col gap-[4px] items-start w-full">
-                <img src={imgComponent3} alt="" className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full object-cover" />
+                <img src={imgComponent3} alt="" className="aspect-[3/2] rounded-[var(--radius-casestudy-image)] w-full object-cover" />
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px]">
                   Color System (updated from TxT)
                 </p>
@@ -344,12 +410,12 @@ export default function CasestudyTexasMobile() {
                     A full ID is the basic ID. In order to showcase age only, the user flips the card to hide private information and showcase their most basic information for store clerks, hiding more personal information like address or blood type.
                   </p>
                 </div>
-                <img src={imgCardTypes} alt="" className="w-full rounded-[var(--radius-component-image)] object-cover" />
+                <img src={imgCardTypes} alt="" className="w-full rounded-[var(--radius-casestudy-image)] object-cover" />
               </div>
 
               <div className="flex gap-[24px] items-start w-full">
                 <div className="flex flex-1 flex-col gap-[24px] items-start min-w-0">
-                  <div className="relative w-full aspect-square rounded-[var(--radius-component-image)] overflow-hidden">
+                  <div className="relative w-full aspect-square rounded-[var(--radius-casestudy-image)] overflow-hidden">
                     <video ref={cardLayersVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={cardLayersVideo} />
                     <VideoControls videoRef={cardLayersVideoRef} />
                   </div>
@@ -358,7 +424,7 @@ export default function CasestudyTexasMobile() {
                   </p>
                 </div>
                 <div className="flex flex-1 flex-col gap-[24px] items-start min-w-0">
-                  <div className="relative w-full aspect-square rounded-[var(--radius-component-image)] overflow-hidden">
+                  <div className="relative w-full aspect-square rounded-[var(--radius-casestudy-image)] overflow-hidden">
                     <video ref={cardFlipVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={cardFlipVideo} />
                     <VideoControls videoRef={cardFlipVideoRef} />
                   </div>
@@ -373,7 +439,7 @@ export default function CasestudyTexasMobile() {
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Mobile Iterations</p>
                   <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">If at first you don't succeed</p>
                 </div>
-                <img src={imgIterationExploration} alt="" className="w-full rounded-[var(--radius-component-image)] object-cover" />
+                <img src={imgIterationExploration} alt="" className="w-full rounded-[var(--radius-casestudy-image)] object-cover" />
               </div>
             </div>
           </div>
@@ -406,7 +472,7 @@ export default function CasestudyTexasMobile() {
                 <img
                   src={peerView === "after" ? imgPeer2 : imgPeer1}
                   alt=""
-                  className="w-full rounded-[var(--radius-component-image)] object-cover border border-[color:var(--color-border-dark)]"
+                  className="w-full rounded-[var(--radius-casestudy-image)] object-cover border border-[color:var(--color-border-dark)]"
                 />
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px]">
                   Iteration #5

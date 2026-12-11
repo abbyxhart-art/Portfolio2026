@@ -1,9 +1,10 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { motion, AnimatePresence, useDragControls } from "@/lib/motion";
+import { motion, AnimatePresence, useDragControls, useReducedMotion } from "@/lib/motion";
 import icons from "../../../assets/icons/icons.json";
 import { useIsMobile } from "../ui/use-mobile";
 import { MOBILE_PAGE_MARGIN, STICKY_WIDGET_BOTTOM } from "../layout/mobileNavLayout";
 import { useLenis } from "../../context/LenisContext";
+import { NAV_TOP_HOME, NAV_HEIGHT_OTHER } from "../../navPosition";
 
 export type MiniMenuSection = { id: string; label: string };
 
@@ -60,7 +61,7 @@ const SECTION_NAV_INNER_RADIUS_MID =
   SECTION_NAV_INNER_RADIUS + (SECTION_NAV_OUTER_RADIUS - SECTION_NAV_INNER_RADIUS) * ((5.271 - 4) / (24 - 4));
 // Narrower than Figma's 155 so longer section labels (e.g. "Core Flows") fit
 // in the pill beside it — still clears the arrow + label + padding.
-const BACK_TO_TOP_WIDTH = 142;
+const BACK_TO_TOP_WIDTH = 150;
 // The entrance's mid-keyframe width (105.824) was authored against a true
 // final width of 259, not the static layout's 222 — reused as a ratio so
 // the same eased growth curve scales to whatever width the viewport computes.
@@ -80,13 +81,17 @@ const BACK_TO_TOP_CLEARANCE = 56;
 // visibly lagged a frame behind Lenis's own scroll interpolation, causing a
 // jitter/bounce; `fixed` is handled natively by the compositor instead.
 const SIDE_NAV_LEFT = "24px";
-const SIDE_NAV_TOP_OFFSET = 113;
+// The list's top (Back to top's top edge) sits a fixed 100px below the main
+// nav pill's bottom on case study pages (62 + 52 + 100 = 214px).
+const SIDE_NAV_TOP_OFFSET = NAV_TOP_HOME + NAV_HEIGHT_OTHER + 100;
 const SIDE_NAV_WIDTH = 174;
 
-// Fallback-only duration (no completion event exists for native
-// scrollIntoView/scrollTo) for how long a jump is presumed still in flight
-// on the rare frame before Lenis mounts — see runJumpScroll.
-const JUMP_FALLBACK_MS = 1000;
+// Desktop Back to top hover (Figma 6281:4698): 34px bubble → 99px pill over
+// 200ms with an ease-in-out cubic-bezier.
+const BACK_TO_TOP_BUBBLE = 34;
+const BACK_TO_TOP_EXPANDED = 99;
+const BACK_TO_TOP_HOVER_DURATION = 0.2;
+const BACK_TO_TOP_HOVER_EASE: [number, number, number, number] = [0.48, 0, 0.52, 1];
 
 const cssEase = ([x1, y1, x2, y2]: [number, number, number, number]) => `cubic-bezier(${x1},${y1},${x2},${y2})`;
 
@@ -98,16 +103,15 @@ const RING_C = 2 * Math.PI * RING_R;
 export default function SectionNavigation({ sections, title }: { sections: MiniMenuSection[]; title?: string }) {
   const isMobile = useIsMobile();
   const lenis = useLenis();
+
   const [visible, setVisible] = useState(false);
   // Kept separate from `visible` (which also force-closes isOpen below) so
   // scrolling near the page bottom doesn't force-close the desktop dropdown.
   const [desktopVisible, setDesktopVisible] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [progress, setProgress] = useState(0);
-  // Per-section scroll progress (0-1 each), fills each row's ring — see
-  // growSectionProgress below for the update rules.
-  const [sectionProgress, setSectionProgress] = useState<number[]>(() => sections.map(() => 0));
   const [backToTopHovered, setBackToTopHovered] = useState(false);
+  const reduceMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
   // Theme-aware CSS variables can't be Framer `animate` targets — its color
@@ -120,15 +124,6 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
   // targets for the open/close sheet transition.
   const [entranceDone, setEntranceDone] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  // True for the duration of a click-triggered scrollTo. While true, onScroll
-  // still updates activeIndex but skips writing to sectionProgress —
-  // otherwise a jump from section 1 to 3 would fly through section 2's DOM
-  // range and mark it fully read without the user ever scrolling through it.
-  const isJumpingRef = useRef(false);
-  // Bumped on every jump and closed over by that jump's completion callback,
-  // so a stale callback from an earlier jump can't clear isJumpingRef out
-  // from under a second jump still in flight (rapid clicks on two rows).
-  const jumpTokenRef = useRef(0);
   // Explicit start (rather than Framer's default dragListener) so a
   // pointerdown anywhere on the open sheet, not just its handle, begins the
   // drag-to-collapse gesture — a nested button's own tap still fires onClick
@@ -180,18 +175,6 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
   }, [isMobile, sections, title]);
 
   useEffect(() => {
-    // Monotonic: only ever grows toward 1, never drops back if the user
-    // scrolls back up — reads as "furthest point reached", not "current
-    // position". Suppressed during a click-triggered jump (isJumpingRef) so
-    // flying through an intermediate section doesn't mark it read.
-    const growSectionProgress = (i: number, value: number) => {
-      if (isJumpingRef.current) return;
-      setSectionProgress((prev) => {
-        const next = Math.max(prev[i] ?? 0, value);
-        return next === prev[i] ? prev : prev.map((v, idx) => (idx === i ? next : v));
-      });
-    };
-
     const onScroll = () => {
       // lenis.scroll is the exact value driving the current frame — the
       // native 'scroll' event can be coalesced/throttled by the browser, so
@@ -211,7 +194,6 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
           setActiveIndex(i);
           const p = Math.min(Math.max((scrollY - top + window.innerHeight * 0.5) / el.offsetHeight, 0), 1);
           setProgress(p);
-          growSectionProgress(i, p);
           return;
         }
       }
@@ -263,18 +245,14 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
 
   // Routed through Lenis when mounted — calling the native scroll APIs
   // directly fights Lenis's own rAF-driven loop, causing a visible
-  // bounce/jitter. Shared by scrollToSection/scrollToTop so the
-  // isJumpingRef/jumpTokenRef bookkeeping lives in one place.
+  // bounce/jitter. Shared by scrollToSection/scrollToTop.
   const runJumpScroll = (target: number | string) => {
-    isJumpingRef.current = true;
-    const token = ++jumpTokenRef.current;
-    const endJump = () => { if (jumpTokenRef.current === token) isJumpingRef.current = false; };
     if (lenis) {
-      lenis.scrollTo(target, { onComplete: endJump });
+      lenis.scrollTo(target);
+    } else if (typeof target === "number") {
+      window.scrollTo({ top: target, behavior: "smooth" });
     } else {
-      if (typeof target === "number") window.scrollTo({ top: target, behavior: "smooth" });
-      else document.querySelector(target)?.scrollIntoView({ behavior: "smooth" });
-      window.setTimeout(endJump, JUMP_FALLBACK_MS);
+      document.querySelector(target)?.scrollIntoView({ behavior: "smooth" });
     }
   };
 
@@ -720,7 +698,7 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 pointerEvents: isOpen ? "none" : "auto",
               }}
             >
-              <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "0 16px", whiteSpace: "nowrap" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "0 20px", whiteSpace: "nowrap" }}>
                 <svg width="20" height="20" viewBox={icons.navigation["arrow-narrow-up"].viewBox} fill="none" style={{ flexShrink: 0 }}>
                   <path
                     d={icons.navigation["arrow-narrow-up"].paths[0].d}
@@ -752,76 +730,128 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
   const SIDE_NAV_RISE = 12;
   const SIDE_NAV_STAGGER = 0.05;
 
-  // Same dasharray/dashoffset technique as the mobile `statusRing` above,
-  // driven per-row by sectionProgress[i] instead of a single shared value.
-  const SIDE_RING_R = 10.6;
-  const SIDE_RING_C = 2 * Math.PI * SIDE_RING_R;
+  const SIDE_NAV_HOVER = "0.15s ease";
 
   return (
     <AnimatePresence>
       {desktopVisible && (
         <motion.div
           ref={containerRef}
-          className="fixed z-50 flex flex-col gap-[16px]"
+          className="fixed z-50 flex flex-col gap-[var(--gap-text)]"
           style={{ left: SIDE_NAV_LEFT, top: SIDE_NAV_TOP_OFFSET }}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
         >
-          {/* Back to top — pinned to the top of the list (per request),
-              rather than living inline inside the old toggle pill. */}
+          {/* Back to top — Figma "Pill Button / Back to Top Inactive"
+              (6281:4698): a 34px round bubble that widens to 99px on hover,
+              revealing the Shift+E hint chips (6281:4700). Timing is the
+              first 200ms of the Figma timeline (looped there as a preview). */}
           <motion.button
-            onClick={scrollToTop}
+            // The pointer is still over the (fixed) button after clicking,
+            // and the list unmounts near the top without a mouseleave — so
+            // drop back to the default state on click.
+            onClick={() => { setBackToTopHovered(false); scrollToTop(); }}
             onMouseEnter={() => setBackToTopHovered(true)}
             onMouseLeave={() => setBackToTopHovered(false)}
-            initial={{ opacity: 0, y: SIDE_NAV_RISE }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: EASE_SYM }}
+            aria-label="Back to top"
+            initial={{ opacity: 0, y: SIDE_NAV_RISE, width: BACK_TO_TOP_BUBBLE }}
+            animate={{ opacity: 1, y: 0, width: backToTopHovered ? BACK_TO_TOP_EXPANDED : BACK_TO_TOP_BUBBLE }}
+            transition={{
+              duration: 0.3,
+              ease: EASE_SYM,
+              width: { duration: reduceMotion ? 0 : BACK_TO_TOP_HOVER_DURATION, ease: BACK_TO_TOP_HOVER_EASE },
+            }}
             style={{
+              alignSelf: "flex-start",
+              // List gap is gap/text (8px) between section rows; +16 here
+              // keeps 24px between Back to top and the first row.
+              marginBottom: 16,
               display: "flex",
               alignItems: "center",
               gap: 8,
-              padding: 0,
-              background: "none",
+              height: BACK_TO_TOP_BUBBLE,
+              // 16px icon centered in the 34px bubble: (34 - 16) / 2 = 9.
+              padding: "0 9px",
+              boxSizing: "border-box",
+              overflow: "hidden",
+              borderRadius: 24,
               border: "none",
+              background: "var(--color-button-primary-default)",
               cursor: "pointer",
-              fontFamily: "'Inter Tight', sans-serif",
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 24, height: 24, flexShrink: 0 }}>
-              <svg width="18" height="18" viewBox={icons.navigation.arrowUp.viewBox} fill="none">
-                <path
-                  d={icons.navigation.arrowUp.paths[0].d}
-                  stroke={backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)"}
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  style={{ transition: "stroke 0.15s ease" }}
-                />
-              </svg>
-            </div>
-            <span style={{ fontFamily: "var(--typography-label-nav-font-family)", fontSize: "var(--typography-label-nav-font-size)", lineHeight: "var(--typography-label-nav-line-height)", color: backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)", transition: "color 0.15s ease" }}>
-              Back to top
-            </span>
-            <span style={{ display: "flex", alignItems: "center", gap: 2 }}>
-              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 32, height: 18, borderRadius: 4, background: "var(--color-surface-fill2)", fontFamily: "var(--typography-label-nav-font-family)", fontSize: "var(--typography-label-nav-font-size)", lineHeight: "var(--typography-label-nav-line-height)", color: backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)", transition: "color 0.15s ease" }}>
-                shift
-              </span>
-              <span style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 18, height: 18, borderRadius: 4, background: "var(--color-surface-fill2)", fontFamily: "var(--typography-label-nav-font-family)", fontSize: "var(--typography-label-nav-font-size)", lineHeight: "var(--typography-label-nav-line-height)", color: backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)", transition: "color 0.15s ease" }}>
-                E
-              </span>
-            </span>
+            {/* download-02 (icons.json), rotated 180° to point up per Figma. */}
+            <svg
+              aria-hidden
+              width="16"
+              height="16"
+              viewBox={icons.navigation["download-02"].viewBox}
+              fill="none"
+              style={{ display: "block", flexShrink: 0, transform: "rotate(180deg)" }}
+            >
+              <path
+                d={icons.navigation["download-02"].paths[0].d}
+                stroke={backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)"}
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ transition: `stroke ${SIDE_NAV_HOVER}` }}
+              />
+            </svg>
+            <motion.span
+              aria-hidden
+              initial={{ opacity: 0, y: 10 }}
+              animate={
+                backToTopHovered
+                  ? { opacity: 1, y: [10, 10, 0] }
+                  : { opacity: 0, y: 10 }
+              }
+              transition={
+                reduceMotion
+                  ? { duration: 0 }
+                  : backToTopHovered
+                    ? {
+                        opacity: { duration: BACK_TO_TOP_HOVER_DURATION, ease: BACK_TO_TOP_HOVER_EASE },
+                        // Figma: holds at y 10 until 107.9ms, then linear to 0 at 200ms.
+                        y: { duration: BACK_TO_TOP_HOVER_DURATION, times: [0, 0.5395, 1], ease: "linear" },
+                      }
+                    : { duration: BACK_TO_TOP_HOVER_DURATION, ease: BACK_TO_TOP_HOVER_EASE }
+              }
+              style={{ display: "flex", alignItems: "center", gap: 2, height: 18, flexShrink: 0 }}
+            >
+              {[{ key: "shift", width: 32 }, { key: "E", width: 18 }].map(({ key, width }) => (
+                <span
+                  key={key}
+                  // Surface-one mode so the history-navigation token resolves
+                  // to MainNavigation's default shift/A key tile fill.
+                  data-surface="1"
+                  style={{
+                    display: "flex", alignItems: "center", justifyContent: "center",
+                    width, height: 18, borderRadius: 4, flexShrink: 0,
+                    background: "var(--color-button-history-navigation-default-start)",
+                    fontFamily: "var(--typography-label-nav-font-family)", fontSize: "var(--typography-label-nav-font-size)", lineHeight: "normal",
+                    color: backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)",
+                    transition: `color ${SIDE_NAV_HOVER}`,
+                  }}
+                >
+                  {key}
+                </span>
+              ))}
+            </motion.span>
           </motion.button>
 
-          {/* Each ring fills 0% -> 100% as the user scrolls through that
-              section (sectionProgress[i]). A section skipped entirely (e.g.
-              clicking straight from "Overview" to "Heuristics") stays at 0
-              instead of being marked complete. */}
+          {/* Section rows — text only. */}
           {sections.map((s, i) => {
             const isCurrent = i === activeIndex;
-            const rowProgress = sectionProgress[i] ?? 0;
-            const isReached = isCurrent || rowProgress > 0;
-            const isHov = hoveredRow === i;
+            // Selected: text/primary, medium weight. Hovered (not selected):
+            // text/between — color only, so the weight/width never shifts.
+            // Otherwise text/tertiary.
+            const labelColor = isCurrent
+              ? "var(--color-text-primary)"
+              : hoveredRow === i
+                ? "var(--color-text-between)"
+                : "var(--color-text-tertiary)";
             return (
               <motion.button
                 key={s.id}
@@ -834,56 +864,25 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 8,
                   width: SIDE_NAV_WIDTH,
                   padding: 0,
                   background: "none",
                   border: "none",
                   cursor: "pointer",
                   textAlign: "left",
-                  fontFamily: "'Inter Tight', sans-serif",
                 }}
               >
-                <div style={{ position: "relative", flexShrink: 0, width: 24, height: 24 }}>
-                  <svg width="24" height="24" viewBox="0 0 24 24" style={{ position: "absolute", inset: 0, transform: "rotate(-90deg)" }}>
-                    <circle
-                      cx="12" cy="12" r={SIDE_RING_R}
-                      fill="none"
-                      stroke="var(--color-surface-tertiary)"
-                      strokeWidth="1.3"
-                      opacity={isReached ? 0.3 : 0}
-                      style={{ transition: "opacity 0.2s ease" }}
-                    />
-                    <circle
-                      cx="12" cy="12" r={SIDE_RING_R}
-                      fill="none"
-                      stroke={isCurrent ? "var(--color-text-primary)" : "var(--color-text-secondary)"}
-                      strokeWidth="1.3"
-                      strokeLinecap="round"
-                      strokeDasharray={SIDE_RING_C}
-                      strokeDashoffset={SIDE_RING_C * (1 - rowProgress)}
-                      opacity={isReached ? 1 : 0}
-                      style={{ transition: "opacity 0.2s ease, stroke 0.15s ease" }}
-                    />
-                  </svg>
-                  <span
-                    style={{
-                      position: "absolute", inset: 0,
-                      display: "flex", alignItems: "center", justifyContent: "center",
-                      fontSize: 10.5, lineHeight: 1,
-                      color: isCurrent ? "var(--color-text-primary)" : "var(--color-text-tertiary)",
-                      transition: "color 0.15s ease",
-                    }}
-                  >
-                    {i + 1}
-                  </span>
-                </div>
                 <span
                   style={{
-                    fontFamily: "var(--typography-label-nav-font-family)", fontSize: "var(--typography-label-nav-font-size)", lineHeight: "var(--typography-label-nav-line-height)", width: 130,
+                    // Body/Default.
+                    fontFamily: "var(--typography-body-default-font-family)",
+                    fontSize: "var(--typography-body-default-font-size)",
+                    fontWeight: isCurrent ? "var(--typography-weight-medium)" : "var(--typography-body-default-font-weight)",
+                    lineHeight: "var(--typography-body-default-line-height)",
+                    width: "100%",
                     overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-                    color: isCurrent || isHov ? "var(--color-text-primary)" : "var(--color-text-secondary)",
-                    transition: "color 0.15s ease",
+                    color: labelColor,
+                    transition: `color ${SIDE_NAV_HOVER}`,
                   }}
                 >
                   {s.label}

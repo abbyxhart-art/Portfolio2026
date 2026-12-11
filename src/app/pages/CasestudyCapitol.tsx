@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavEntrance } from "../hooks/useNavEntrance";
+import { useCasestudyScrollMargin } from "../hooks/useCasestudyScrollMargin";
 import { MASTHEAD_TOP } from "../navPosition";
 import { motion } from "@/lib/motion";
 import UpNext from "../components/casestudy/UpNext";
@@ -19,8 +20,6 @@ const imgPostCards = new URL("../../assets/project/capitol/5x7postcards.png", im
 const imgPages8x11 = new URL("../../assets/project/capitol/8.5x11pages.png", import.meta.url).href;
 const imgLetterhead = new URL("../../assets/project/capitol/letterhead.png", import.meta.url).href;
 const imgLogo = new URL("../../assets/project/capitol/logo.png", import.meta.url).href;
-const imgNewLogo = new URL("../../assets/project/capitol/new-logo.png", import.meta.url).href;
-const imgOldLogo = new URL("../../assets/project/capitol/old-logo.png", import.meta.url).href;
 const imgPrimaryColor = new URL("../../assets/project/capitol/primarycolor.png", import.meta.url).href;
 const imgSecondaryColor = new URL("../../assets/project/capitol/secondarycolor.png", import.meta.url).href;
 const imgIcons = new URL("../../assets/project/capitol/icons.png", import.meta.url).href;
@@ -48,6 +47,7 @@ const blobBlue = "radial-gradient(ellipse at center, rgba(90,150,220,0.18) 0%, r
 
 export default function CasestudyCapitol() {
   const shouldAnimate = useNavEntrance();
+  useCasestudyScrollMargin();
   const [templateTab, setTemplateTab] = useState<1 | 2>(1);
   const [hoveredTemplateTab, setHoveredTemplateTab] = useState<1 | 2 | null>(null);
 
@@ -88,7 +88,7 @@ export default function CasestudyCapitol() {
 
           <motion.div
             className="aspect-[3/2] bg-[color:var(--color-surface-layer1)] w-full overflow-hidden relative"
-            style={{ borderRadius: "var(--radius-component-image)" }}
+            style={{ borderRadius: "var(--radius-casestudy-image)" }}
           >
             <video ref={heroVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={vidCapitol} />
             <VideoControls videoRef={heroVideoRef} />
@@ -122,7 +122,7 @@ export default function CasestudyCapitol() {
                     The packet was created to be clear, stackable + flexible for different clients, and easy to update.
                   </p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "1920 / 735" }}>
+                <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "1920 / 735" }}>
                   <img src={imgPrintPacket} alt="Brochure design" className="w-full h-full object-cover" />
                 </div>
               </div>
@@ -135,7 +135,7 @@ export default function CasestudyCapitol() {
                     Designed over a span of 3 weeks.
                   </p>
                 </div>
-                <div className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
+                <div className="aspect-[3/2] rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
                   <img src={imgWebsite} alt="Capitol website" className="w-full h-full object-cover" />
                 </div>
               </div>
@@ -148,7 +148,7 @@ export default function CasestudyCapitol() {
                     The brand guidelines doc was the backbone of everything. It defined every decision — color, type, spacing — before a single layout was touched.
                   </p>
                 </div>
-                <div className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
+                <div className="aspect-[3/2] rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
                   <img src={imgBrandingBook} alt="Brand guidelines document" className="w-full h-full object-cover" />
                 </div>
               </div>
@@ -268,7 +268,7 @@ export default function CasestudyCapitol() {
                   Capitol had an idea of what they wanted, but struggled to clearly define it. I studied companies they wanted to match and compete with, breaking down what resonated and how it could translate into their brand. One in particular clarified Capitol's direction and improved how we communicated it.
                 </p>
               </div>
-              <div className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
+              <div className="aspect-[3/2] rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
                 <img src={imgFiftyBrowsers} alt="Brand positioning research" className="w-full h-full object-cover" />
               </div>
             </div>
@@ -311,7 +311,7 @@ export default function CasestudyCapitol() {
 
             <div className="flex flex-col gap-[42px] items-start w-full">
               <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Timeline</p>
-              <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
+              <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
                 <img src={imgTimeline} alt="Project timeline" className="w-full h-full object-cover" />
               </div>
             </div>
@@ -340,7 +340,7 @@ export default function CasestudyCapitol() {
                 <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">A change in perspective</p>
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Grounded and solid: no more lines or isometric angle. Custom kerning on the lockup text, plus a tagline version at Gail's request.</p>
               </div>
-              <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
+              <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                 <img src={imgLogo} alt="Brand document" className="w-full h-full object-cover" />
               </div>
             </div>
@@ -355,7 +355,7 @@ export default function CasestudyCapitol() {
                   <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">86 the red</p>
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">For a company centered around cooling and comfort, the red branding felt too inflammatory.</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
+                <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                   <img src={imgPrimaryColor} alt="Primary color choices" className="w-full h-full object-cover" />
                 </div>
               </div>
@@ -364,7 +364,7 @@ export default function CasestudyCapitol() {
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Secondary colors</p>
                   <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">Chosen to compliment glass, buildings, and sky</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
+                <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                   <img src={imgSecondaryColor} alt="Secondary color choices" className="w-full h-full object-cover" />
                 </div>
               </div>
@@ -379,7 +379,7 @@ export default function CasestudyCapitol() {
                 <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">A few specific icons for Capitol</p>
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Beyond providing a default icon set, IIn designed custom icons around the 8 product features that came up most in print.</p>
               </div>
-              <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "1920 / 277" }}>
+              <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "1920 / 277" }}>
                 <img src={imgIcons} alt="Capitol custom icons" className="w-full h-full object-cover" />
               </div>
             </div>
@@ -400,7 +400,7 @@ export default function CasestudyCapitol() {
                 <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">A modular, stackable packet for on-the-go use</p>
                 <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">We narrowed down papers into 5 distinct pieces</p>
               </div>
-              <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "1920 / 735" }}>
+              <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "1920 / 735" }}>
                 <img src={imgPrintPacket} alt="The packet" className="w-full h-full object-cover" />
               </div>
             </div>
@@ -416,7 +416,7 @@ export default function CasestudyCapitol() {
                   <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">The brochure was the biggest piece for Capitol</p>
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Each page focuses on one thing to give a complete image of Capitol.</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
+                <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                   <img src={imgBrochure} alt="The brochure" className="w-full h-full object-cover" />
                 </div>
               </div>
@@ -471,7 +471,7 @@ export default function CasestudyCapitol() {
                     }}
                   />
                 </div>
-                <div className="aspect-[3/2] rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
+                <div className="aspect-[3/2] rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]">
                   <img
                     src={templateTab === 1 ? imgTemplate1 : imgTemplate2}
                     alt={`5.5x11 template ${templateTab}`}
@@ -487,7 +487,7 @@ export default function CasestudyCapitol() {
                   <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">An in-depth paper focusing on projects similar to the client</p>
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Jon from sales had already started the idea, I built it into a consistent template the whole team could use.</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
+                <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                   <img src={imgPages8x11} alt="8.5x11 project spotlight pages" className="w-full h-full object-cover" />
                 </div>
               </div>
@@ -499,7 +499,7 @@ export default function CasestudyCapitol() {
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">This also included company taglines like One Source, One Call, or Design, Manufacture, Install.</p>
 
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "1920 / 516" }}>
+                <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "1920 / 516" }}>
                   <img src={imgPostCards} alt="5x7 post cards" className="w-full h-full object-cover" />
                 </div>
               </div>
@@ -511,7 +511,7 @@ export default function CasestudyCapitol() {
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Less focus on location, more on products</p>
 
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
+                <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                   <img src={imgSlides35} alt="8.5x3.5 slides" className="w-full h-full object-cover" />
                 </div>
               </div>
@@ -521,7 +521,7 @@ export default function CasestudyCapitol() {
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">Business Cards and Mailers</p>
                   <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">All the information wrapped nicely</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
+                <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)]" style={{ aspectRatio: "3 / 2" }}>
                   <img src={imgLetterhead} alt="Business cards and mailers" className="w-full h-full object-cover" />
                 </div>
               </div>
@@ -559,7 +559,7 @@ export default function CasestudyCapitol() {
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[20px] text-[color:var(--color-text-secondary)] text-[14px]">1/3</p>
                   <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">Each category page has a comparison of products</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)] relative" style={{ aspectRatio: "1920 / 860" }}>
+                <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)] relative" style={{ aspectRatio: "1920 / 860" }}>
                   <video ref={entranceVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={vidEntrance} />
                   <VideoControls videoRef={entranceVideoRef} />
                 </div>
@@ -571,7 +571,7 @@ export default function CasestudyCapitol() {
                   <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">From 5 tabs and a few submenus to one clean navigation</p>
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Now products and information is grouped in a simpler format!</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)] relative" style={{ aspectRatio: "1920 / 860" }}>
+                <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)] relative" style={{ aspectRatio: "1920 / 860" }}>
                   <video ref={navigationVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={vidNavigation} />
                   <VideoControls videoRef={navigationVideoRef} />
                 </div>
@@ -583,7 +583,7 @@ export default function CasestudyCapitol() {
                   <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[24px]">Product Pages</p>
                   <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-between)] text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Now designed with images and quotes from projects where those products were used</p>
                 </div>
-                <div className="rounded-[var(--radius-component-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)] relative" style={{ aspectRatio: "1920 / 860" }}>
+                <div className="rounded-[var(--radius-casestudy-image)] w-full overflow-hidden bg-[color:var(--color-surface-layer1)] relative" style={{ aspectRatio: "1920 / 860" }}>
                   <video ref={productPageVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={vidProductPage} />
                   <VideoControls videoRef={productPageVideoRef} />
                 </div>
