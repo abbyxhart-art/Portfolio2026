@@ -1,19 +1,19 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type ReactNode, type MutableRefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type MutableRefObject } from "react";
 import { createBrowserRouter, useLocation, useOutlet } from "react-router";
-import { motion, AnimatePresence, MotionConfig, useIsPresent } from "@/lib/motion";
+import { motion, AnimatePresence, MotionConfig, useIsPresent } from "@/app/lib/motion";
 import { useLenis } from "./context/LenisContext";
 // Home stays a static import — nothing to gain from lazily fetching the
 // page almost every visit lands on first. Every other route is code-split
 // via `lazy`, fetched only the first time its route is actually visited.
 import Home from "./pages/Home";
-import DrinkFloater from "./components/drinks/DrinkFloater";
 import MobileMainNav from "./components/layout/MobileMainNav";
-import MainNavigation from "../imports/MainNavigation";
+import MainNavigation from "./components/layout/MainNavigation";
+import { useLabPopupOpen } from "./state/labPopupState";
 import SiteFooter from "./components/layout/SiteFooter";
 import TopBlur from "./components/layout/TopBlur";
 import { NameMark } from "./components/layout/CornerMarks";
-import { NAV_TOP_HOME } from "./navPosition";
-import { INTRO_NAV_ANIMATION } from "./textReveal";
+import { NAV_TOP_HOME } from "./lib/navPosition";
+import { INTRO_NAV_ANIMATION } from "./lib/textReveal";
 
 const PAGE_FADE_EASE = [0.45, 0, 0.55, 1] as const;
 // Total crossfade window. Opacity keyframes below carve this into a quick
@@ -116,6 +116,7 @@ function RootLayout() {
   // the shared letter reveal. Other pages show it immediately.
   // With INTRO_NAV_ANIMATION off, the nav is simply there from the start.
   const [navReady, setNavReady] = useState(pathname !== "/" || !INTRO_NAV_ANIMATION);
+  const labPopupOpen = useLabPopupOpen();
 
   useEffect(() => {
     if (navReady) return;
@@ -151,13 +152,16 @@ function RootLayout() {
       {isDesktop && (
         <motion.div
           initial={false}
-          animate={{ opacity: navReady ? 1 : 0 }}
+          // A Lab popup shows its own nav inside the card; this one rises
+          // out of view while it's open.
+          // `transform` as a whole string (not `y`) so it runs on the compositor.
+          animate={labPopupOpen ? { opacity: 0, transform: "translateY(-24px)" } : { opacity: navReady ? 1 : 0, transform: "translateY(0px)" }}
           // The pill itself just fades in at its full size; its labels then
           // run the shared letter reveal (see MainNavigation's ballExpand).
           // It sits at the same spot on every page (NAV_TOP_HOME).
-          style={{ top: NAV_TOP_HOME }}
-          transition={{ duration: 0.4, ease: [0.5, 0, 0.5, 1] }}
+          transition={labPopupOpen ? { duration: 0.2, ease: [0.5, 0, 0.5, 1] } : { duration: 0.4, ease: [0.5, 0, 0.5, 1] }}
           className="hidden md:block fixed left-[16px] right-[16px] z-50"
+          style={{ top: NAV_TOP_HOME, pointerEvents: labPopupOpen ? "none" : undefined }}
         >
           <MainNavigation ref={mainNavShapeRef} ballExpand={navReady} />
         </motion.div>
@@ -171,7 +175,6 @@ function RootLayout() {
       </AnimatePresence>
       {/* Progressive blur across the top of the viewport, under the nav. */}
       <TopBlur />
-      <DrinkFloater />
       <MobileMainNav />
     </MotionConfig>
   );
@@ -184,17 +187,6 @@ export const router = createBrowserRouter([
       {
         path: "/",
         Component: Home,
-      },
-      // HomeTest is a local-only scratch page (gitignored). The glob matches
-      // nothing when the file is absent, so the route simply drops out of
-      // builds made from the repo.
-      ...Object.values(import.meta.glob<{ default: ComponentType }>("./pages/HomeTest.tsx")).map((load) => ({
-        path: "/home-test",
-        lazy: () => load().then((m) => ({ Component: m.default })),
-      })),
-      {
-        path: "/project",
-        lazy: () => import("./components/InteractiveWebpage").then(m => ({ Component: m.default })),
       },
       {
         path: "/casestudy/figma-rit",
@@ -215,10 +207,6 @@ export const router = createBrowserRouter([
       {
         path: "/casestudy/texas-mobile",
         lazy: () => import("./pages/CasestudyTexasMobile").then(m => ({ Component: m.default })),
-      },
-      {
-        path: "/casestudy/capitol-aluminum",
-        lazy: () => import("./pages/CasestudyCapitol").then(m => ({ Component: m.default })),
       },
       {
         path: "/about",

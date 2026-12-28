@@ -24,6 +24,9 @@ html, body, #root {
     --text-size\/card-title: 15px;
     --text-size\/card-tag: 12px;
     --text-size\/card-badge: 10px;
+    /* Surface/Surface 1 (navigation row fill) runs at 90% on mobile,
+       vs. the token's 85% on desktop. */
+    --color-navigation-row: rgba(225,225,225,0.9);
   }
 }
 

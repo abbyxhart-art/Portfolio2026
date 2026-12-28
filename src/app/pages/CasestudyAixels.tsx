@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useNavEntrance } from "../hooks/useNavEntrance";
 import { useCasestudyScrollMargin } from "../hooks/useCasestudyScrollMargin";
-import { MASTHEAD_TOP } from "../navPosition";
-import { motion } from "@/lib/motion";
+import { MASTHEAD_TOP } from "../lib/navPosition";
+import { motion } from "@/app/lib/motion";
 import UpNext from "../components/casestudy/UpNext";
 import SectionNavigation from "../components/casestudy/SectionNavigation";
 import CasestudyIntro from "../components/casestudy/CasestudyIntro";
 import SectionDivider from "../components/casestudy/SectionDivider";
 import icons from "../../assets/icons/icons.json";
-import VolumeButton from "../components/VolumeButton";
+import VolumeButton from "../components/interactions/VolumeButton";
 
 const AIXELS_SECTIONS = [
   { id: "cs-overview", label: "Overview" },

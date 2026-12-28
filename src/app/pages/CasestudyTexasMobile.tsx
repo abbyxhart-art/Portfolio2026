@@ -1,85 +1,57 @@
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useNavEntrance } from "../hooks/useNavEntrance";
 import { useCasestudyScrollMargin } from "../hooks/useCasestudyScrollMargin";
-import { MASTHEAD_TOP } from "../navPosition";
-import { motion } from "@/lib/motion";
+import { MASTHEAD_TOP } from "../lib/navPosition";
+import { motion } from "@/app/lib/motion";
 import UpNext from "../components/casestudy/UpNext";
 import SectionNavigation from "../components/casestudy/SectionNavigation";
 import CasestudyIntro from "../components/casestudy/CasestudyIntro";
-import CasestudySectionHeader from "../components/casestudy/CasestudySectionHeader";
-import VideoControls from "../components/VideoControls";
+import VideoControls from "../components/interactions/VideoControls";
+import SectionDivider from "../components/casestudy/SectionDivider";
+import Icon, { iconDataUri } from "../lib/Icon";
+
+const STAR_MASK = iconDataUri("system.star-outline");
+
+// Divider icon: the lone star, tinted surface/1 like Aixels' divider mark
+// (the SVG is masked so its own grey fill doesn't show).
+const STAR_ICON = (
+  <span
+    className="block size-[16px] bg-[var(--color-surface-layer1)]"
+    style={{ maskImage: STAR_MASK, WebkitMaskImage: STAR_MASK, maskSize: "16px 16px", WebkitMaskSize: "16px 16px" }}
+  />
+);
 
 
-function BeforeAfterToggle({ active, onChange }: { active: "after" | "before"; onChange: (v: "after" | "before") => void }) {
-  return (
-    <div className="relative bg-[rgba(88,85,100,0.2)] border border-[color:var(--color-border-dark)] h-[48px] p-[8px] rounded-[100px] shrink-0 w-[154px]">
-      <div
-        className="absolute top-[8px] h-[32px] w-[64px] rounded-[24px] bg-[rgba(144,142,153,0.2)] transition-[left] duration-300 ease-in-out"
-        style={{ left: active === "after" ? "8px" : "82px" }}
-      >
-        <div className="absolute left-1/2 -translate-x-1/2 top-[39px] h-[2px] w-[48px] bg-[#d9d9d9] rounded-bl-[4px] rounded-br-[4px]" />
-      </div>
-      <div className="absolute left-[-1px] top-[-1px] flex gap-[10px] p-[8px]">
-        <button onClick={() => onChange("after")} className="flex h-[32px] w-[64px] items-center justify-center rounded-[24px]">
-          <span className={`font-['SF_Pro_Display',sans-serif] leading-none text-[12px] md:text-[14px] transition-colors ${active === "after" ? "font-medium text-[color:var(--color-text-primary)]" : "font-regular text-[color:var(--color-text-secondary)]"}`}>After</span>
-        </button>
-        <button onClick={() => onChange("before")} className="flex h-[32px] w-[64px] items-center justify-center rounded-[24px]">
-          <span className={`font-['SF_Pro_Display',sans-serif] leading-none text-[12px] md:text-[14px] transition-colors ${active === "before" ? "font-medium text-[color:var(--color-text-primary)]" : "font-regular text-[color:var(--color-text-secondary)]"}`}>Before</span>
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function PhoneVideo({ src }: { src: string }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  return (
-    <div className="relative shrink-0" style={{ width: 242, aspectRatio: "242/526" }}>
-      <video
-        ref={videoRef}
-        autoPlay loop muted playsInline
-        className="w-full h-full object-cover"
-        style={{ mixBlendMode: "screen" }}
-        src={src}
-      />
-      <VideoControls videoRef={videoRef} />
-    </div>
-  );
-}
-
-const texasIdVideo = new URL("../../assets/project/texasid/FullPrototype_1200x600_30fps.mp4", import.meta.url).href;
 const cardLayersVideo = new URL("../../assets/project/texasid/cardlayers.mov", import.meta.url).href;
 const cardFlipVideo = new URL("../../assets/project/texasid/cardflip.mov", import.meta.url).href;
-const fullIdVideo = new URL("../../assets/project/texasid/fullid.mp4", import.meta.url).href;
-const ageIdVideo = new URL("../../assets/project/texasid/ageid.mp4", import.meta.url).href;
-const ageCodeVideo = new URL("../../assets/project/texasid/agecode.mp4", import.meta.url).href;
 const solutionAgeViewVideo = new URL("../../assets/project/texasid/solution-age-view.mp4", import.meta.url).href;
 const solutionQrCodeVideo = new URL("../../assets/project/texasid/solution-qrcode.mp4", import.meta.url).href;
-import imgCardTypes from "../../assets/project/texasid/cardtypes.png";
-import imgIterationExploration from "../../assets/project/texasid/iterationexploration.png";
+const solutionFaceIdVideo = new URL("../../assets/project/texasid/solution-face-id.mp4", import.meta.url).href;
+const exploreParticlesVideo = new URL("../../assets/project/texasid/explore-particles.mp4", import.meta.url).href;
+const exploreHomeVideo = new URL("../../assets/project/texasid/explore-home.mp4", import.meta.url).href;
+const researchOrdinanceVideo = new URL("../../assets/project/texasid/research-ordinance.mp4", import.meta.url).href;
+import imgCover from "../../assets/project/texasid/cover-02.png";
+import imgGraphicUseCase from "../../assets/project/texasid/graphic-use-case.png";
 import imgTxt from "../../assets/project/texasid/txt.png";
+import imgResearchSources from "../../assets/project/texasid/research-sources.png";
+import imgResearchCia from "../../assets/project/texasid/research-cia.png";
+import imgResearchCia2 from "../../assets/project/texasid/research-cia-2.png";
 
-import imgPeer1 from "../../assets/project/texasid/peer_1.png";
-import imgPeer2 from "../../assets/project/texasid/peer_2.png";
-import imgComponent1 from "../../assets/project/texasid/component_1.png";
-import imgComponent2 from "../../assets/project/texasid/component_2.png";
-import imgComponent3 from "../../assets/project/texasid/component_3.png";
-import imgComponent4 from "../../assets/project/texasid/component_4.png";
-import imgComponent5 from "../../assets/project/texasid/component_5.png";
-import imgCursor02 from "../../assets/icons/cursor-02.svg";
+import imgFeedbackIllustrations from "../../assets/project/texasid/feedback-illustrations.png";
+import imgFeedbackComponents from "../../assets/project/texasid/feedback-components.png";
 
-// Solution (Figma 6375:4324): label, headline and description, then
+// Solution (header: Figma 6376:4744): label, headline and two paragraphs
+// (all gap/text-blocks apart), then
 // rows of a 2:1 image (still empty in Figma) with its text bottom-aligned
 // beside it — same "Pixel Group" layout as the Figma@RIT sticker rows.
 // `video` fills the slot at `aspect` (defaults to the 567:284 crop).
 // `width` narrows the slot (default 64.6%, Figma's 567px of the row).
-// Age view and Add to wallet are 3:4 portrait at 50% of the row, about twice as tall
+// Full age view, Age view and Add to wallet are 3:4 portrait at 50% of the row, about twice as tall
 // as the 2:1 slots.
 const SOLUTION_ROWS: { title: string; description: string; video?: string; aspect?: string; width?: string }[] = [
-  { title: "Full age view", description: "Prioritizes users’ name, ID, age, and key law enforcement and security details. Organized into User, Address, Vehicle, and Anatomy categories." },
+  { title: "Full age view", video: solutionFaceIdVideo, aspect: "3/4", width: "50%", description: "Prioritizes users’ name, ID, age, and key law enforcement and security details. Organized into User, Address, Vehicle, and Anatomy categories." },
   { title: "Age view", video: solutionAgeViewVideo, aspect: "3/4", width: "50%", description: "People cover ID details when getting checked, prioritizing age and hiding unnecessary information. Verifiers can tap to confirm it’s legitimate." },
   { title: "Add to wallet", video: solutionQrCodeVideo, aspect: "3/4", width: "50%", description: "I integrated a QR version and a wallet ecosystem token." },
-  { title: "Add a new card", description: "Scan, input information, and go!" },
 ];
 
 // Case study type (theme.css), all Inter Display.
@@ -88,6 +60,215 @@ const FONT = "font-[family-name:var(--text-font-body)] not-italic [word-break:br
 const BODY = `${FONT} text-[length:var(--text-size-body)] leading-[var(--line-height-body)]`;
 // Headline/Smallest 0 — 16px, 145% line height.
 const HEADLINE = `${FONT} text-[length:var(--text-size-headline-smallest)] leading-[var(--line-height-tight)]`;
+
+// Shared pieces for the callouts and titled blocks (label / headline / body
+// at gap/text) used by the tap-only note and the Research section.
+const SURFACE_BOX = "bg-[var(--color-surface-layer1)] rounded-[var(--border-radius-default)]";
+
+// With `image` (Figma 6417:1464), the graphic sits left of the text,
+// gap/images apart and vertically centered on it: `imageWidth` wide (default
+// 120, Figma's 138 scaled down) at its own aspect ratio, so its 12px-rounded frame fits the
+// image exactly.
+// Title uses Body/Default I's 175% line height (24.5px) over the body's
+// 21px, with no gap — Figma 6419:1596. The taller title line gives it a
+// little room above the body without a separate gap.
+function Callout({ title, image, imageWidth = 120, children }: { title: string; image?: string; imageWidth?: number; children: React.ReactNode }) {
+  const text = (
+    <>
+      {/* Body/Default Intense weight (500) — Figma's Medium. */}
+      <p className={`${FONT} text-[length:var(--text-size-body)] leading-[var(--line-height-body-intense)] [font-weight:var(--typography-body-default-intense-font-weight)] text-[color:var(--color-text-between)] max-w-[574px]`}>{title}</p>
+      <p className={`${BODY} text-[color:var(--color-text-secondary)] max-w-[619px]`}>{children}</p>
+    </>
+  );
+  if (!image) {
+    return <div className={`${SURFACE_BOX} flex flex-col p-[24px] w-full`}>{text}</div>;
+  }
+  return (
+    <div className={`${SURFACE_BOX} flex gap-[var(--gap-images)] items-center p-[24px] w-full`}>
+      <img src={image} alt="" className="block shrink-0 h-auto rounded-[12px]" style={{ width: imageWidth }} />
+      <div className="flex flex-col flex-1 min-w-0">{text}</div>
+    </div>
+  );
+}
+
+function OverviewTitle({ label, headline, children }: { label: string; headline: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-[var(--gap-text)] max-w-[651px]">
+      <p className={`${BODY} text-[color:var(--color-text-tertiary)]`}>{label}</p>
+      <p className={`${HEADLINE} text-[color:var(--color-text-primary)]`}>{headline}</p>
+      {children}
+    </div>
+  );
+}
+
+// Use Case video: full row width at the file's 16:9 (1920×1080).
+function IdeasVideo() {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  return (
+    <div className="relative w-full aspect-[16/9] overflow-hidden rounded-[var(--border-radius-default)]">
+      <video ref={videoRef} autoPlay loop muted playsInline className="block w-full h-full object-cover" src={researchOrdinanceVideo} />
+      <VideoControls videoRef={videoRef} />
+    </div>
+  );
+}
+
+// Research (Figma 6419:1591): sources, visual language, the TxT note, then
+// use cases — gap/section apart.
+function ResearchSection() {
+  const body = `${BODY} text-[color:var(--color-text-secondary)]`;
+  return (
+    <div id="cs-research" className="flex flex-col gap-[var(--gap-section)] items-start w-full">
+      <div className="flex flex-col gap-[var(--gap-images)] w-full">
+        <OverviewTitle label="Research" headline="Taking note of the mobile identification landscape">
+          <p className={body}>I explored mobile card and identification experiences more deeply, looking at examples like digital flight tickets, the multipurposes of digital ID’s, and existing apps such as Texas by Texas.</p>
+        </OverviewTitle>
+        <img src={imgResearchSources} alt="Research sources" className="block w-full h-auto rounded-[var(--border-radius-default)]" />
+      </div>
+      <VisualLanguage />
+      <Callout title="An app for Texas already exists." image={imgTxt} imageWidth={64}>
+        TxT aims to bring government services into one place, but has evolved into a platform primarily for paperwork renewals. How could I bridge its existing scope with a digital ID?
+      </Callout>
+      <div className="flex flex-col gap-[var(--gap-images)] w-full">
+        <OverviewTitle label="Use cases" headline="So many cases; how does this experience stay grounded?">
+          <p className={body}>Mainly, each solution must point back to its relation to state level scope and its relation to forms of identification.</p>
+        </OverviewTitle>
+        {/* Video with its note (Figma 6409:1321) 8px below. */}
+        <div className="flex flex-col gap-[var(--gap-text)] w-full">
+          <IdeasVideo />
+          <Callout title="Features and Links">
+            Some features, such as applying for a disabled parking permit or registering to vote, will be supported as features through external links rather than being completed directly within the app.
+          </Callout>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Visual Language (Figma 6436:1051): title block, then the CIA group — two
+// 3:2 images 10px apart across 567/899 of the row, with the title (Medium,
+// no gap) and description bottom-aligned beside them, gap/images apart.
+function VisualLanguage() {
+  return (
+    <div className="flex flex-col gap-[var(--gap-images)] items-start w-full">
+      <OverviewTitle label="Visual Language" headline="Government websites became the source of truth">
+        <p className={`${BODY} text-[color:var(--color-text-secondary)]`}>While I wanted to create something that was enjoyable to use and visually engaging, I also looked to several government websites for inspiration, drawing from their established design systems and functionality.</p>
+      </OverviewTitle>
+      <div className="flex gap-[var(--gap-images)] items-end w-full">
+        <div className="flex gap-[10px] items-start shrink-0 w-[63.07%]">
+          <img src={imgResearchCia} alt="CIA particle wave graphic" className="block flex-1 min-w-px aspect-[3/2] object-cover bg-[var(--color-surface-layer1)] rounded-[var(--border-radius-default)]" />
+          <img src={imgResearchCia2} alt="CIA recruitment website" className="block flex-1 min-w-px aspect-[3/2] object-cover bg-[var(--color-surface-layer1)] rounded-[var(--border-radius-default)]" />
+        </div>
+        <div className="flex flex-col flex-1 min-w-0 items-start">
+          <p className={`${BODY} [font-weight:var(--typography-body-default-intense-font-weight)] text-[color:var(--color-text-primary)]`}>CIA</p>
+          <p className={`${BODY} text-[color:var(--color-text-secondary)]`}>The particle sin waves were a huge source of inspiration, as was the dark mode later on</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Peer comments from 4/14: speech bubbles with a cursor at the top-left
+// corner, each drifting on its own slow loop, staggered across the width.
+const PEER_COMMENTS: { text: string; offset: string; maxWidth: number; x: number[]; y: number[]; duration: number; delay: number }[] = [
+  { text: "The microanimations make it much more engaging — the transitions feel polished and intentional. Including other ID types, health info, and office locations on the home page is a great touch.", offset: "20%", maxWidth: 480, x: [0, 9, -5, 14, -3, 7, -11, 4, 0], y: [0, -7, 11, 3, -10, 8, 2, -5, 0], duration: 16, delay: 0 },
+  { text: "Very well made and professional. The separation of content is clear and the visual hierarchy guides the eye naturally. Excellent overall flow.", offset: "50%", maxWidth: 440, x: [0, -8, 12, -4, 10, -6, 3, -11, 0], y: [0, 9, -4, 13, -2, 7, -9, 3, 0], duration: 18, delay: 4 },
+  { text: "I was confused why details like eye color were still visible on the age-only screen. It might be cleaner to either show everything or nothing beyond the core age confirmation.", offset: "10%", maxWidth: 480, x: [0, 11, -7, 5, -13, 8, -3, 10, 0], y: [0, -9, 6, -14, 4, -7, 11, -2, 0], duration: 20, delay: 8 },
+  { text: "I really enjoyed the dynamic color switching by age group — clever design choice. However, how to switch between age-only and full view wasn't immediately obvious.", offset: "40%", maxWidth: 440, x: [0, -6, 13, -9, 5, -12, 7, -3, 0], y: [0, 8, -11, 4, -7, 12, -5, 9, 0], duration: 14, delay: 12 },
+];
+const COMMENT_TIMES = [0, 0.12, 0.25, 0.37, 0.5, 0.62, 0.75, 0.87, 1];
+
+function PeerComments() {
+  return (
+    <div className="flex flex-col justify-center gap-[28px] w-full h-full">
+      {PEER_COMMENTS.map(({ text, offset, maxWidth, x, y, duration, delay }) => (
+        <motion.div
+          key={text}
+          className="self-start relative flex items-start bg-[rgba(88,85,100,0.15)] border border-[rgba(88,85,100,0.15)] pl-[16px] pr-[24px] py-[10px] rounded-bl-[18px] rounded-br-[40px] rounded-tr-[40px]"
+          style={{ marginLeft: offset, maxWidth: `min(${maxWidth}px, calc(100% - ${offset}))` }}
+          animate={{ x, y }}
+          transition={{ duration, repeat: Infinity, ease: "easeInOut", delay, times: COMMENT_TIMES }}
+        >
+          <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch]">{text}</p>
+          <div className="absolute left-[-18px] top-[-20px] size-[24px] pointer-events-none">
+            <Icon name="system.cursor" />
+          </div>
+        </motion.div>
+      ))}
+    </div>
+  );
+}
+
+// User Testing (Figma 6375:4369): the first prototype — title, then a 2×2
+// grid of features (text above a square image, 16px across / 32px down) —
+// then the user-testing title, a 2:1 image and the after-peer-eval note
+// 8px below, all gap/section apart. Images are surface/1 placeholders.
+const FIRST_PROTOTYPE_ITEMS: { title: string; description: string; video?: string; image?: string }[] = [
+  { title: "Split layers", description: "For each card design, there were different textures and colors for Full, Above Age, and Under Age. Users liked this customization.", video: cardLayersVideo },
+  { title: "Dynamic information", description: "The information displayed would change based on the selected card, protecting privacy.", video: cardFlipVideo },
+  { title: "Illustration strengths", description: "I designed little icons for the app, focusing on Duolingo’s idea of no more than a few shapes for each icon", image: imgFeedbackIllustrations },
+  { title: "Component weaknesses", description: "Users were confused by the very components designed to make navigation and information clearer.", image: imgFeedbackComponents },
+];
+
+function SquareVideo({ src }: { src: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  return (
+    <div className="relative w-full aspect-square overflow-hidden rounded-[var(--border-radius-default)]">
+      {/* Scaled up 2% so the thin border baked into the exports' edges is
+          cropped out and the footage fills the frame edge to edge. */}
+      <video ref={videoRef} autoPlay loop muted playsInline className="block w-full h-full object-cover scale-[1.02]" src={src} />
+      <VideoControls videoRef={videoRef} />
+    </div>
+  );
+}
+
+function UserTestingSection() {
+  const body = `${BODY} text-[color:var(--color-text-secondary)]`;
+  const placeholder = "w-full bg-[var(--color-surface-layer1)] rounded-[var(--border-radius-default)]";
+  return (
+    <div id="cs-user-testing" className="flex flex-col gap-[var(--gap-section)] items-start w-full">
+      <OverviewTitle label="First Prototype" headline="The first iteration incorporated a card">
+        <p className={body}>I initially felt it was important to preserve a visual representation of the physical ID. The entire design revolved around the card, but peer feedback challenged that assumption and shifted the direction.</p>
+      </OverviewTitle>
+      <div className="grid grid-cols-2 gap-x-[var(--gap-text-blocks)] gap-y-[32px] w-full">
+        {FIRST_PROTOTYPE_ITEMS.map(({ title, description, video, image }) => (
+          <div key={title} className="flex flex-col gap-[var(--gap-images)] items-start min-w-0">
+            <div className="flex flex-col gap-[var(--gap-text)] w-full">
+              <p className={`${BODY} text-[color:var(--color-text-primary)]`}>{title}</p>
+              <p className={body}>{description}</p>
+            </div>
+            {video ? (
+              <SquareVideo src={video} />
+            ) : image ? (
+              <img src={image} alt={title} className="block w-full aspect-square object-cover rounded-[var(--border-radius-default)]" />
+            ) : (
+              <div className={`${placeholder} aspect-square`} />
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-col gap-[var(--gap-text)] w-full">
+        <div className="flex flex-col gap-[var(--gap-images)] w-full">
+          <OverviewTitle label="User Testing" headline="Getting feedback from the first prototype">
+            <p className={body}>After ideating many many many wireframes, I consolidated my features into a final prototype, which was prepared for testing with my peers.</p>
+          </OverviewTitle>
+          {/* Peer comments float inside the 2:1 frame; it grows taller if
+              they need more room (narrow screens). */}
+          <div className={`${placeholder} relative aspect-[2/1] px-[32px] py-[40px]`}>
+            <p className={`${FONT} absolute top-[16px] left-[20px] text-[length:var(--text-size-label-small)] leading-none text-[color:var(--color-text-tertiary)]`}>(comments of 12 reviews)</p>
+            <PeerComments />
+          </div>
+        </div>
+        <div className={`${SURFACE_BOX} flex flex-col gap-[var(--gap-text)] p-[24px] w-full`}>
+          <p className={`${body} max-w-[619px]`}>After Peer Eval</p>
+          <div className={`${BODY} [font-weight:var(--typography-body-default-intense-font-weight)] text-[color:var(--color-text-between)] max-w-[574px] flex flex-col gap-[var(--gap-text)]`}>
+            <p>The biggest win was using color to create clear visual distinctions. Rather than light mode being glaring, I switched to a dark mode.</p>
+            <p>The card layout still caused confusion, so it ultimately had to go.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function SolutionVideo({ src, aspect, width }: { src: string; aspect: string; width: string }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -101,50 +282,88 @@ function SolutionVideo({ src, aspect, width }: { src: string; aspect: string; wi
   );
 }
 
+// Media on the left, title + description bottom-aligned beside it.
+function MediaRow({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-[var(--gap-images)] items-end w-full">
+      {children}
+      <div className="flex flex-col flex-1 min-w-0 gap-[var(--gap-text)] items-start">
+        <p className={`${BODY} text-[color:var(--color-text-primary)]`}>{title}</p>
+        <p className={`${BODY} text-[color:var(--color-text-secondary)]`}>{description}</p>
+      </div>
+    </div>
+  );
+}
+
 function SolutionSection() {
   return (
     <div id="cs-solution" className="flex flex-col gap-[var(--gap-images)] items-start w-full">
       <div className="flex flex-col gap-[var(--gap-text-blocks)] items-start w-full max-w-[651px]">
-        <p className={`${BODY} text-[color:var(--color-text-secondary)]`}>Solution</p>
-        <p className={`${HEADLINE} text-[color:var(--color-text-primary)]`}>Texas Mobile : designed to change</p>
-        <p className={`${BODY} text-[color:var(--color-text-between)]`}>The main flow builds on a concept of Full View and Age View</p>
+        <p className={`${BODY} text-[color:var(--color-text-tertiary)]`}>Main Solution</p>
+        <p className={`${HEADLINE} text-[color:var(--color-text-primary)]`}>Creating an ID experience that works within existing infrastructure</p>
+        <p className={`${BODY} text-[color:var(--color-text-secondary)]`}>TXT could serve as a central hub for identifications, permissions, and public service: bringing everyday interactions into a single experience, whether it’s through links or an in-app experience.</p>
+        <p className={`${BODY} text-[color:var(--color-text-secondary)]`}>Like digital transactions, it’s able to use NFC and encrypted tokens as well as QR codes to seamlessly verify identity, unlock access, and simplify transactions across the state.</p>
       </div>
       <div className="flex flex-col gap-[var(--gap-images)] items-start w-full">
         {SOLUTION_ROWS.map(({ title, description, video, aspect = "567/284", width = "64.6%" }) => (
-          <div key={title} className="flex gap-[var(--gap-images)] items-end w-full">
+          <MediaRow key={title} title={title} description={description}>
             {video ? (
               <SolutionVideo src={video} aspect={aspect} width={width} />
             ) : (
               <div className="shrink-0 bg-[#d9d9d9] rounded-[var(--border-radius-default)]" style={{ width, aspectRatio: aspect }} />
             )}
-            <div className="flex flex-col flex-1 min-w-0 gap-[var(--gap-text)] items-start">
-              <p className={`${BODY} text-[color:var(--color-text-primary)]`}>{title}</p>
-              <p className={`${BODY} text-[color:var(--color-text-secondary)]`}>{description}</p>
-            </div>
-          </div>
+          </MediaRow>
         ))}
       </div>
     </div>
   );
 }
 
+// Explorations (Figma 6412:1342): same layout as Solution — label,
+// headline, description, then media rows with text beside them. Rows with
+// a video show it 3:4 at half width (like Solution's); the rest are empty
+// surface/1 placeholders, as in Figma.
+const GLANCE_ROWS: { title: string; description: string; video?: string }[] = [
+  { title: "Particle Skeumorphism", video: exploreParticlesVideo, description: "The ID rotates dynamically across yaw, pitch, and roll, creating an immediate visual indicator of authenticity. Users and verifiers can simply watch the animation or tilt the phone to see the effect respond in real time." },
+  { title: "A central hub for information", video: exploreHomeVideo, description: "Users can explore the Features and Upcoming items sections to learn how to apply for additional permits and services. These sections address use cases that the app cannot yet support directly, guiding users to the appropriate external resources and application processes." },
+];
+
+function GlanceSection() {
+  return (
+    <div id="cs-glance" className="flex flex-col gap-[var(--gap-images)] items-start w-full">
+      <div className="flex flex-col gap-[var(--gap-text-blocks)] items-start w-full max-w-[651px]">
+        <p className={`${BODY} text-[color:var(--color-text-tertiary)]`}>Explorations</p>
+        <p className={`${HEADLINE} text-[color:var(--color-text-primary)]`}>Information at a glance</p>
+        <p className={`${BODY} text-[color:var(--color-text-secondary)]`}>Designing ways for users and verifiers to access the information they need.</p>
+      </div>
+      {GLANCE_ROWS.map(({ title, description, video }) => (
+        <MediaRow key={title} title={title} description={description}>
+          {video ? (
+            <SolutionVideo src={video} aspect="3/4" width="50%" />
+          ) : (
+            <div className="shrink-0 w-[64.6%] aspect-[567/284] bg-[var(--color-surface-layer1)] rounded-[var(--border-radius-default)]" />
+          )}
+        </MediaRow>
+      ))}
+    </div>
+  );
+}
+
+const REFLECTIONS = [
+  { title: "Use color sparingly", body: "The first design fell short because I used color as a visual highlight and an indicator of action. As a result, users couldn't easily tell what was interactive and what wasn't." },
+  { title: "Don’t force it", body: "After countless iterations, the card still wasn't working. Letting go of that expectation opened the door to better solutions." },
+];
+
 const TEXAS_SECTIONS = [
   { id: "cs-solution",     label: "Solution"              },
-  { id: "cs-card",         label: "Highlights"            },
-  { id: "cs-explorations", label: "Explorations"          },
-  { id: "cs-component",    label: "Component Redesign"    },
-  { id: "cs-final",        label: "Final Designs"         },
+  { id: "cs-research",     label: "Research"              },
+  { id: "cs-user-testing", label: "User Testing"          },
   { id: "cs-reflection",   label: "Reflection"            },
 ];
 
 export default function CasestudyTexasMobile() {
   const shouldAnimate = useNavEntrance();
   useCasestudyScrollMargin();
-  const [peerView, setPeerView] = useState<"after" | "before">("after");
-
-  const heroVideoRef = useRef<HTMLVideoElement>(null);
-  const cardLayersVideoRef = useRef<HTMLVideoElement>(null);
-  const cardFlipVideoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => { window.scrollTo(0, 0); }, []);
 
@@ -181,8 +400,7 @@ export default function CasestudyTexasMobile() {
                 className="aspect-[3/2] w-full overflow-hidden relative"
                 style={{ borderRadius: "var(--radius-casestudy-image)" }}
               >
-                <video ref={heroVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={texasIdVideo} />
-                <VideoControls videoRef={heroVideoRef} />
+                <img src={imgCover} alt="Texas Mobile" className="block w-full h-full object-cover" />
               </motion.div>
               <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.2] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px]">
                 Prototype Interaction
@@ -191,327 +409,39 @@ export default function CasestudyTexasMobile() {
 
           </div>
 
+          <Callout title="Existing technology isn’t ready for a tap-only update" image={imgGraphicUseCase}>
+            Mobile IDs require compatible scanners to verify their authenticity. While places like TSA and security checkpoints are gradually adopting this technology, many everyday businesses are still behind.
+          </Callout>
+
+          <SectionDivider icon={STAR_ICON} />
+
           <SolutionSection />
 
-          <div id="cs-card" className="flex flex-col gap-[64px] w-full">
+          <SectionDivider icon={STAR_ICON} />
 
-            <CasestudySectionHeader
-              eyebrow="Highlights"
-              headline="Tailored design decisions"
-              subtitle="Designing for the wallet, the wrist, and the law"
-              divider={false}
-            />
+          <GlanceSection />
 
-            <div className="flex flex-col gap-[31px] items-start w-full">
-              <img src={imgTxt} alt="Texas by Texas" className="shrink-0 size-[82px] rounded-[var(--radius-casestudy-image)] object-cover" />
-              <div className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
-                <p className="mb-[16px]">Texas has a mobile app called Texas by Texas (or TxT).</p>
-                <p>TxT can renew licenses, as well as order a lost or stolen card, but TxT does not replace physical identification. The goal became to create a newer, solid brand that builds off the old TxT.</p>
-              </div>
-              <div className="flex flex-col gap-[16px] items-start w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">An opportunity</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
-                  Why stop at driver's licenses? The app could become a central hub for all gov issued IDs, cards, renewals, DMV locations... all in one place.
-                </p>
-              </div>
-            </div>
+          <SectionDivider icon={STAR_ICON} />
 
-            <div className="flex gap-[50px] items-center justify-center w-full">
-              <div className="flex flex-col gap-[25px] items-start w-[380px] shrink-0">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.25] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">Full age view for the law</p>
-                <div className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[14px] md:text-[length:var(--typography-body-default-font-size)] text-[color:var(--color-text-secondary)] max-w-[65ch] w-full">
-                  <p className="mb-[16px]">This design prioritizes the user's name, ID number, and age, which are key details identified as the primary focus for law enforcement. It's also best for users who need all their information at their fingertips.</p>
-                  <p>Information is structured into four categories: User, Address, Vehicle, and Anatomy, ensuring clarity and accessibility.</p>
+          <ResearchSection />
+
+          <SectionDivider icon={STAR_ICON} />
+
+          <UserTestingSection />
+
+          <SectionDivider icon={STAR_ICON} />
+
+          {/* Reflections (Figma 6375:4485): label, then two columns
+              gap/titles below; title and body 4px apart. */}
+          <div id="cs-reflection" className="flex flex-col gap-[var(--gap-titles)] items-start w-full">
+            <p className={`${FONT} text-[length:var(--text-size-body)] leading-[var(--line-height-label)] text-[color:var(--color-text-tertiary)]`}>Reflections</p>
+            <div className="flex gap-[var(--gap-images)] items-start w-full">
+              {REFLECTIONS.map(({ title, body }) => (
+                <div key={title} className="flex flex-col flex-1 min-w-0 gap-[4px] items-start">
+                  <p className={`${BODY} text-[color:var(--color-text-primary)]`}>{title}</p>
+                  <p className={`${BODY} text-[color:var(--color-text-secondary)]`}>{body}</p>
                 </div>
-              </div>
-              <PhoneVideo src={fullIdVideo} />
-            </div>
-
-            <div className="flex gap-[50px] items-center justify-center w-full">
-              <PhoneVideo src={ageIdVideo} />
-              <div className="flex flex-col gap-[25px] items-start w-[380px] shrink-0">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.25] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">Age only for small checks</p>
-                <div className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[14px] md:text-[length:var(--typography-body-default-font-size)] text-[color:var(--color-text-secondary)] max-w-[65ch] w-full">
-                  <p className="mb-[16px]">Tons of people cover their ID information when just getting age checked; this enables users to prioritize age, hiding any private information that's not necessary.</p>
-                  <p>A verifier would be able to tap back to see more information if they needed it.</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex gap-[50px] items-center justify-center w-full">
-              <div className="flex flex-col gap-[25px] items-start w-[380px] shrink-0">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.25] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">Instant access and verification</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[14px] md:text-[length:var(--typography-body-default-font-size)] text-[color:var(--color-text-secondary)] max-w-[65ch] w-full">
-                  I integrated a QR code scan option, easily accessible from the navigation. The information that will be shared is shown on the ticket.
-                </p>
-              </div>
-              <PhoneVideo src={ageCodeVideo} />
-            </div>
-
-          </div>
-
-          <CasestudySectionHeader
-            id="cs-explorations"
-            eyebrow="Explorations"
-            headline="Explorations and Decisions"
-            subtitle="Creating additional pages to better TexID"
-            divider={false}
-          />
-
-          <div className="flex flex-col gap-[48px] w-full">
-            <div className="flex flex-col items-start w-full">
-              <div className="flex flex-col gap-[16px] items-start pb-[42px] w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
-                  Creating additional pages to better TexID
-                </p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
-                  For peer evaluations, I created a working prototype.
-                </p>
-              </div>
-              <div className="flex flex-col gap-[24px] items-start w-full">
-                <img src={imgPeer1} alt="" className="w-full rounded-[var(--radius-casestudy-image)] object-cover border border-[color:var(--color-border-dark)]" />
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px]">
-                  Iteration #4 was submitted for review and testing
-                </p>
-              </div>
-            </div>
-
-            <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch]">
-              Comments from 4/14
-            </p>
-            <div className="flex flex-col gap-[28px] w-full">
-
-              <motion.div
-                className="self-start ml-[20%] relative flex items-start bg-[rgba(88,85,100,0.15)] border border-[rgba(88,85,100,0.15)] pl-[16px] pr-[24px] py-[10px] rounded-bl-[18px] rounded-br-[40px] rounded-tr-[40px] max-w-[480px]"
-                animate={{ x: [0, 9, -5, 14, -3, 7, -11, 4, 0], y: [0, -7, 11, 3, -10, 8, 2, -5, 0] }}
-                transition={{ duration: 16, repeat: Infinity, ease: "easeInOut", delay: 0, times: [0, 0.12, 0.25, 0.37, 0.5, 0.62, 0.75, 0.87, 1] }}
-              >
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch]">
-                  The microanimations make it much more engaging — the transitions feel polished and intentional. Including other ID types, health info, and office locations on the home page is a great touch.
-                </p>
-                <div className="absolute left-[-18px] top-[-20px] size-[24px] pointer-events-none">
-                  <img src={imgCursor02} alt="" width="24" height="24" />
-                </div>
-              </motion.div>
-
-              <motion.div
-                className="self-start ml-[50%] relative flex items-start bg-[rgba(88,85,100,0.15)] border border-[rgba(88,85,100,0.15)] pl-[16px] pr-[24px] py-[10px] rounded-bl-[18px] rounded-br-[40px] rounded-tr-[40px] max-w-[440px]"
-                animate={{ x: [0, -8, 12, -4, 10, -6, 3, -11, 0], y: [0, 9, -4, 13, -2, 7, -9, 3, 0] }}
-                transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 4, times: [0, 0.12, 0.25, 0.37, 0.5, 0.62, 0.75, 0.87, 1] }}
-              >
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch]">
-                  Very well made and professional. The separation of content is clear and the visual hierarchy guides the eye naturally. Excellent overall flow.
-                </p>
-                <div className="absolute left-[-18px] top-[-20px] size-[24px] pointer-events-none">
-                  <img src={imgCursor02} alt="" width="24" height="24" />
-                </div>
-              </motion.div>
-
-              <motion.div
-                className="self-start ml-[10%] relative flex items-start bg-[rgba(88,85,100,0.15)] border border-[rgba(88,85,100,0.15)] pl-[16px] pr-[24px] py-[10px] rounded-bl-[18px] rounded-br-[40px] rounded-tr-[40px] max-w-[480px]"
-                animate={{ x: [0, 11, -7, 5, -13, 8, -3, 10, 0], y: [0, -9, 6, -14, 4, -7, 11, -2, 0] }}
-                transition={{ duration: 20, repeat: Infinity, ease: "easeInOut", delay: 8, times: [0, 0.12, 0.25, 0.37, 0.5, 0.62, 0.75, 0.87, 1] }}
-              >
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch]">
-                  I was confused why details like eye color were still visible on the age-only screen.{" "}
-                  It might be cleaner to either show everything or nothing beyond the core age confirmation.
-                </p>
-                <div className="absolute left-[-18px] top-[-20px] size-[24px] pointer-events-none">
-                  <img src={imgCursor02} alt="" width="24" height="24" />
-                </div>
-              </motion.div>
-
-              <motion.div
-                className="self-start ml-[40%] relative flex items-start bg-[rgba(88,85,100,0.15)] border border-[rgba(88,85,100,0.15)] pl-[16px] pr-[24px] py-[10px] rounded-bl-[18px] rounded-br-[40px] rounded-tr-[40px] max-w-[440px]"
-                animate={{ x: [0, -6, 13, -9, 5, -12, 7, -3, 0], y: [0, 8, -11, 4, -7, 12, -5, 9, 0] }}
-                transition={{ duration: 14, repeat: Infinity, ease: "easeInOut", delay: 12, times: [0, 0.12, 0.25, 0.37, 0.5, 0.62, 0.75, 0.87, 1] }}
-              >
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch]">
-                  I really enjoyed the dynamic color switching by age group — clever design choice. However,{" "}
-                  how to switch between age-only and full view wasn't immediately obvious.
-                </p>
-                <div className="absolute left-[-18px] top-[-20px] size-[24px] pointer-events-none">
-                  <img src={imgCursor02} alt="" width="24" height="24" />
-                </div>
-              </motion.div>
-
-            </div>
-
-
-          </div>
-
-          <CasestudySectionHeader
-            id="cs-component"
-            eyebrow="Component Redesign"
-            headline="Color, illustration, and dynamic components"
-            subtitle="Building a system that feels native to Texas"
-            divider={false}
-          />
-
-          <div className="flex flex-col gap-[40px] w-full">
-            <div className="bg-gradient-to-b from-[rgba(88,85,100,0.15)] to-[rgba(22,22,23,0.1)] border border-[color:var(--color-border-dark)] flex flex-col gap-[75px] items-start p-[24px] rounded-[8px] w-full">
-
-              <div className="flex flex-col items-start pb-[42px] w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
-                  Color, illustration, and dynamic components
-                </p>
-              </div>
-
-              <div className="flex gap-[24px] items-start w-full">
-                <div className="flex flex-1 flex-col gap-[4px] items-start min-w-0">
-                  <img src={imgComponent1} alt="" className="aspect-square rounded-[var(--radius-casestudy-image)] w-full object-cover border border-[color:var(--color-border-dark)]" />
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.5] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch]">
-                    Illustrations for the home page
-                  </p>
-                </div>
-                <div className="flex flex-1 flex-col gap-[4px] items-start min-w-0">
-                  <img src={imgComponent2} alt="" className="aspect-square rounded-[var(--radius-casestudy-image)] w-full object-cover border border-[color:var(--color-border-dark)]" />
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.5] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch]">
-                    A dynamic navigation to only show buttons when necessary
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex gap-[24px] items-start w-full">
-                <div className="flex flex-1 flex-col gap-[4px] items-start min-w-0">
-                  <img src={imgComponent4} alt="" className="aspect-square rounded-[var(--radius-casestudy-image)] w-full object-cover border border-[color:var(--color-border-dark)]" />
-                </div>
-                <div className="flex flex-1 flex-col gap-[4px] items-start min-w-0">
-                  <img src={imgComponent5} alt="" className="aspect-square rounded-[var(--radius-casestudy-image)] w-full object-cover border border-[color:var(--color-border-dark)]" />
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-[4px] items-start w-full">
-                <img src={imgComponent3} alt="" className="aspect-[3/2] rounded-[var(--radius-casestudy-image)] w-full object-cover" />
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px]">
-                  Color System (updated from TxT)
-                </p>
-              </div>
-
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-[40px] w-full">
-            <div className="bg-gradient-to-b from-[rgba(88,85,100,0.15)] to-[rgba(22,22,23,0.1)] border border-[color:var(--color-border-dark)] flex flex-col gap-[75px] items-start p-[24px] rounded-[8px] w-full">
-              <div className="flex flex-col gap-[16px] items-start pb-[42px] w-full">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
-                  Card — An age reactive design
-                </p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
-                  I explored color and texture as a way to instantly verify age, instead of the friction of searching for a birthday.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-[24px] items-start w-full">
-                <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">What's the difference?</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">Full ID vs Age ID</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[color:var(--color-text-primary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">
-                    A full ID is the basic ID. In order to showcase age only, the user flips the card to hide private information and showcase their most basic information for store clerks, hiding more personal information like address or blood type.
-                  </p>
-                </div>
-                <img src={imgCardTypes} alt="" className="w-full rounded-[var(--radius-casestudy-image)] object-cover" />
-              </div>
-
-              <div className="flex gap-[24px] items-start w-full">
-                <div className="flex flex-1 flex-col gap-[24px] items-start min-w-0">
-                  <div className="relative w-full aspect-square rounded-[var(--radius-casestudy-image)] overflow-hidden">
-                    <video ref={cardLayersVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={cardLayersVideo} />
-                    <VideoControls videoRef={cardLayersVideoRef} />
-                  </div>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.5] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch]">
-                    Split layers of color, texture, and information
-                  </p>
-                </div>
-                <div className="flex flex-1 flex-col gap-[24px] items-start min-w-0">
-                  <div className="relative w-full aspect-square rounded-[var(--radius-casestudy-image)] overflow-hidden">
-                    <video ref={cardFlipVideoRef} autoPlay loop muted playsInline className="w-full h-full object-cover" src={cardFlipVideo} />
-                    <VideoControls videoRef={cardFlipVideoRef} />
-                  </div>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.5] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch]">
-                    With a simple tap can users change the information shown
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-[24px] items-start w-full">
-                <div className="flex flex-col gap-[16px] items-start w-full">
-                  <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">Mobile Iterations</p>
-                  <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">If at first you don't succeed</p>
-                </div>
-                <img src={imgIterationExploration} alt="" className="w-full rounded-[var(--radius-casestudy-image)] object-cover" />
-              </div>
-            </div>
-          </div>
-
-
-          <CasestudySectionHeader
-            eyebrow="Final Designs"
-            headline="Adding more breathing room and intention"
-            subtitle="After peer evaluations, simplifying to what people really needed"
-            divider={false}
-          />
-
-          <div id="cs-final" className="flex flex-col gap-[48px] w-full">
-            <div className="flex flex-col gap-[16px] items-start pb-[42px] w-full">
-              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px] max-w-[65ch] w-full">
-                Adding more breathing room and intention
-              </p>
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
-                After peer evaluations, I focused on simplifying components and pages to their most basic form, reflecting what people really needed and what was intuitive.
-              </p>
-            </div>
-            <div className="flex flex-col gap-[34px] items-end w-full">
-              <div className="flex gap-[25px] items-center">
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.5] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] max-w-[65ch]">
-                  In case you forgot what pre-peer eval was
-                </p>
-                <BeforeAfterToggle active={peerView} onChange={setPeerView} />
-              </div>
-              <div className="flex flex-col gap-[24px] w-full">
-                <img
-                  src={peerView === "after" ? imgPeer2 : imgPeer1}
-                  alt=""
-                  className="w-full rounded-[var(--radius-casestudy-image)] object-cover border border-[color:var(--color-border-dark)]"
-                />
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px]">
-                  Iteration #5
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <CasestudySectionHeader
-            eyebrow="Reflection"
-            headline="Iterate"
-            subtitle="Learning through doing and redoing"
-            divider={false}
-          />
-
-          <div id="cs-reflection" className="flex flex-col gap-[24px] items-start w-full">
-            <div className="flex flex-col gap-[16px] items-start w-full">
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-none text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)]">The overall takeaway</p>
-              <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.3] text-[color:var(--color-text-primary)] text-[length:var(--typography-body-default-font-size)] md:text-[24px]">Iterate</p>
-            </div>
-
-            <div className="bg-[rgba(219,189,254,0.05)] border border-[color:var(--color-border-dark)] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[2.05] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] shrink-0">1</p>
-              <div className="flex flex-col gap-[8px] items-start flex-1">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[color:var(--color-text-primary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Don't force things to work</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
-                  {`If it hasn't worked already there's probably something wrong with the fundamental concept... try something else, turn things around. If (and only if) that doesn't work, return to the original problem/idea.`}
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-[rgba(219,189,254,0.05)] border border-[color:var(--color-border-dark)] flex gap-[16px] items-start p-[16px] rounded-[8px] w-full">
-              <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[2.05] text-[color:var(--color-text-secondary)] text-[12px] md:text-[14px] shrink-0">2</p>
-              <div className="flex flex-col gap-[8px] items-start flex-1">
-                <p className="font-['SF_Pro_Display',sans-serif] font-medium leading-[1.65] text-[color:var(--color-text-primary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch]">Peer Eval</p>
-                <p className="font-['SF_Pro_Display',sans-serif] font-regular leading-[1.65] text-[color:var(--color-text-secondary)] text-[14px] md:text-[length:var(--typography-body-default-font-size)] max-w-[65ch] w-full">
-                 Feedback was amazing and I was able to find better solutions!
-                </p>
-              </div>
+              ))}
             </div>
           </div>
 

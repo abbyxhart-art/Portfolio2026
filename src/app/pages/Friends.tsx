@@ -1,9 +1,8 @@
 import { useState, type CSSProperties } from "react";
-import { useIsMobile } from "../components/ui/use-mobile";
-import { NAV_TOP_HOME } from "../navPosition";
+import { useIsMobile } from "../hooks/useIsMobile";
+import { NAV_TOP_HOME } from "../lib/navPosition";
 import icons from "../../assets/icons/icons.json";
-import dividerLine from "../../assets/icons/divider-line.svg";
-import friendsData from "../friends.json";
+import friendsData from "../data/friends.json";
 
 // Friends (Figma 6192:4517): the star and a one-line intro, then a list of
 // people — name, what they do, and their site — each row followed by a
@@ -34,7 +33,7 @@ const NAME_WIDTH = 160; // fits "Anahita Chemparathy" on one line
 const NAME_TO_DESCRIPTION_GAP = 24;
 const DETAIL_WIDTH = 200;
 
-// The list lives in src/app/friends.json — edit that file to add people.
+// The list lives in src/app/data/friends.json — edit that file to add people.
 // Each entry: { "name", "description", "link", "link description" }.
 //   link              the actual web address ("https://…").
 //   link description  the text shown for that link. If it's missing, the
@@ -120,7 +119,7 @@ export default function Friends() {
         {FRIENDS.map((friend, i) => (
           <div key={i} style={{ display: "contents" }}>
             {/* Dividers only between rows, as in Figma. */}
-            {i > 0 && <img src={dividerLine} alt="" style={{ display: "block", width: "100%", height: 1 }} />}
+            {i > 0 && <div aria-hidden style={{ height: 1, background: "rgba(213,212,211,0.15)" }} />}
             <FriendRow {...friend} isMobile={isMobile} />
           </div>
         ))}

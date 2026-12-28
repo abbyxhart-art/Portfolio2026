@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
-import { useIsMobile } from "../components/ui/use-mobile";
-import { NAV_TOP_HOME } from "../navPosition";
-import abbyMarkOrange from "../../assets/icons/abby-mark-orange.svg";
+import { useIsMobile } from "../hooks/useIsMobile";
+import { NAV_TOP_HOME } from "../lib/navPosition";
+import Icon from "../lib/Icon";
 import visitingPhoto from "../../assets/project/about/visiting.JPG";
 
 // Figma (About, 6180:2568). One column on the site's theoretical 12-column
@@ -52,7 +52,7 @@ function Intro() {
     <section style={{ display: "flex", flexDirection: "column", gap: BLOCK_GAP }}>
       <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 16 }}>
         <div style={{ width: 28.79, height: 27.725, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-          <img src={abbyMarkOrange} alt="" width={24} height={22.4177} style={{ display: "block", transform: "rotate(-14.19deg)" }} />
+          <Icon name="marks.abby-mark" style={{ transform: "rotate(-14.19deg)" }} />
         </div>
         <p style={primary}>I’m a product designer :D</p>
       </div>

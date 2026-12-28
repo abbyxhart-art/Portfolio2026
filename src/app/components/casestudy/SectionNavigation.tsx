@@ -1,10 +1,13 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { motion, AnimatePresence, useDragControls, useReducedMotion } from "@/lib/motion";
+import { motion, AnimatePresence, useDragControls, useReducedMotion, useMotionValue } from "@/app/lib/motion";
 import icons from "../../../assets/icons/icons.json";
-import { useIsMobile } from "../ui/use-mobile";
-import { MOBILE_PAGE_MARGIN, STICKY_WIDGET_BOTTOM } from "../layout/mobileNavLayout";
+import { useIsMobile } from "../../hooks/useIsMobile";
+import { MOBILE_PAGE_MARGIN, MAIN_NAV_ROW_BOTTOM } from "../layout/mobileNavLayout";
+import { setMobileSectionNavShown, ROW_SWAP, ROW_SWAP_COLLAPSE_DELAY } from "../../state/sectionNavState";
+import { setCasestudyPopupOpen } from "../../state/casestudyPopupState";
 import { useLenis } from "../../context/LenisContext";
-import { NAV_TOP_HOME, NAV_HEIGHT_OTHER } from "../../navPosition";
+import { lockPageScroll } from "../../lib/scrollLock";
+import { NAV_TOP_HOME, NAV_HEIGHT_OTHER } from "../../lib/navPosition";
 
 export type MiniMenuSection = { id: string; label: string };
 
@@ -21,61 +24,62 @@ const ENTER_DURATION = 0.6;
 // geometry property (and the scrim) so they all move as a single shape.
 const OPEN_DURATION = 0.5;
 const OPEN_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
-// Choreography around the morph: the closed pill's contents clear out
-// first, the sheet's contents settle in once the shape is mostly open
-// (staggered top to bottom), and the reverse on close.
+// The closed pill's contents clear out as it opens and settle back after.
 const OPEN_FADE_OUT = { duration: 0.15, ease: EASE_SYM };
-const OPEN_CONTENT_DELAY = 0.2;
-const OPEN_CONTENT_STAGGER = 0.04;
-const OPEN_CONTENT_DURATION = 0.3;
-const OPEN_CONTENT_RISE = 8;
 const CLOSED_CONTENT_DELAY = 0.3;
-const openContentTransition = (isOpen: boolean, order: number) =>
-  isOpen
-    ? { duration: OPEN_CONTENT_DURATION, delay: OPEN_CONTENT_DELAY + order * OPEN_CONTENT_STAGGER, ease: EASE_SYM }
-    : { duration: 0.12, ease: EASE_SYM };
 const closedContentTransition = (isOpen: boolean) =>
   isOpen ? OPEN_FADE_OUT : { duration: 0.2, delay: CLOSED_CONTENT_DELAY, ease: EASE_SYM };
-// 350/852 — 852 is iPhone 14 Pro's logical viewport height (the frame this
-// was designed at) — applied as a ratio to the real viewport instead of
-// hardcoded.
-const OPEN_HEIGHT_RATIO = 350 / 852;
-
-// Figma (In Page Navigation — Closed): the closed pill rests 16px above
-// MobileMainNav's permanent Home/Lab/About pill.
-const SECTION_NAV_CLOSED_BOTTOM = STICKY_WIDGET_BOTTOM;
-// Fallback only, for a single frame before viewportWidth is measured — the
-// real closed width is computed to fill whatever the "Back to top" pill
-// leaves (see overviewWidth).
-const SECTION_NAV_CLOSED_WIDTH = 233;
+// Figma (In Page Navigation — Closed Left, 6477:3831): the closed pills
+// share the main nav's bottom row. The main nav collapses to a 52px Home
+// circle at the left margin (MainNavigation, `mobile`), then — 4px apart —
+// the Overview pill fills the row up to a 52px Back to top circle at the
+// right margin. Every closed pill is fully rounded.
+const SECTION_NAV_CLOSED_BOTTOM = MAIN_NAV_ROW_BOTTOM;
+const SECTION_NAV_CLOSED_HEIGHT = 52;
 const SECTION_NAV_PILL_GAP = 4;
-// Figma: both closed pills are 48px tall (32px ring + 8px padding each
-// side); outer corners 24px, the two facing corners 8px.
-const SECTION_NAV_CLOSED_HEIGHT = 48;
-const SECTION_NAV_OUTER_RADIUS = 24;
-const SECTION_NAV_INNER_RADIUS = 8;
-// The entrance's radius mid-keyframe (5.271) was authored against a final
-// inner radius of 4 — kept at the same relative point between 24 and the
-// new inner radius so the eased curve is unchanged.
-const SECTION_NAV_INNER_RADIUS_MID =
-  SECTION_NAV_INNER_RADIUS + (SECTION_NAV_OUTER_RADIUS - SECTION_NAV_INNER_RADIUS) * ((5.271 - 4) / (24 - 4));
-// Narrower than Figma's 155 so longer section labels (e.g. "Core Flows") fit
-// in the pill beside it — still clears the arrow + label + padding.
-const BACK_TO_TOP_WIDTH = 150;
-// The entrance's mid-keyframe width (105.824) was authored against a true
-// final width of 259, not the static layout's 222 — reused as a ratio so
-// the same eased growth curve scales to whatever width the viewport computes.
-const OVERVIEW_WIDTH_MID_RATIO = 105.824 / 259;
-// Close to but distinct from ENTER_STANDARD's [0.4, 0, 0.2, 1].
-const BACK_TO_TOP_X_EASE: [number, number, number, number] = [0.132, 0, 0.2, 1];
+const HOME_CIRCLE = NAV_HEIGHT_OTHER;
+const BACK_TO_TOP_SIZE = 52;
+const CLOSED_RADIUS = SECTION_NAV_CLOSED_HEIGHT / 2;
+// Fallback only, for a single frame before viewportWidth is measured.
+const SECTION_NAV_CLOSED_WIDTH = 233;
+// Entrance: the Overview pill starts as a Back-to-top-sized circle tucked
+// against the Back to top circle, then grows leftward into the space the
+// main nav gives up while rising RISE px and fading in — on the nav's own
+// shrink timing (ROW_SWAP, same delay), so the two edges travel together.
+// Leaving plays it backwards: it shrinks back right and sinks as the nav
+// grows out again. Back to top just rises/sinks with it.
+const RISE = 24;
+const RISE_TRANSITION = { ...ROW_SWAP, delay: ROW_SWAP_COLLAPSE_DELAY };
+const SINK_TRANSITION = { ...ROW_SWAP };
 
-// Extra room reserved below the section list when sizing the open sheet.
-// The in-sheet "Back to Top" button is pinned to the sheet's bottom edge
-// independent of the list's own flow — once a page has enough sections that
-// the content-height floor takes over from OPEN_HEIGHT_RATIO (e.g.
-// Capitol's 8), that floor previously only added 16px bottom padding, not
-// enough clearance, and the button overlapped the last row(s).
-const BACK_TO_TOP_CLEARANCE = 56;
+// Open popup (Figma Popover Menu Casestudy, 6477:4470) — the home page's
+// Casestudies popup layout: floats MOBILE_PAGE_MARGIN from the sides with
+// its bottom POPUP_BOTTOM up (clear of the screen edge, where iOS Safari
+// would paint a solid strip), 24px corners, surface/1, blurring only what's
+// behind it. 64px header (drag handle + title) above a flat list of
+// sections — no subsections on mobile — and 24px below.
+const POPUP_BOTTOM = 24;
+const POPUP_RADIUS = 24;
+const POPUP_TOP_PAD = 64;
+const POPUP_BOTTOM_PAD = 24;
+const POPUP_BLUR = "blur(8px)";
+// Rows: number, 42px thumbnail, label, 16px apart, 41px side padding, 4px
+// above and below. The current section's thumbnail carries a surface/2 dot;
+// a tapped row shows its selected style for SELECT_HOLD_MS, then scrolls.
+const ROW_SIDE_PAD = 41;
+const ROW_PAD = 4;
+const ROW_GAP = 16;
+const THUMB = 42;
+const THUMB_DOT = 14;
+const ROW_HEIGHT = THUMB + ROW_PAD * 2;
+const SELECT_HOLD_MS = 150;
+// Drag-to-close, as the home popup: light pull, damped snap, never more
+// than MAX_DRAG_PUSH px down; closes on the finger's travel/velocity.
+const DRAG_ELASTIC = 0.15;
+const MAX_DRAG_PUSH = POPUP_BOTTOM - 4;
+const DRAG_SNAP = { bounceStiffness: 500, bounceDamping: 40 };
+const OPEN_CONTENT_DELAY = 0.2;
+const OPEN_CONTENT_DURATION = 0.3;
 
 // Real `position: fixed` — a JS-tracked `position: absolute` was tried and
 // visibly lagged a frame behind Lenis's own scroll interpolation, causing a
@@ -86,10 +90,14 @@ const SIDE_NAV_LEFT = "24px";
 const SIDE_NAV_TOP_OFFSET = NAV_TOP_HOME + NAV_HEIGHT_OTHER + 100;
 const SIDE_NAV_WIDTH = 174;
 
-// Desktop Back to top hover (Figma 6281:4698): 34px bubble → 99px pill over
-// 200ms with an ease-in-out cubic-bezier.
-const BACK_TO_TOP_BUBBLE = 34;
-const BACK_TO_TOP_EXPANDED = 99;
+// Desktop Back to top (Figma 6439:1117 rest, 6439:1124 hover): a 30px
+// bubble (8px padding around a 14px icon) → 96px pill (8px left, 14px icon,
+// 8px gap, 52px shift/E chips, 14px right) over 200ms with an ease-in-out cubic-bezier.
+const BACK_TO_TOP_BUBBLE = 30;
+const BACK_TO_TOP_EXPANDED = 96;
+const BACK_TO_TOP_ICON = 14;
+// How far below center the shift/E chips start before rising into place.
+const BACK_TO_TOP_CHIPS_RISE = 4;
 const BACK_TO_TOP_HOVER_DURATION = 0.2;
 const BACK_TO_TOP_HOVER_EASE: [number, number, number, number] = [0.48, 0, 0.52, 1];
 
@@ -114,6 +122,15 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
   const reduceMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [hoveredRow, setHoveredRow] = useState<number | null>(null);
+  // Mobile popup: the row tapped (selected style before scrolling), and
+  // whether to stay above the main nav until the close animation ends.
+  const [selectedRow, setSelectedRow] = useState<number | null>(null);
+  const [raised, setRaised] = useState(false);
+  const dragY = useMotionValue(0);
+  useEffect(
+    () => dragY.on("change", (v) => { if (v > MAX_DRAG_PUSH) dragY.set(MAX_DRAG_PUSH); }),
+    [dragY]
+  );
   // Theme-aware CSS variables can't be Framer `animate` targets — its color
   // interpolator only understands literal rgb/rgba/hex, so a `var(--...)`
   // target just snaps instead of fading. Driven as a plain CSS transition
@@ -129,6 +146,24 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
   // drag-to-collapse gesture — a nested button's own tap still fires onClick
   // normally since dragControls.start only engages past Framer's threshold.
   const dragControls = useDragControls();
+
+  // Mobile: the open popup covers the nav row, so the main nav fades out
+  // (casestudyPopupState) and the popup stays above it until closed.
+  useEffect(() => {
+    if (!isMobile) return;
+    setCasestudyPopupOpen(isOpen);
+    if (isOpen) {
+      setRaised(true);
+      setSelectedRow(null);
+    }
+  }, [isMobile, isOpen]);
+  useEffect(() => () => setCasestudyPopupOpen(false), []);
+
+  // Mobile: the main nav collapses to its Home circle while these pills show.
+  useEffect(() => {
+    setMobileSectionNavShown(isMobile && visible);
+  }, [isMobile, visible]);
+  useEffect(() => () => setMobileSectionNavShown(false), []);
 
   useEffect(() => {
     if (!visible) {
@@ -148,31 +183,13 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
   // a px value to "100vw"/"100vh" since units must match on both ends of
   // the keyframe.
   const [viewportWidth, setViewportWidth] = useState(0);
-  const [viewportHeight, setViewportHeight] = useState(0);
   useEffect(() => {
     if (!isMobile) return;
-    const update = () => {
-      setViewportWidth(window.innerWidth);
-      setViewportHeight(window.innerHeight);
-    };
+    const update = () => setViewportWidth(window.innerWidth);
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, [isMobile]);
-
-  // Safety floor only — if a page ever has enough sections to exceed the
-  // Figma-proportioned sheet height, grow to fit instead of clipping content.
-  const sheetContentRef = useRef<HTMLDivElement>(null);
-  const [sheetContentHeight, setSheetContentHeight] = useState(0);
-  useLayoutEffect(() => {
-    if (!isMobile || !sheetContentRef.current) return;
-    const el = sheetContentRef.current;
-    const update = () => setSheetContentHeight(el.scrollHeight);
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [isMobile, sections, title]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -229,18 +246,10 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
   // its own scroll loop independent of native overflow, so CSS alone
   // (overflow:hidden) doesn't stop it — lenis.stop()/start() does the real
   // work; the CSS stays as a fallback for input Lenis doesn't intercept.
+  // Mobile only — uses the touch lock, not overflow toggling (scrollLock.ts).
   useEffect(() => {
     if (!isMobile || !isOpen) return;
-    const previousHtmlOverflow = document.documentElement.style.overflow;
-    const previousBodyOverflow = document.body.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-    lenis?.stop();
-    return () => {
-      document.documentElement.style.overflow = previousHtmlOverflow;
-      document.body.style.overflow = previousBodyOverflow;
-      lenis?.start();
-    };
+    return lockPageScroll({ lenis, isMobile: true });
   }, [isMobile, isOpen, lenis]);
 
   // Routed through Lenis when mounted — calling the native scroll APIs
@@ -332,43 +341,29 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
 
   // ── Mobile ───────────────────────────────────────────────────────────────
   if (isMobile) {
-    const closedLeft = MOBILE_PAGE_MARGIN;
+    // Starts just right of the collapsed Home circle.
+    const closedLeft = MOBILE_PAGE_MARGIN + HOME_CIRCLE + SECTION_NAV_PILL_GAP;
     const closedBottom = SECTION_NAV_CLOSED_BOTTOM;
-    const openWidth = viewportWidth || SECTION_NAV_CLOSED_WIDTH;
-    // Fills the space between the left margin and the "Back to top" pill
-    // (BACK_TO_TOP_WIDTH wide, SECTION_NAV_PILL_GAP to the right), so that
-    // pill's right edge lands exactly MOBILE_PAGE_MARGIN from the viewport edge.
+    // Fills the row between the Home circle and the Back to top circle,
+    // whose right edge lands exactly MOBILE_PAGE_MARGIN from the screen edge.
     const overviewWidth = viewportWidth
-      ? viewportWidth - MOBILE_PAGE_MARGIN * 2 - BACK_TO_TOP_WIDTH - SECTION_NAV_PILL_GAP
+      ? viewportWidth - closedLeft - SECTION_NAV_PILL_GAP - BACK_TO_TOP_SIZE - MOBILE_PAGE_MARGIN
       : SECTION_NAV_CLOSED_WIDTH;
-    const openHeight = viewportHeight ? viewportHeight * OPEN_HEIGHT_RATIO : 350;
-    // +32 = sheet's own 16px top/bottom padding; +BACK_TO_TOP_CLEARANCE keeps
-    // the pinned button clear of the last row; Math.max is a floor only, for
-    // pages with enough sections to need more room than OPEN_HEIGHT_RATIO gives.
-    const sheetHeight = Math.max(openHeight, sheetContentHeight + 32 + BACK_TO_TOP_CLEARANCE, SECTION_NAV_CLOSED_HEIGHT);
+    // Entrance/exit start: a circle tucked against Back to top's left side.
+    const tuckedLeft = closedLeft + overviewWidth - BACK_TO_TOP_SIZE;
+    const popupWidth = viewportWidth ? viewportWidth - MOBILE_PAGE_MARGIN * 2 : SECTION_NAV_CLOSED_WIDTH;
+    const popupHeight = POPUP_TOP_PAD + POPUP_BOTTOM_PAD + sections.length * ROW_HEIGHT;
+    const selectRow = (i: number, id: string) => {
+      setSelectedRow(i);
+      setTimeout(() => scrollToSection(id), SELECT_HOLD_MS);
+    };
 
     return (
       <AnimatePresence>
         {visible && (
           <div ref={containerRef}>
-            {/* Visual only — the outside-pointerdown listener already closes
-                the sheet. Sits below the nav's Home/About/Lab (z-75) and
-                above ordinary page content, so those links stay visible. */}
-            <AnimatePresence>
-              {isOpen && (
-                <motion.div
-                  className="fixed inset-0"
-                  style={{ background: "#000", pointerEvents: "none", zIndex: 62 }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.7 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: OPEN_DURATION, ease: OPEN_EASE }}
-                />
-              )}
-            </AnimatePresence>
-
-            {/* This element IS both the closed pill and, when open, the
-                full-bleed bottom sheet. */}
+            {/* This element IS both the closed Overview pill and, when
+                open, the floating popup — no overlay behind it. */}
             <motion.div
               onClick={() => { if (!isOpen) setIsOpen(true); }}
               onPointerDown={(e) => { if (isOpen) dragControls.start(e); }}
@@ -376,70 +371,60 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
               dragListener={false}
               dragControls={dragControls}
               dragConstraints={{ top: 0, bottom: 0 }}
-              dragElastic={{ top: 0, bottom: 0.6 }}
+              dragElastic={{ top: 0, bottom: DRAG_ELASTIC }}
+              dragTransition={DRAG_SNAP}
               dragSnapToOrigin
+              onAnimationComplete={() => { if (!isOpen) setRaised(false); }}
               onDragEnd={(_e, info) => {
                 if (info.offset.y > 80 || info.velocity.y > 500) setIsOpen(false);
               }}
               initial={{
-                left: closedLeft, bottom: closedBottom,
-                width: SECTION_NAV_CLOSED_HEIGHT, height: SECTION_NAV_CLOSED_HEIGHT, x: 165, y: -53,
-                borderTopLeftRadius: 24, borderBottomLeftRadius: 24,
-                borderTopRightRadius: 24, borderBottomRightRadius: 24,
+                left: tuckedLeft, bottom: closedBottom,
+                width: BACK_TO_TOP_SIZE, height: SECTION_NAV_CLOSED_HEIGHT,
+                borderTopLeftRadius: CLOSED_RADIUS, borderBottomLeftRadius: CLOSED_RADIUS,
+                borderTopRightRadius: CLOSED_RADIUS, borderBottomRightRadius: CLOSED_RADIUS,
+                marginBottom: -RISE, opacity: 0,
               }}
               animate={{
-                left: isOpen ? 0 : closedLeft,
-                bottom: isOpen ? 0 : closedBottom,
-                height: isOpen ? sheetHeight : SECTION_NAV_CLOSED_HEIGHT,
-                borderTopLeftRadius: 24,
-                borderBottomLeftRadius: isOpen ? 0 : 24,
-                width: !entranceDone
-                  ? [SECTION_NAV_CLOSED_HEIGHT, overviewWidth * OVERVIEW_WIDTH_MID_RATIO, overviewWidth, overviewWidth]
-                  : (isOpen ? openWidth : overviewWidth),
-                borderTopRightRadius: !entranceDone
-                  ? [24, SECTION_NAV_INNER_RADIUS_MID, SECTION_NAV_INNER_RADIUS, SECTION_NAV_INNER_RADIUS]
-                  : (isOpen ? 24 : SECTION_NAV_INNER_RADIUS),
-                borderBottomRightRadius: !entranceDone
-                  ? [24, SECTION_NAV_INNER_RADIUS_MID, SECTION_NAV_INNER_RADIUS, SECTION_NAV_INNER_RADIUS]
-                  : (isOpen ? 0 : SECTION_NAV_INNER_RADIUS),
-                x: [165, 170, 0, 0],
-                // Kept as a plain 0 (not omitted) once entranceDone: removing
-                // a key from `animate` snaps it back to `initial` (-53)
-                // rather than freezing it in place, causing the pill to
-                // drift back up after settling.
-                y: !entranceDone ? [-53, 0, 0] : 0,
+                left: isOpen ? MOBILE_PAGE_MARGIN : closedLeft,
+                bottom: isOpen ? POPUP_BOTTOM : closedBottom,
+                height: isOpen ? popupHeight : SECTION_NAV_CLOSED_HEIGHT,
+                width: isOpen ? popupWidth : overviewWidth,
+                borderTopLeftRadius: isOpen ? POPUP_RADIUS : CLOSED_RADIUS,
+                borderTopRightRadius: isOpen ? POPUP_RADIUS : CLOSED_RADIUS,
+                borderBottomLeftRadius: isOpen ? POPUP_RADIUS : CLOSED_RADIUS,
+                borderBottomRightRadius: isOpen ? POPUP_RADIUS : CLOSED_RADIUS,
+                marginBottom: 0,
+                opacity: 1,
               }}
+              exit={{ left: tuckedLeft, width: BACK_TO_TOP_SIZE, marginBottom: -RISE, opacity: 0, transition: SINK_TRANSITION }}
               transition={{
-                left: { duration: OPEN_DURATION, ease: OPEN_EASE },
+                left: entranceDone ? { duration: OPEN_DURATION, ease: OPEN_EASE } : RISE_TRANSITION,
                 bottom: { duration: OPEN_DURATION, ease: OPEN_EASE },
                 height: { duration: OPEN_DURATION, ease: OPEN_EASE },
+                width: entranceDone ? { duration: OPEN_DURATION, ease: OPEN_EASE } : RISE_TRANSITION,
                 borderTopLeftRadius: { duration: OPEN_DURATION, ease: OPEN_EASE },
+                borderTopRightRadius: { duration: OPEN_DURATION, ease: OPEN_EASE },
                 borderBottomLeftRadius: { duration: OPEN_DURATION, ease: OPEN_EASE },
-                width: !entranceDone
-                  ? { duration: ENTER_DURATION, times: [0, 0.4317, 0.8333, 1], ease: ["linear", ENTER_STANDARD, "linear"] }
-                  : { duration: OPEN_DURATION, ease: OPEN_EASE },
-                borderTopRightRadius: !entranceDone
-                  ? { duration: ENTER_DURATION, times: [0, 0.6678, 0.8333, 1], ease: [ENTER_SYM, ENTER_STANDARD, "linear"] }
-                  : { duration: OPEN_DURATION, ease: OPEN_EASE },
-                borderBottomRightRadius: !entranceDone
-                  ? { duration: ENTER_DURATION, times: [0, 0.6678, 0.8333, 1], ease: [ENTER_STANDARD, ENTER_STANDARD, "linear"] }
-                  : { duration: OPEN_DURATION, ease: OPEN_EASE },
-                x: { duration: ENTER_DURATION, times: [0, 0.3333, 0.8333, 1], ease: [ENTER_ACCEL, ENTER_STANDARD, "linear"] },
-                y: { duration: ENTER_DURATION, times: [0, 0.3333, 1], ease: [ENTER_ACCEL, ENTER_STANDARD] },
+                borderBottomRightRadius: { duration: OPEN_DURATION, ease: OPEN_EASE },
+                marginBottom: RISE_TRANSITION,
+                opacity: RISE_TRANSITION,
               }}
               style={{
                 position: "fixed",
-                zIndex: 70,
+                y: dragY,
+                // Above the main nav (z-75) while open, as it covers that row.
+                zIndex: isOpen || raised ? 80 : 70,
                 maxWidth: "100vw",
-                maxHeight: "70vh",
-                background: !entered ? "transparent" : "var(--color-button-primary-default)",
+                // surface/1, as the main nav's row.
+                background: !entered ? "transparent" : "var(--color-navigation-row)",
                 // One solid fill for both the pill and the open sheet; this
                 // transition only drives the entrance's fade-in.
                 transition: "background-color 200ms cubic-bezier(0.5,0,0.5,1) 200ms",
-                backdropFilter: "blur(5px)",
-                WebkitBackdropFilter: "blur(5px)",
-                overflowX: "hidden",
-                overflowY: isOpen ? "auto" : "hidden",
+                backdropFilter: POPUP_BLUR,
+                WebkitBackdropFilter: POPUP_BLUR,
+                overflow: "hidden",
+                touchAction: "none",
                 cursor: isOpen ? "default" : "pointer",
                 userSelect: "none",
                 boxSizing: "border-box",
@@ -528,195 +513,101 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                 </motion.div>
               </div>
 
-              {/* Sheet content — drag handle, optional title, section list,
-                  back to top. Inert/invisible when closed; fades in as the
-                  sheet opens. Measured to size the sheet's own height. */}
-              <div
-                ref={sheetContentRef}
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  right: 0,
-                  top: 0,
-                  padding: 16,
-                  boxSizing: "border-box",
-                  pointerEvents: isOpen ? "auto" : "none",
-                }}
-              >
-                <motion.div
-                  initial={{ opacity: 0, y: OPEN_CONTENT_RISE }}
-                  animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : OPEN_CONTENT_RISE }}
-                  transition={openContentTransition(isOpen, 0)}
-                  style={{
-                    width: 40, height: 3, borderRadius: 2,
-                    background: "var(--color-surface-fill2)", margin: "0 auto 12px",
-                    cursor: isOpen ? "grab" : "default",
-                    touchAction: "none",
-                  }}
-                />
-
-                {title && (
-                  <motion.p
-                    initial={{ opacity: 0, y: OPEN_CONTENT_RISE }}
-                    animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : OPEN_CONTENT_RISE }}
-                    transition={openContentTransition(isOpen, 1)}
-                    style={{
-                      margin: "0 0 12px",
-                      textAlign: "center",
-                      fontFamily: "'Inter Tight', sans-serif",
-                      fontSize: 10,
-                      lineHeight: 1,
-                      color: "var(--color-text-secondary)",
-                    }}
+              {/* Popup content (Figma 6477:4470) — fades in once the shape
+                  has mostly opened. */}
+              <AnimatePresence>
+                {isOpen && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                    transition={{ duration: OPEN_CONTENT_DURATION, delay: OPEN_CONTENT_DELAY, ease: EASE_SYM }}
+                    style={{ position: "absolute", inset: 0, paddingTop: POPUP_TOP_PAD, paddingBottom: POPUP_BOTTOM_PAD, boxSizing: "border-box" }}
                   >
-                    {title}
-                  </motion.p>
+                    <div style={{ position: "absolute", top: 12, left: "50%", marginLeft: -50, width: 100, height: 3, borderRadius: 2, background: "var(--color-surface-layer3)" }} />
+                    {title && (
+                      <p style={{ position: "absolute", top: 30, left: 0, right: 0, margin: 0, textAlign: "center", fontFamily: "'Inter Tight', sans-serif", fontSize: 10, lineHeight: 1, color: "var(--color-text-secondary)", whiteSpace: "nowrap" }}>
+                        {title}
+                      </p>
+                    )}
+                    {sections.map((section, i) => {
+                      const isCurrent = i === activeIndex;
+                      const isSelected = selectedRow === i;
+                      // Figma: Section Nav / Current, / Selected, / Default.
+                      const numberColor = isSelected ? "var(--color-text-secondary)" : isCurrent ? "var(--color-text-primary)" : "var(--color-text-tertiary)";
+                      const labelColor = isSelected ? "var(--color-text-between)" : isCurrent ? "var(--color-text-primary)" : "var(--color-text-secondary)";
+                      const rowFill = isSelected ? "var(--color-surface-layer2)" : isCurrent ? "var(--color-navigation-row)" : "transparent";
+                      return (
+                        <div
+                          key={section.id}
+                          onClick={(e) => { e.stopPropagation(); selectRow(i, section.id); }}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: ROW_GAP,
+                            padding: `${ROW_PAD}px ${ROW_SIDE_PAD}px`,
+                            background: rowFill,
+                            cursor: "pointer",
+                            fontFamily: "var(--text-font\\/default)",
+                            fontSize: "var(--typography-body-default-font-size)",
+                            lineHeight: "21px",
+                          }}
+                        >
+                          <p style={{ margin: 0, color: numberColor, whiteSpace: "nowrap" }}>{i + 1}</p>
+                          <div style={{ position: "relative", width: THUMB, height: THUMB, borderRadius: 4, background: "#545454", flexShrink: 0 }}>
+                            {isCurrent && (
+                              <span style={{ position: "absolute", top: "50%", left: "50%", width: THUMB_DOT, height: THUMB_DOT, margin: -THUMB_DOT / 2, borderRadius: "50%", background: "var(--color-surface-layer2)" }} />
+                            )}
+                          </div>
+                          <p style={{ margin: 0, color: labelColor, whiteSpace: "nowrap" }}>{section.label}</p>
+                        </div>
+                      );
+                    })}
+                  </motion.div>
                 )}
-
-                <motion.div
-                  initial={{ opacity: 0, y: OPEN_CONTENT_RISE }}
-                  animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : OPEN_CONTENT_RISE }}
-                  transition={openContentTransition(isOpen, 2)}
-                  style={{ display: "flex", flexDirection: "column", gap: 2 }}
-                >
-                  {sections.map((s, i) => {
-                    const isCurrent = i === activeIndex;
-                    const isHov = hoveredRow === i;
-                    return (
-                      <button
-                        key={s.id}
-                        onClick={() => scrollToSection(s.id)}
-                        onMouseEnter={() => setHoveredRow(i)}
-                        onMouseLeave={() => setHoveredRow(null)}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 8,
-                          padding: "8px 4px",
-                          width: "100%",
-                          background: isCurrent ? "var(--color-surface-fill3)" : "none",
-                          border: "none",
-                          borderRadius: 4,
-                          cursor: "pointer",
-                          textAlign: "left",
-                          fontFamily: "var(--typography-label-nav-font-family)",
-                          fontSize: "var(--typography-label-nav-font-size)",
-                          fontWeight: 400,
-                          boxSizing: "border-box",
-                        }}
-                      >
-                        <span style={{ width: 8, textAlign: "center", color: isHov ? "var(--color-text-secondary)" : "var(--color-text-tertiary)", transition: "color 150ms ease", lineHeight: 1 }}>
-                          {i + 1}
-                        </span>
-                        <span style={{ color: isCurrent || isHov ? "var(--color-text-primary)" : "var(--color-text-secondary)", transition: "color 150ms ease", lineHeight: 1, whiteSpace: "nowrap" }}>
-                          {s.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </motion.div>
-              </div>
-
-              {/* Pinned to the sheet's bottom-right corner rather than
-                  flowing after the list, so it stays put regardless of
-                  section count. */}
-              <motion.button
-                onClick={(e) => { e.stopPropagation(); scrollToTop(); }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: isOpen ? 1 : 0 }}
-                transition={openContentTransition(isOpen, 3)}
-                style={{
-                  position: "absolute",
-                  right: 16,
-                  // Rests just above MobileMainNav's pill (z-75), which
-                  // would otherwise cover it.
-                  bottom: STICKY_WIDGET_BOTTOM,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  width: 40,
-                  height: 40,
-                  borderRadius: 24,
-                  background: "var(--color-button-primary-default)",
-                  boxSizing: "border-box",
-                  cursor: "pointer",
-                  pointerEvents: isOpen ? "auto" : "none",
-                }}
-              >
-                <svg width="16" height="16" viewBox={icons.navigation.arrowUp.viewBox} fill="none">
-                  <path
-                    d={icons.navigation.arrowUp.paths[0].d}
-                    stroke="var(--color-text-primary)"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </motion.button>
+              </AnimatePresence>
             </motion.div>
 
-            {/* Persistent Back to Top pill — fades away while the sheet
-                above is open. */}
+            {/* Persistent Back to top circle (Figma 6477:3852) — rises in
+                with the Overview pill, fades away while the sheet is open. */}
             <motion.div
               onClick={scrollToTop}
-              initial={{ width: SECTION_NAV_CLOSED_HEIGHT, x: -10, opacity: 0, borderTopLeftRadius: 24, borderBottomLeftRadius: 24 }}
-              animate={{
-                width: [SECTION_NAV_CLOSED_HEIGHT, SECTION_NAV_CLOSED_HEIGHT, BACK_TO_TOP_WIDTH, BACK_TO_TOP_WIDTH],
-                borderTopLeftRadius: [24, 24, SECTION_NAV_INNER_RADIUS, SECTION_NAV_INNER_RADIUS],
-                borderBottomLeftRadius: [24, 24, SECTION_NAV_INNER_RADIUS, SECTION_NAV_INNER_RADIUS],
-                opacity: !entranceDone ? [0, 0, 1, 1] : (isOpen ? 0 : 1),
-                x: !entranceDone ? [-10, -10, 0, 0] : 0,
-              }}
+              initial={{ opacity: 0, y: RISE }}
+              animate={{ opacity: isOpen ? 0 : 1, y: 0 }}
+              exit={{ opacity: 0, y: RISE, transition: SINK_TRANSITION }}
               transition={{
-                width: { duration: ENTER_DURATION, times: [0, 0.5833, 0.8333, 1], ease: ["linear", ENTER_STANDARD, "linear"] },
-                borderTopLeftRadius: { duration: ENTER_DURATION, times: [0, 0.5833, 0.8333, 1], ease: ["linear", ENTER_STANDARD, "linear"] },
-                borderBottomLeftRadius: { duration: ENTER_DURATION, times: [0, 0.5833, 0.8333, 1], ease: ["linear", ENTER_STANDARD, "linear"] },
-                opacity: !entranceDone
-                  ? { duration: ENTER_DURATION, times: [0, 0.4902, 0.5833, 1], ease: ["linear", ENTER_SYM, "linear"] }
-                  : closedContentTransition(isOpen),
-                x: !entranceDone
-                  ? { duration: ENTER_DURATION, times: [0, 0.5833, 0.8333, 1], ease: ["linear", BACK_TO_TOP_X_EASE, "linear"] }
-                  : { duration: 0 },
+                opacity: entranceDone ? closedContentTransition(isOpen) : RISE_TRANSITION,
+                y: RISE_TRANSITION,
               }}
               style={{
                 position: "fixed",
                 left: closedLeft + overviewWidth + SECTION_NAV_PILL_GAP,
                 bottom: closedBottom,
                 zIndex: 70,
-                height: SECTION_NAV_CLOSED_HEIGHT,
-                borderTopRightRadius: 24,
-                borderBottomRightRadius: 24,
-                background: "var(--color-surface-layer1)",
+                width: BACK_TO_TOP_SIZE,
+                height: BACK_TO_TOP_SIZE,
+                borderRadius: BACK_TO_TOP_SIZE / 2,
+                background: "var(--color-navigation-row)",
                 backdropFilter: "blur(4px)",
                 WebkitBackdropFilter: "blur(4px)",
-                overflow: "hidden",
                 cursor: "pointer",
                 userSelect: "none",
-                boxSizing: "border-box",
                 display: "flex",
                 alignItems: "center",
+                justifyContent: "center",
                 pointerEvents: isOpen ? "none" : "auto",
               }}
+              aria-label="Back to top"
             >
-              <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "0 20px", whiteSpace: "nowrap" }}>
-                <svg width="20" height="20" viewBox={icons.navigation["arrow-narrow-up"].viewBox} fill="none" style={{ flexShrink: 0 }}>
-                  <path
-                    d={icons.navigation["arrow-narrow-up"].paths[0].d}
-                    stroke="var(--color-text-secondary)"
-                    strokeWidth="1.33333"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-                <motion.span
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: [0, 0, 1, 1] }}
-                  transition={{ duration: ENTER_DURATION, times: [0, 0.724, 0.7837, 1], ease: ["linear", "easeIn", "linear"] }}
-                  style={{ fontFamily: "'SF Pro Display', sans-serif", fontSize: 14, lineHeight: "20px", color: "var(--color-text-secondary)" }}
-                >
-                  Back to top
-                </motion.span>
-              </div>
+              <svg width="20" height="20" viewBox={icons.navigation["arrow-narrow-up"].viewBox} fill="none" style={{ flexShrink: 0 }}>
+                <path
+                  d={icons.navigation["arrow-narrow-up"].paths[0].d}
+                  stroke="var(--color-text-secondary)"
+                  strokeWidth="1.33333"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </motion.div>
           </div>
         )}
@@ -743,9 +634,9 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
         >
-          {/* Back to top — Figma "Pill Button / Back to Top Inactive"
-              (6281:4698): a 34px round bubble that widens to 99px on hover,
-              revealing the Shift+E hint chips (6281:4700). Timing is the
+          {/* Back to top — Figma "Button / Back to Top" (6439:1117): a 30px
+              round bubble that widens to 96px on hover (6439:1124), revealing
+              the Shift+E hint chips. Timing is the
               first 200ms of the Figma timeline (looped there as a preview). */}
           <motion.button
             // The pointer is still over the (fixed) button after clicking,
@@ -771,28 +662,28 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
               alignItems: "center",
               gap: 8,
               height: BACK_TO_TOP_BUBBLE,
-              // 16px icon centered in the 34px bubble: (34 - 16) / 2 = 9.
-              padding: "0 9px",
+              // 14px icon centered in the 30px bubble: (30 - 14) / 2 = 8.
+              padding: "0 8px",
               boxSizing: "border-box",
               overflow: "hidden",
               borderRadius: 24,
               border: "none",
-              background: "var(--color-button-primary-default)",
+              background: "var(--color-surface-layer1)",
               cursor: "pointer",
             }}
           >
             {/* download-02 (icons.json), rotated 180° to point up per Figma. */}
             <svg
               aria-hidden
-              width="16"
-              height="16"
+              width={BACK_TO_TOP_ICON}
+              height={BACK_TO_TOP_ICON}
               viewBox={icons.navigation["download-02"].viewBox}
               fill="none"
               style={{ display: "block", flexShrink: 0, transform: "rotate(180deg)" }}
             >
               <path
                 d={icons.navigation["download-02"].paths[0].d}
-                stroke={backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)"}
+                stroke={backToTopHovered ? "var(--color-button-back-to-top-icon-hover)" : "var(--color-button-back-to-top-icon)"}
                 strokeWidth="1.5"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -801,11 +692,11 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
             </svg>
             <motion.span
               aria-hidden
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: BACK_TO_TOP_CHIPS_RISE }}
               animate={
                 backToTopHovered
-                  ? { opacity: 1, y: [10, 10, 0] }
-                  : { opacity: 0, y: 10 }
+                  ? { opacity: 1, y: [BACK_TO_TOP_CHIPS_RISE, BACK_TO_TOP_CHIPS_RISE, 0] }
+                  : { opacity: 0, y: BACK_TO_TOP_CHIPS_RISE }
               }
               transition={
                 reduceMotion
@@ -813,7 +704,7 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
                   : backToTopHovered
                     ? {
                         opacity: { duration: BACK_TO_TOP_HOVER_DURATION, ease: BACK_TO_TOP_HOVER_EASE },
-                        // Figma: holds at y 10 until 107.9ms, then linear to 0 at 200ms.
+                        // Holds at the start offset until 107.9ms, then linear to 0 at 200ms.
                         y: { duration: BACK_TO_TOP_HOVER_DURATION, times: [0, 0.5395, 1], ease: "linear" },
                       }
                     : { duration: BACK_TO_TOP_HOVER_DURATION, ease: BACK_TO_TOP_HOVER_EASE }
@@ -823,16 +714,13 @@ export default function SectionNavigation({ sections, title }: { sections: MiniM
               {[{ key: "shift", width: 32 }, { key: "E", width: 18 }].map(({ key, width }) => (
                 <span
                   key={key}
-                  // Surface-one mode so the history-navigation token resolves
-                  // to MainNavigation's default shift/A key tile fill.
-                  data-surface="1"
                   style={{
                     display: "flex", alignItems: "center", justifyContent: "center",
                     width, height: 18, borderRadius: 4, flexShrink: 0,
-                    background: "var(--color-button-history-navigation-default-start)",
+                    background: backToTopHovered ? "var(--color-button-back-to-top-chip-hover)" : "var(--color-button-back-to-top-chip)",
                     fontFamily: "var(--typography-label-nav-font-family)", fontSize: "var(--typography-label-nav-font-size)", lineHeight: "normal",
-                    color: backToTopHovered ? "var(--color-text-primary)" : "var(--color-text-secondary)",
-                    transition: `color ${SIDE_NAV_HOVER}`,
+                    color: "var(--color-text-primary)",
+                    transition: `color ${SIDE_NAV_HOVER}, background ${SIDE_NAV_HOVER}`,
                   }}
                 >
                   {key}

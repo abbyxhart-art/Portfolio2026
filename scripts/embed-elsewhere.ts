@@ -1,14 +1,14 @@
 // `npm run embed`: precomputes search embeddings for the Elsewhere gallery
-// into src/app/elsewhereEmbeddings.json. Unchanged photos/captions are reused.
+// into src/app/data/elsewhereEmbeddings.json. Unchanged photos/captions are reused.
 import { readFile, writeFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { AutoProcessor, CLIPVisionModelWithProjection, RawImage, pipeline } from "@huggingface/transformers";
-import { ELSEWHERE_GALLERY, itemKey, itemSearchText } from "../src/app/elsewhereGallery";
-import { IMAGE_MODEL_ID, MODEL_DTYPE, MODELS_KEY, TEXT_MODEL_ID, type EmbeddingsFile } from "../src/app/elsewhereSearchConfig";
+import { ELSEWHERE_GALLERY, itemKey, itemSearchText } from "../src/app/data/elsewhereGallery";
+import { IMAGE_MODEL_ID, MODEL_DTYPE, MODELS_KEY, TEXT_MODEL_ID, type EmbeddingsFile } from "../src/app/data/elsewhereSearchConfig";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const MEDIA_DIR = path.join(ROOT, "src/assets/project/elsewhere");
-const OUT = path.join(ROOT, "src/app/elsewhereEmbeddings.json");
+const OUT = path.join(ROOT, "src/app/data/elsewhereEmbeddings.json");
 const IMAGE_EXT = /\.(jpe?g|png|webp|gif|avif)$/i;
 
 const round = (v: number[]) => v.map(x => Math.round(x * 1e4) / 1e4);

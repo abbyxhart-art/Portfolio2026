@@ -4,6 +4,8 @@
 // than the last and masked to a progressively shorter band at the top, so
 // the strength ramps smoothly instead of ending in a hard line.
 //
+// Desktop only — hidden on mobile.
+//
 // Sits under the corner marks (z 40) and the nav (z 50), above page content.
 
 // Total height of the blurred band, in px — covers the corner text and the
@@ -19,7 +21,7 @@ export default function TopBlur() {
   return (
     <div
       aria-hidden
-      className="fixed top-0 left-0 right-0 pointer-events-none"
+      className="hidden md:block fixed top-0 left-0 right-0 pointer-events-none"
       style={{ height: TOP_BLUR_HEIGHT, zIndex: 30 }}
     >
       {LAYERS.map((blur, i) => {

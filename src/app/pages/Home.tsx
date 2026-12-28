@@ -1,26 +1,15 @@
-import { motion } from "@/lib/motion";
+import { motion } from "@/app/lib/motion";
 import { useState, useEffect, type ReactNode, type CSSProperties, type MouseEvent as ReactMouseEvent } from "react";
-import { useIsMobile } from "../components/ui/use-mobile";
-import icons from "../../assets/icons/icons.json";
+import { useIsMobile } from "../hooks/useIsMobile";
 import { useNavigate } from "react-router";
-import CursorTag, { CursorFollow, LinkPreview } from "../components/CursorTag";
-import { LocationTimeMark } from "../components/layout/CornerMarks";
-import ToggleIconButton from "../components/ToggleIconButton";
-import aixelsVideo from "../../assets/project/aixels/sound-grid_900x900.mp4";
-import figbuildVideo from "../../assets/project/figbuild/figbuild-cover.mp4";
-// The case study's "Age view" solution video doubles as the home cover.
-import texasIdVideo from "../../assets/project/texasid/solution-age-view.mp4";
-import gentlemonsterCover from "../../assets/project/gentlemonster/cover.png";
-import figbuildCover from "../../assets/project/figbuild/figbuild-cover.jpg";
-import aixelsCover from "../../assets/project/aixels/aixels-cover.jpg";
-import texasIdCover from "../../assets/project/texasid/texid-cover.jpg";
-import abbyRibbon from "../../assets/icons/abby-ribbon.svg";
+import CursorTag, { CursorFollow, LinkPreview } from "../components/interactions/CursorTag";
+import { LocationTimeMark, MobileCornerMarks } from "../components/layout/CornerMarks";
+import { CASESTUDY_MEDIA } from "../data/casestudyMedia";
+import Icon from "../lib/Icon";
 
 import MobileCasestudyNav from "../components/layout/MobileCasestudyNav";
-import { MASTHEAD_SPACE, MASTHEAD_TOP } from "../navPosition";
-import { INTRO_NAV_ANIMATION } from "../textReveal";
-
-type BrandIcon = { viewBox?: string; d?: string; background: string; fill?: string; transform?: string; letter?: string };
+import { MASTHEAD_SPACE, MASTHEAD_TOP } from "../lib/navPosition";
+import { INTRO_NAV_ANIMATION } from "../lib/textReveal";
 
 type CardData = {
   title: string;
@@ -37,6 +26,10 @@ type CardData = {
 };
 
 
+// Gentle Monster and Texas Mobile open locally (npm run dev) but show
+// "coming soon" and stay closed on the live site (production build).
+const CASESTUDIES_OPEN = import.meta.env.DEV;
+
 const CARD_DATA: CardData[] = [
   {
     title: "Gentle Monster Kiosk",
@@ -44,8 +37,7 @@ const CARD_DATA: CardData[] = [
     tag2: "UX Research",
     description: "Reducing 15 minute decision paralysis to a 2 minute experience.",
     path: "/casestudy/gentle-monster",
-    // Still image for now (was flow-best-match.mp4 over gentlemonster-cover.jpg).
-    cover: gentlemonsterCover,
+    ...CASESTUDY_MEDIA["/casestudy/gentle-monster"],
   },
   {
     title: "Kandi",
@@ -61,8 +53,7 @@ const CARD_DATA: CardData[] = [
     tag3: "shipped",
     description: "A digital playground for students.",
     path: "/casestudy/figma-rit",
-    video: figbuildVideo,
-    cover: figbuildCover,
+    ...CASESTUDY_MEDIA["/casestudy/figma-rit"],
   },
   {
     title: "Aixels",
@@ -71,8 +62,7 @@ const CARD_DATA: CardData[] = [
     tag3: "shipped",
     description: "Bringing 5 hours of fun to students.",
     path: "/casestudy/aixels",
-    video: aixelsVideo,
-    cover: aixelsCover,
+    ...CASESTUDY_MEDIA["/casestudy/aixels"],
   },
   {
     title: "Texas Mobile",
@@ -80,133 +70,27 @@ const CARD_DATA: CardData[] = [
     tag2: "2024",
     description: "Replacing fragmented tools into one responsive interface.",
     path: "/casestudy/texas-mobile",
-    video: texasIdVideo,
-    cover: texasIdCover,
+    ...CASESTUDY_MEDIA["/casestudy/texas-mobile"],
   },
 ];
 
-// A project's brand mark on its colored tile — or, with no brandIcon, the
-// Figma mark on Figma purple. A brandIcon with no d/letter renders blank.
-// icons.json's figma glyph sits off-center in its own 24x24 viewBox
-// (bounding box x:[0.75,14.75], y:[0.75,21.75]) — the path transform below
-// recenters it rather than cropping the viewBox.
-function CardIconTile({ size, radius, brandIcon }: { size: number; radius: number; brandIcon?: BrandIcon }) {
-  return (
-    <div style={{ width: size, height: size, borderRadius: radius, background: brandIcon ? brandIcon.background : "#4E4AFD", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-      {brandIcon ? (
-        brandIcon.letter ? (
-          <span style={{ fontFamily: "'SF Pro Display', sans-serif", fontSize: size * 22 / 48, fontWeight: 600, lineHeight: 1, color: "#fff" }}>
-            {brandIcon.letter}
-          </span>
-        ) : brandIcon.d ? (
-          <svg width="60%" height="60%" viewBox={brandIcon.viewBox} xmlns="http://www.w3.org/2000/svg">
-            <path d={brandIcon.d} fill={brandIcon.fill ?? "#fff"} transform={brandIcon.transform} />
-          </svg>
-        ) : null
-      ) : (
-        <svg width="60%" height="60%" viewBox={icons.brands.figma.viewBox} xmlns="http://www.w3.org/2000/svg">
-          <path transform="translate(4.25, 0.75)" d={icons.brands.figma.paths[0].d} stroke="#fff" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        </svg>
-      )}
-    </div>
-  );
-}
-
-// Mobile case-study card (Figma: Casestudy Image, 5894:3494): media fills
-// the whole card (its mediaAspectRatio, else CARD_ASPECT_RATIO), with the content (icon + title,
-// description) laid over its bottom edge. The content block itself carries
-// the black fade — at least MOBILE_CARD_FADE_HEIGHT tall, text pinned to its
-// bottom — so no separate fade layer is needed. The Figma icon slot is a
-// plain #4A4A4A square; projects with a mark show it there instead.
-const MOBILE_CARD_FADE_HEIGHT = 200;
-// 16px sides and bottom, matching the icon-to-title gap; nothing on top —
-// the fade's own min height supplies the space above the text.
-const MOBILE_CARD_PADDING = "0 16px 16px";
-const MOBILE_CARD_ICON_SIZE = 32;
-const MOBILE_CARD_ICON_RADIUS = 8;
-const MOBILE_CARD_TITLE_GAP = 16;
-// Looser than Figma's 1.7 for easier reading at phone size.
-const MOBILE_CARD_BODY_LINE_HEIGHT = 1.8;
-
-function MobileCasestudyCard({ video, cover, title, description, showFigmaLogo, brandIcon, mediaAspectRatio, onSelect }: { video?: string; cover?: string; title: string; description?: string; showFigmaLogo?: boolean; brandIcon?: BrandIcon; mediaAspectRatio?: string; onSelect?: () => void }) {
-  const mediaStyle: CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" };
-  return (
-    <div
-      onClick={onSelect}
-      style={{
-        position: "relative",
-        width: "100%",
-        aspectRatio: mediaAspectRatio ?? CARD_ASPECT_RATIO,
-        backgroundColor: "#35353b",
-        borderRadius: CARD_MEDIA_RADIUS,
-        overflow: "hidden",
-        cursor: onSelect ? "pointer" : "default",
-        fontFamily: "var(--text-font\\/default)",
-      }}
-    >
-      {video ? (
-        <video src={video} autoPlay loop muted playsInline style={mediaStyle} />
-      ) : (
-        cover && <img src={cover} alt={title} style={mediaStyle} />
-      )}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: 0,
-          minHeight: MOBILE_CARD_FADE_HEIGHT,
-          boxSizing: "border-box",
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "flex-end",
-          gap: 16,
-          padding: MOBILE_CARD_PADDING,
-          background: "linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.8))",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: MOBILE_CARD_TITLE_GAP }}>
-          {showFigmaLogo ? (
-            <CardIconTile size={MOBILE_CARD_ICON_SIZE} radius={MOBILE_CARD_ICON_RADIUS} brandIcon={brandIcon} />
-          ) : (
-            <div style={{ width: MOBILE_CARD_ICON_SIZE, height: MOBILE_CARD_ICON_SIZE, borderRadius: MOBILE_CARD_ICON_RADIUS, background: "#4A4A4A", flexShrink: 0 }} />
-          )}
-          <p style={{ margin: 0, fontSize: "var(--typography-body-default-font-size)", lineHeight: 1, color: "var(--color-text-primary)", whiteSpace: "nowrap" }}>{title}</p>
-        </div>
-        {description && (
-          <p style={{ margin: 0, fontSize: "var(--typography-body-default-font-size)", lineHeight: MOBILE_CARD_BODY_LINE_HEIGHT, color: "rgba(252,251,255,0.6)" }}>{description}</p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// Desktop case-study card (Figma "Casestudy Frame", 6351:2803): media on
-// top with the caption below it, gap/text-blocks apart — "title / tag" row,
-// then the description in text/primary. On mobile it renders as a
-// MobileCasestudyCard instead.
+// Case-study card (desktop Figma "Casestudy Frame", 6351:2803; mobile's
+// equivalent is Home Scroll's "Casestudy 1", 6475:2498): media on top with
+// the caption below it, gap/text-blocks apart — "title / tag" row, then the
+// description in text/primary. Mobile uses the same card; only its media
+// box (one shared MOBILE_CARD_ASPECT_RATIO, 12px corners) differs, and it
+// skips the hover cursor tag.
 const CARD_MEDIA_RADIUS = "var(--border-radius-default)"; // 24px
 const CARD_CAPTION_GAP = "var(--gap-text-blocks)"; // Figma gap/text-blocks (16)
 const CARD_CAPTION_ROW_GAP = 4; // Figma 6351:2814 "Text": title row to description
 const CARD_CAPTION_LINE_HEIGHT = "21px"; // Figma Body/Default
+// Mobile (Figma Home Scroll): every card's media is 408 × 246, 12px corners.
+const MOBILE_CARD_ASPECT_RATIO = "408 / 246";
+const MOBILE_CARD_RADIUS = 12;
 
 // Desktop media is cover-cropped into the shared CARD_ASPECT_RATIO box, or
 // `mediaAspectRatio`, which overrides the shared crop for one card.
-function CasestudyCard({ video, cover, title, tag, description, isMobile, showFigmaLogo, brandIcon, mediaAspectRatio, onSelect, hoverTag }: { video?: string; cover?: string; title: string; tag?: string; description?: string; isMobile?: boolean; showFigmaLogo?: boolean; brandIcon?: BrandIcon; mediaAspectRatio?: string; onSelect?: () => void; hoverTag?: string }) {
-  if (isMobile) {
-    return (
-      <MobileCasestudyCard
-        video={video}
-        cover={cover}
-        title={title}
-        description={description}
-        showFigmaLogo={showFigmaLogo}
-        brandIcon={brandIcon}
-        mediaAspectRatio={mediaAspectRatio}
-        onSelect={onSelect}
-      />
-    );
-  }
+function CasestudyCard({ video, cover, title, tag, description, isMobile, mediaAspectRatio, onSelect, hoverTag }: { video?: string; cover?: string; title: string; tag?: string; description?: string; isMobile?: boolean; mediaAspectRatio?: string; onSelect?: () => void; hoverTag?: string }) {
   const mediaStyle: CSSProperties = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", display: "block" };
   const card = (
     <div
@@ -220,7 +104,16 @@ function CasestudyCard({ video, cover, title, tag, description, isMobile, showFi
         fontSize: "var(--typography-body-default-font-size)",
       }}
     >
-      <div style={{ position: "relative", width: "100%", aspectRatio: mediaAspectRatio ?? CARD_ASPECT_RATIO, borderRadius: CARD_MEDIA_RADIUS, overflow: "hidden", backgroundColor: "#35353b" }}>
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          aspectRatio: isMobile ? MOBILE_CARD_ASPECT_RATIO : mediaAspectRatio ?? CARD_ASPECT_RATIO,
+          borderRadius: isMobile ? MOBILE_CARD_RADIUS : CARD_MEDIA_RADIUS,
+          overflow: "hidden",
+          backgroundColor: "#35353b",
+        }}
+      >
         {video ? (
           <video src={video} autoPlay loop muted playsInline style={mediaStyle} />
         ) : (
@@ -244,7 +137,7 @@ function CasestudyCard({ video, cover, title, tag, description, isMobile, showFi
   // Clickable cards get the "open" cursor tag; unclickable ones can still
   // show a tag (e.g. "coming soon") via hoverTag; placeholders stay plain.
   const label = hoverTag ?? (onSelect ? "open" : undefined);
-  return label ? <CursorTag label={label} style={{ display: "block" }}>{card}</CursorTag> : card;
+  return label && !isMobile ? <CursorTag label={label} style={{ display: "block" }}>{card}</CursorTag> : card;
 }
 
 // One theoretical desktop grid shared by the masthead and the case-study
@@ -254,15 +147,12 @@ const GRID_COLUMNS = 12;
 const GRID_GUTTER = 16;
 const GRID_SIDE_PAD = 24;
 const gridTemplate = `repeat(${GRID_COLUMNS}, 1fr)`;
-// Mobile's single column keeps its own tighter gap between cards.
-const MOBILE_CARD_GAP = 16;
+// Mobile's single column: cards gap/images apart (Figma Casestudy Scroll).
+const MOBILE_CARD_GAP = "var(--gap-images)";
 
 // Default box every case-study card's media is cover-cropped into, on
 // desktop and mobile alike, unless a card sets its own mediaAspectRatio.
 const CARD_ASPECT_RATIO = "3 / 4";
-
-// Mobile masthead's expand/collapse ease.
-const CARD_REVEAL_EASE: [number, number, number, number] = [0.65, 0, 0.35, 1];
 
 // FigBuild's media box on desktop (width:height).
 const FIGBUILD_ASPECT_RATIO = "544 / 390";
@@ -378,7 +268,12 @@ const MASTHEAD_FADE_EASE: [number, number, number, number] = [0.33, 0, 0.2, 1];
 // placeholder fill until a screenshot goes in.
 const linkPreview = <LinkPreview />;
 
-function Masthead({ show }: { show: boolean }) {
+// Mobile (Figma Home Scroll "Mast", 6471:2396) is the same masthead: the bio
+// narrows to MOBILE_MASTHEAD_BIO_WIDTH and the two lists stack,
+// MASTHEAD_COLUMN_GAP apart, instead of sitting side by side.
+const MOBILE_MASTHEAD_BIO_WIDTH = 307;
+
+function Masthead({ show, isMobile = false }: { show: boolean; isMobile?: boolean }) {
   const [emailCopied, setEmailCopied] = useState(false);
   const copyEmail = (e: ReactMouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -397,9 +292,9 @@ function Masthead({ show }: { show: boolean }) {
   return (
     // The stack's LAYOUT_GAP sits below this block; the margin tops it up so
     // the details row clears the first case study by MASTHEAD_SPACE.
-    <div style={{ ...mastheadTextStyle, display: "flex", flexDirection: "column", gap: MASTHEAD_NAME_TO_DETAILS_GAP, marginBottom: MASTHEAD_SPACE - LAYOUT_GAP }}>
-      <motion.div {...mastheadRise} style={{ width: MASTHEAD_BIO_WIDTH, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: MASTHEAD_RIBBON_TO_NAME_GAP }}>
-        <img src={abbyRibbon} alt="" width={MASTHEAD_RIBBON_SIZE} height={MASTHEAD_RIBBON_SIZE} style={{ display: "block" }} />
+    <div style={{ ...mastheadTextStyle, display: "flex", flexDirection: "column", gap: MASTHEAD_NAME_TO_DETAILS_GAP, marginBottom: isMobile ? 0 : MASTHEAD_SPACE - LAYOUT_GAP }}>
+      <motion.div {...mastheadRise} style={{ width: isMobile ? undefined : MASTHEAD_BIO_WIDTH, maxWidth: isMobile ? MOBILE_MASTHEAD_BIO_WIDTH : undefined, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: MASTHEAD_RIBBON_TO_NAME_GAP }}>
+        <Icon name="marks.abby-ribbon" width={MASTHEAD_RIBBON_SIZE} />
         <div style={{ display: "flex", flexDirection: "column", gap: MASTHEAD_NAME_GAP }}>
           <p style={{ margin: 0, fontWeight: 500, lineHeight: 1.75 }}>Abby Hart</p>
           {/* text-wrap: pretty evens out the last line where supported; the
@@ -413,7 +308,7 @@ function Masthead({ show }: { show: boolean }) {
           </p> */}
         </div>
       </motion.div>
-      <motion.div {...mastheadRise} style={{ display: "flex", gap: MASTHEAD_COLUMN_GAP }}>
+      <motion.div {...mastheadRise} style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: MASTHEAD_COLUMN_GAP }}>
         <MastheadList label="This year" width={MASTHEAD_THIS_YEAR_WIDTH}>
           {MASTHEAD_THIS_YEAR.map(({ role, company, href }) => (
             <p key={role} style={{ margin: 0 }}>
@@ -498,126 +393,28 @@ function WelcomeCard() {
   );
 }
 
-// Mobile masthead (Figma: Home Scroll, 5894:3346 collapsed / 5894:3443
-// expanded). Plain text, no reveal. Earlier rows open in place with a height
-// tween so the cards below slide down to make room; every row's year stays
-// hidden (faded out) until then.
-const MOBILE_MASTHEAD_TOP = 48;
-const MOBILE_MASTHEAD_BOTTOM = 40;
-const MOBILE_LINE_HEIGHT = "24px";
-const MOBILE_EXPERIENCE_ROW_GAP = 8;
-const MOBILE_EXPERIENCE_GAP = 16; // Figma 24
-const MOBILE_INTRO_GAP = 50; // Figma 54
-const MOBILE_EXPAND_TRANSITION = { duration: 0.3, ease: CARD_REVEAL_EASE };
-const MOBILE_COLLAPSE_TRANSITION = { duration: 0.5, ease: CARD_REVEAL_EASE };
-const MOBILE_YEAR_FADE = "opacity 0.3s ease";
+// Mobile top of Home (Figma Home Scroll, 6471:2336): the "Header Area" row
+// — mobile's in-flow version of desktop's corner marks — then the shared
+// Masthead, then the first card, each MOBILE_BLOCK_GAP apart.
+const MOBILE_SIDE_PAD = 16;
+const MOBILE_HEADER_TOP = 16;
+const MOBILE_BLOCK_GAP = 52;
 
-const MOBILE_THIS_YEAR = [
-  { role: "Communities", company: "Figma Campus", year: "2026" },
-  { role: "Games", company: "Magic Studios", year: "2026" },
-];
-const MOBILE_EARLIER = [
-  { role: "Visuals", company: "RIT COS", year: "2023 - 2026" },
-  { role: "Product & Systems", company: "Capitol", year: "2024" },
-  { role: "Brands", company: "KaleidoscopeME", year: "2022" },
-];
-
-const mobileLabelStyle: CSSProperties = { margin: 0, fontSize: "var(--typography-body-default-font-size)", lineHeight: MOBILE_LINE_HEIGHT, color: "var(--color-text-tertiary)", whiteSpace: "nowrap" };
-const mobileRowListStyle: CSSProperties = { display: "flex", flexDirection: "column", gap: MOBILE_EXPERIENCE_ROW_GAP };
-
-function MobileExperienceLine({ role, company, year, yearShown }: { role: string; company: string; year: string; yearShown: boolean }) {
-  return (
-    <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", width: "100%", whiteSpace: "nowrap" }}>
-      <p style={{ margin: 0, fontSize: "var(--typography-body-default-font-size)", lineHeight: MOBILE_LINE_HEIGHT }}>
-        <span style={{ color: "var(--color-text-primary)" }}>{role}</span>
-        <span style={{ color: "var(--color-text-light)", margin: "0 4px" }}>/</span>
-        <span style={{ color: "var(--color-text-secondary)" }}>{company}</span>
-      </p>
-      <p style={{ margin: 0, fontSize: "var(--typography-label-nav-font-size)", lineHeight: 1, letterSpacing: "0.009em", color: "var(--color-text-tertiary)", opacity: yearShown ? 1 : 0, transition: MOBILE_YEAR_FADE }}>
-        {year}
-      </p>
-    </div>
-  );
-}
-
-function MobileMasthead() {
-  const [expanded, setExpanded] = useState(false);
-
+function MobileMasthead({ show }: { show: boolean }) {
   return (
     <div
       style={{
-        paddingTop: MOBILE_MASTHEAD_TOP,
-        paddingBottom: MOBILE_MASTHEAD_BOTTOM,
-        paddingLeft: GRID_SIDE_PAD,
-        paddingRight: GRID_SIDE_PAD,
+        paddingTop: MOBILE_HEADER_TOP,
+        paddingBottom: MOBILE_BLOCK_GAP,
+        paddingLeft: MOBILE_SIDE_PAD,
+        paddingRight: MOBILE_SIDE_PAD,
         display: "flex",
         flexDirection: "column",
-        gap: MOBILE_INTRO_GAP,
-        fontFamily: "var(--text-font\\/default)",
-        color: "var(--color-text-primary)",
+        gap: MOBILE_BLOCK_GAP,
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: 18, maxWidth: 268 }}>
-        <p style={{ margin: 0, fontSize: "var(--typography-body-default-font-size)", fontWeight: 500, lineHeight: 1.75 }}>Abby Hart</p>
-        <div style={{ fontSize: "var(--typography-body-default-font-size)", lineHeight: 1.7 }}>
-          <p style={{ margin: 0 }}>Designer / Creative Tech</p>
-          <p style={{ margin: 0 }}>I design and build digital products</p>
-          <p style={{ margin: 0 }}>Prototypes, research, motion</p>
-        </div>
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: MOBILE_EXPERIENCE_GAP }}>
-        <p style={mobileLabelStyle}>{expanded ? "Experience" : "This year"}</p>
-
-        <div>
-          <div style={mobileRowListStyle}>
-            {MOBILE_THIS_YEAR.map(line => (
-              <MobileExperienceLine key={line.role} {...line} yearShown={expanded} />
-            ))}
-          </div>
-          <motion.div
-            initial={false}
-            animate={{ height: expanded ? "auto" : 0 }}
-            transition={expanded ? MOBILE_EXPAND_TRANSITION : MOBILE_COLLAPSE_TRANSITION}
-            style={{ overflow: "hidden" }}
-          >
-            <div style={{ ...mobileRowListStyle, paddingTop: MOBILE_EXPERIENCE_ROW_GAP }}>
-              {MOBILE_EARLIER.map(line => (
-                <MobileExperienceLine key={line.role} {...line} yearShown={expanded} />
-              ))}
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Figma's toggle glyph points down while collapsed and up once
-            expanded, tinted tertiary to match its label — the wrapper does the
-            rotation since ToggleIconButton's own Active state only turns a
-            quarter and adds a fill. */}
-        <style>{`
-          .mobile-exp-toggle .mobile-exp-toggle-btn.mobile-exp-toggle-btn { background: transparent; }
-          .mobile-exp-toggle .mobile-exp-toggle-btn.mobile-exp-toggle-btn svg { color: var(--color-text-tertiary); }
-        `}</style>
-        <div
-          className="mobile-exp-toggle"
-          onClick={() => setExpanded(v => !v)}
-          style={{ display: "flex", alignItems: "center", gap: 4, cursor: "pointer", alignSelf: "flex-start" }}
-        >
-          <motion.span
-            initial={false}
-            animate={{ rotate: expanded ? -90 : 90 }}
-            transition={MOBILE_EXPAND_TRANSITION}
-            style={{ display: "flex" }}
-          >
-            {/* No onClick — the row above handles it via bubbling. */}
-            <ToggleIconButton
-              className="mobile-exp-toggle-btn"
-              aria-expanded={expanded}
-              aria-label={expanded ? "Hide earlier experience" : "Show earlier experience"}
-            />
-          </motion.span>
-          <p style={mobileLabelStyle}>{expanded ? "Hide" : "Earlier"}</p>
-        </div>
-      </div>
+      <MobileCornerMarks />
+      <Masthead show={show} isMobile />
     </div>
   );
 }
@@ -630,9 +427,6 @@ export default function Home() {
   // Desktop intro beats for the cards (see INTRO_BEATS).
   const [leftCardStart, setLeftCardStart] = useState(false);
   const [restCardsShow, setRestCardsShow] = useState(false);
-  // Casestudies pill waits for FigBuild's fade-in to finish —
-  // introReady fires as it begins, CARD_REVEAL_DURATION before it lands.
-  const [introCardSettled, setIntroCardSettled] = useState(false);
   // 1-based index of the case-study card in view, for MobileCasestudyNav's
   // "N of M" counter.
   const [activeCasestudy, setActiveCasestudy] = useState(1);
@@ -661,17 +455,13 @@ export default function Home() {
 
   useEffect(() => {
     if (!introReady) return;
-    const t = setTimeout(() => setIntroCardSettled(true), CARD_REVEAL_DURATION * 1000);
     // MobileMainNav's pill + social buttons start rising in just before
     // FigBuild's unfold lands and finish shortly after it.
     const navTimer = setTimeout(
       () => document.dispatchEvent(new CustomEvent("home:mobile-nav:reveal")),
       (CARD_REVEAL_DURATION - MOBILE_NAV_REVEAL_LEAD) * 1000
     );
-    return () => {
-      clearTimeout(t);
-      clearTimeout(navTimer);
-    };
+    return () => clearTimeout(navTimer);
   }, [introReady]);
 
   // A card counts as "in view" once its top edge passes the middle of the
@@ -761,11 +551,10 @@ export default function Home() {
         <CasestudyCard
           video={CARD_DATA[2].video}
           cover={CARD_DATA[2].cover}
-          title={isMobile ? CARD_DATA[2].title : "FigBuild Badges"}
-          tag={isMobile ? undefined : "Shipped 2026"}
-          description={isMobile ? CARD_DATA[2].description : "Creating a space for student connection"}
+          title="FigBuild Badges"
+          tag="Shipped 2026"
+          description="Creating a space for student connection"
           isMobile={isMobile}
-          showFigmaLogo
           mediaAspectRatio={isMobile ? undefined : FIGBUILD_ASPECT_RATIO}
           onSelect={() => navigate(CARD_DATA[2].path)}
         />
@@ -781,12 +570,11 @@ export default function Home() {
         tag="Handed Off 2024"
         description={CARD_DATA[0].description}
         isMobile={isMobile}
-        showFigmaLogo
-        brandIcon={{ viewBox: icons.brands.gentlemonster.viewBox, d: icons.brands.gentlemonster.paths[0].d, background: "var(--color-surface-primary)" }}
         // Desktop: a 16:9 (width:height) box — 1080:1920 height:width.
         mediaAspectRatio={isMobile ? "4 / 3" : "16 / 9"}
-        // Not open yet: no navigation, "coming soon" tag on hover.
-        hoverTag="coming soon"
+        {...(CASESTUDIES_OPEN
+          ? { onSelect: () => navigate(CARD_DATA[0].path) }
+          : { hoverTag: "coming soon" })}
       />
     </motion.div>
   );
@@ -799,8 +587,6 @@ export default function Home() {
         tag="Hackathon Winner 2026"
         description={CARD_DATA[3].description}
         isMobile={isMobile}
-        showFigmaLogo
-        brandIcon={{ viewBox: icons.brands.aixels.viewBox, d: icons.brands.aixels.paths[0].d, background: "#2F0023", fill: "#FF00D0" }}
         mediaAspectRatio="1 / 1"
         onSelect={() => navigate(CARD_DATA[3].path)}
       />
@@ -814,10 +600,9 @@ export default function Home() {
         title={CARD_DATA[4].title}
         description={CARD_DATA[4].description}
         isMobile={isMobile}
-        showFigmaLogo
-        brandIcon={{ viewBox: icons.brands.texid.viewBox, d: icons.brands.texid.paths[0].d, background: "var(--color-surface-primary)" }}
-        // Not open yet: no navigation, "coming soon" tag on hover.
-        hoverTag="coming soon"
+        {...(CASESTUDIES_OPEN
+          ? { onSelect: () => navigate(CARD_DATA[4].path) }
+          : { hoverTag: "coming soon" })}
       />
     </motion.div>
   );
@@ -829,8 +614,6 @@ export default function Home() {
         tag="Magic Spells Studios"
         description={CARD_DATA[1].description}
         isMobile={isMobile}
-        showFigmaLogo
-        brandIcon={{ background: "var(--color-surface-primary)", letter: "K" }}
         mediaAspectRatio="3 / 2"
       />
     </motion.div>
@@ -841,20 +624,20 @@ export default function Home() {
   return (
     <div className="relative min-h-screen">
 
-      <MobileCasestudyNav show={introCardSettled} current={activeCasestudy} total={CARD_DATA.filter((c) => !c.hidden).length} />
+      <MobileCasestudyNav show current={activeCasestudy} total={CARD_DATA.filter((c) => !c.hidden).length} />
 
       <div style={{ position: "relative", zIndex: 1 }}>
 
       {isMobile ? (
         <>
-          <MobileMasthead />
+          <MobileMasthead show={introStart} />
           <div
             style={{
               display: "flex",
               flexDirection: "column",
               gap: MOBILE_CARD_GAP,
-              paddingLeft: GRID_SIDE_PAD,
-              paddingRight: GRID_SIDE_PAD,
+              paddingLeft: MOBILE_SIDE_PAD,
+              paddingRight: MOBILE_SIDE_PAD,
               marginBottom: 100,
             }}
           >
@@ -863,10 +646,6 @@ export default function Home() {
             {aixelsCard}
             {texasCard}
             {!CARD_DATA[1].hidden && kandiCard}
-            {/* Intentionally blank -- nothing left to mark yet. */}
-            <motion.div {...cardFade}>
-              <CasestudyCard title="Title" isMobile />
-            </motion.div>
           </div>
         </>
       ) : (

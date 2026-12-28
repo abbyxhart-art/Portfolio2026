@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 import { useNavEntrance } from "../hooks/useNavEntrance";
 import { useCasestudyScrollMargin } from "../hooks/useCasestudyScrollMargin";
-import { MASTHEAD_TOP } from "../navPosition";
-import { motion } from "@/lib/motion";
+import { MASTHEAD_TOP } from "../lib/navPosition";
+import { motion } from "@/app/lib/motion";
 import UpNext from "../components/casestudy/UpNext";
 import SectionNavigation from "../components/casestudy/SectionNavigation";
 import CasestudyIntro from "../components/casestudy/CasestudyIntro";

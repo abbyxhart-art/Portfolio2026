@@ -31,8 +31,8 @@ interface Track {
 const ICON_PX = 16;
 const ICON_STROKE_PX = 1.5;
 const strokeFor = (viewBox: string) => (ICON_STROKE_PX * Number(viewBox.split(" ")[2])) / ICON_PX;
-// Same color as the Elsewhere search bar's ↵ icon (corner-down-left.svg).
-export const ICON_COLOR = "#C6C4C2";
+// media/icon -> surface/primary (shared with YouTubePlayer).
+export const ICON_COLOR = "var(--color-media-icon)";
 const pillFill = (hovered: boolean) => (hovered ? "var(--color-button-primary-hover)" : "var(--color-button-primary-default)");
 
 // Body/Default, for the song and artist lines.

@@ -1,13 +1,13 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { useNavEntrance } from "../hooks/useNavEntrance";
 import { useCasestudyScrollMargin } from "../hooks/useCasestudyScrollMargin";
-import { MASTHEAD_TOP } from "../navPosition";
-import { motion } from "@/lib/motion";
+import { MASTHEAD_TOP } from "../lib/navPosition";
+import { motion } from "@/app/lib/motion";
 import UpNext from "../components/casestudy/UpNext";
 import SectionNavigation from "../components/casestudy/SectionNavigation";
 import CasestudyIntro from "../components/casestudy/CasestudyIntro";
 import SectionDivider from "../components/casestudy/SectionDivider";
-import VideoControls from "../components/VideoControls";
+import VideoControls from "../components/interactions/VideoControls";
 import icons from "../../assets/icons/icons.json";
 import imgApproval from "../../assets/project/figbuild/approval.png";
 import imgFigmaFam from "../../assets/project/figbuild/figmafam.png";

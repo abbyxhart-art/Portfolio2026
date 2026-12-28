@@ -1,12 +1,15 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { useNavigate } from "react-router";
-import { motion, AnimatePresence, useDragControls } from "@/lib/motion";
+import { createPortal } from "react-dom";
+import { motion, AnimatePresence, useDragControls, useMotionValue, useIsPresent } from "@/app/lib/motion";
 import { useLenis } from "../../context/LenisContext";
+import { lockPageScroll } from "../../lib/scrollLock";
+import { setCasestudyPopupOpen } from "../../state/casestudyPopupState";
 import { CASE_STUDIES } from "../../data/casestudies";
 import icons from "../../../assets/icons/icons.json";
-import { STICKY_WIDGET_BOTTOM, MOBILE_PAGE_MARGIN } from "./mobileNavLayout";
+import { CASESTUDY_MEDIA } from "../../data/casestudyMedia";
+import { MAIN_NAV_ROW_BOTTOM, MOBILE_PAGE_MARGIN } from "./mobileNavLayout";
 
-const VISITED_KEY = "visited_casestudies";
 
 // ── Spawn / entrance ──────────────────────────────────────────────────────
 // A small FAB assembles into the closed pill as a one-shot mount entrance.
@@ -26,18 +29,70 @@ const TOGGLE_EASE: [number, number, number, number] = [0.457, 0, 0.58, 1];
 const TOGGLE_TRANSITION = { duration: 0.3, ease: TOGGLE_EASE };
 
 const CLOSED_HEIGHT = 44; // Figma: 20px label line + 12px vertical padding each side
-const OPEN_HEIGHT = 311;
+const CLOSED_LEFT_OFFSET = 8; // Figma: left = 50% + 8px
+// On narrow phones 50% + 8px would run under the main nav pill (it hugs its
+// labels, ~208px), so the pill never starts closer than this to its right
+// edge — Figma's own gap between the two at 440px wide.
+const NAV_ROW_MIN_GAP = 4;
+// Chevron sits in its own 32px round button (8px padding round the 16px
+// icon), CHEVRON_INSET in from the pill's right edge; pressing the pill
+// fills it surface/2 (Figma 6477:3917).
+const CHEVRON_INSET = 6;
+const CHEVRON_PRESSED_FILL = "var(--color-surface-layer2)";
+// Open popup (Figma Casetsudy Nav Popup, 6477:4125): floats MOBILE_PAGE_MARGIN
+// from the sides with its bottom level with the nav row, 24px corners,
+// surface/1. 64px header (drag handle + label) above the rows, 24px below.
+const OPEN_TOP_PAD = 64;
+const OPEN_BOTTOM_PAD = 24;
+const OPEN_RADIUS = 24;
+// The open popup's bottom sits this far above the screen's bottom edge —
+// higher than the nav row (MAIN_NAV_ROW_BOTTOM, 8px): a wide fixed element
+// hugging the bottom edge makes iOS Safari paint a solid strip behind its
+// toolbar.
+const OPEN_BOTTOM = 24;
+// Each row: 4px above and below its thumbnail. Thumbnails keep their
+// case study's own frame ratio — landscape 75×50, portrait 33×50, square
+// 42×42 — centred in a THUMB_COLUMN-wide column 24px in; titles start
+// 24px after that column.
+const ROW_PAD = 4;
+const THUMB_COLUMN = 75;
+const ROW_SIDE_PAD = 24;
+const THUMB_TO_TITLE_GAP = 24;
+const THUMB_RADIUS = 4;
+const THUMB_SIZE = {
+  landscape: { width: 75, height: 50 },
+  portrait: { width: 33, height: 50 },
+  square: { width: 42, height: 42 },
+} as const;
+// Figma's order, each with its frame shape. Thumbnails show the same
+// media as the Home cards (CASESTUDY_MEDIA): the video when there is one.
+const POPUP_ROWS: { path: string; shape: keyof typeof THUMB_SIZE }[] = [
+  { path: "/casestudy/gentle-monster", shape: "landscape" },
+  { path: "/casestudy/figma-rit", shape: "square" },
+  { path: "/casestudy/texas-mobile", shape: "portrait" },
+  { path: "/casestudy/aixels", shape: "square" },
+];
+const OPEN_HEIGHT =
+  OPEN_TOP_PAD + OPEN_BOTTOM_PAD + POPUP_ROWS.reduce((h, r) => h + THUMB_SIZE[r.shape].height + ROW_PAD * 2, 0);
+// Drag-to-close: a light rubber-band pull with a well-damped snap-back
+// (only a hint of bounce), and the popup never travels more than
+// MAX_DRAG_PUSH px down, so it stays clear of the screen's bottom edge
+// (touching it makes iOS Safari paint a solid strip behind its toolbar).
+// The close still triggers on the finger's travel/velocity (onDragEnd).
+const DRAG_ELASTIC = 0.15;
+const MAX_DRAG_PUSH = OPEN_BOTTOM - 4;
+const DRAG_SNAP = { bounceStiffness: 500, bounceDamping: 40 };
+// Leaving Home: the pill fades out while rising EXIT_RISE px, inside the
+// page crossfade's window (routes.tsx PAGE_FADE_DURATION, 0.45s), as the
+// main nav morphs into its "[Home pill] / title" state.
+const EXIT_RISE = 24;
+const EXIT_TRANSITION = { duration: 0.3, ease: [0.5, 0, 0.5, 1] as const };
+// How long a tapped row shows as selected before the page changes.
+const SELECT_HOLD_MS = 150;
+// The popup blurs only what's directly behind it.
+const POPUP_BLUR = "blur(8px)";
 
-// Dark chrome, always — matches MobileMainNav's own drink/social chrome, not
-// the light/dark theme tokens. rgb(22,22,23) is --color-surface-primary's
-// dark value, reused literally rather than via var() for the same reason.
-const SURFACE_PRIMARY_RGB = "22,22,23";
 
-// Figma (Home Nav - Static): the closed pill is a flat Button/Default/Fill
-// with no outline — --color-button-primary-default's dark value, literal for
-// the same reason. The open sheet keeps its top-edge border.
-const BORDER_OPEN = "rgba(174,171,185,0.15)";
-const BORDER_CLOSED = "rgba(174,171,185,0)";
 
 // Home page only — see MobileMainNav for the persistent Home/About/Lab chrome
 // that renders on every mobile page.
@@ -47,28 +102,60 @@ export default function MobileCasestudyNav({ show, current, total }: { show: boo
   const navigate = useNavigate();
   const lenis = useLenis();
   const [isOpen, setIsOpen] = useState(false);
+  const [chevronPressed, setChevronPressed] = useState(false);
   const [spawnFinished, setEntranceDone] = useState(false);
   // With the spawn switched off, the pill is treated as already assembled.
   const entranceDone = spawnFinished || !SPAWN_ANIMATION_ENABLED;
-  const [visited, setVisited] = useState<string[]>([]);
-  const [fullWidth, setFullWidth] = useState(0);
+  // Row tapped in the open popup — shown in its selected style
+  // (Figma "Casestudy Nav / Selected") for a beat before navigating.
+  const [selectedPath, setSelectedPath] = useState<string | null>(null);
+  // Keeps the sheet above MobileMainNav (z-75) from opening until its close
+  // animation has finished, since the open popup covers the nav row.
+  const [raised, setRaised] = useState(false);  const [fullWidth, setFullWidth] = useState(() => (typeof window !== "undefined" ? window.innerWidth : 0));
+  // Main nav pill's right edge (MobileMainNav, [data-mobile-main-nav]).
+  const [navRight, setNavRight] = useState(0);
   const sheetRef = useRef<HTMLDivElement>(null);
   const isOpenRef = useRef(false);
   const blockNextClickRef = useRef(false);
   const dragControls = useDragControls();
+  // False once Home is leaving (the route's AnimatePresence keeps the page
+  // mounted through its fade) — drives the pill's rise-and-fade exit.
+  const isPresent = useIsPresent();
+  // The sheet's drag offset, clamped so it never reaches the bottom edge.
+  const dragY = useMotionValue(0);
+  useEffect(
+    () => dragY.on("change", (v) => { if (v > MAX_DRAG_PUSH) dragY.set(MAX_DRAG_PUSH); }),
+    [dragY]
+  );
 
-  // Closed pill sits MOBILE_PAGE_MARGIN from each edge; the open panel goes edge-to-edge instead.
-  const closedWidth = fullWidth - MOBILE_PAGE_MARGIN * 2;
-  const CLOSED_STATE = { bottom: STICKY_WIDGET_BOTTOM, height: CLOSED_HEIGHT, width: closedWidth, borderRadius: 24 };
-  const OPEN_STATE = { bottom: 0, height: OPEN_HEIGHT, width: fullWidth, borderRadius: "12px 12px 0px 0px" };
+  // Closed pill (Figma Home Nav - Static V1, 6475:2533) shares the main
+  // nav's row: it starts CLOSED_LEFT_OFFSET past the screen's centre and
+  // runs to MOBILE_PAGE_MARGIN from the right edge. The open popup spans
+  // both margins instead, so left and width animate together.
+  const closedLeft = Math.max(fullWidth / 2 + CLOSED_LEFT_OFFSET, navRight + NAV_ROW_MIN_GAP);
+  const closedWidth = fullWidth - closedLeft - MOBILE_PAGE_MARGIN;
+  const CLOSED_STATE = { bottom: MAIN_NAV_ROW_BOTTOM, left: closedLeft, height: CLOSED_HEIGHT, width: closedWidth, borderRadius: 24 };
+  const OPEN_STATE = { bottom: OPEN_BOTTOM, left: MOBILE_PAGE_MARGIN, height: OPEN_HEIGHT, width: fullWidth - MOBILE_PAGE_MARGIN * 2, borderRadius: OPEN_RADIUS };
 
   useEffect(() => { isOpenRef.current = isOpen; }, [isOpen]);
+  useEffect(() => () => setCasestudyPopupOpen(false), []);
 
-  useEffect(() => {
-    const update = () => setFullWidth(window.innerWidth);
+  // Layout effect, so the pill's first paint already has its final spot.
+  useLayoutEffect(() => {
+    const nav = document.querySelector<HTMLElement>("[data-mobile-main-nav]");
+    const update = () => {
+      setFullWidth(window.innerWidth);
+      // offsetLeft/offsetWidth ignore the nav's reveal transform.
+      if (nav) setNavRight(nav.offsetLeft + nav.offsetWidth);
+    };
     update();
+    const ro = nav ? new ResizeObserver(update) : null;
+    if (nav) ro!.observe(nav);
     window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
   useEffect(() => {
@@ -82,27 +169,21 @@ export default function MobileCasestudyNav({ show, current, total }: { show: boo
   }, [show]);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(VISITED_KEY);
-      if (stored) setVisited(JSON.parse(stored));
-    } catch {}
+    setCasestudyPopupOpen(isOpen);
+    if (isOpen) {
+      setRaised(true);
+      setSelectedPath(null);
+    }
   }, [isOpen]);
 
   // Locks background scroll while open — otherwise a drag-down gesture is
   // ambiguous with a page-scroll gesture, and Lenis's own smooth scroll wins,
   // swallowing the drag before Framer's handler sees it.
+  // Mobile-only component, so the touch lock (no overflow toggling — see
+  // scrollLock.ts) applies.
   useEffect(() => {
     if (!isOpen) return;
-    const previousHtmlOverflow = document.documentElement.style.overflow;
-    const previousBodyOverflow = document.body.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-    lenis?.stop();
-    return () => {
-      document.documentElement.style.overflow = previousHtmlOverflow;
-      document.body.style.overflow = previousBodyOverflow;
-      lenis?.start();
-    };
+    return lockPageScroll({ lenis, isMobile: true });
   }, [isOpen, lenis]);
 
   // Tap-outside-to-close: capture phase so a tap on a link/card underneath
@@ -139,98 +220,91 @@ export default function MobileCasestudyNav({ show, current, total }: { show: boo
     };
   }, []);
 
-  const unvisited = CASE_STUDIES.filter(cs => !visited.includes(cs.path));
-  const alreadyVisited = CASE_STUDIES.filter(cs => visited.includes(cs.path));
+  const selectRow = (path: string) => {
+    setSelectedPath(path);
+    setTimeout(() => {
+      navigate(path);
+      setIsOpen(false);
+    }, SELECT_HOLD_MS);
+  };
 
-  const labelTextStyle: React.CSSProperties = { fontFamily: "var(--text-font\\/default)", fontSize: "var(--typography-label-nav-font-size)", letterSpacing: "0.009em", color: "#908e99", lineHeight: 1, margin: "0 0 16px", textAlign: "center" };
-  const linkTextStyle: React.CSSProperties = { fontFamily: "var(--text-font\\/default)", fontSize: "var(--typography-body-default-font-size)", color: "#faf9ff", lineHeight: 1, margin: 0, whiteSpace: "nowrap", cursor: "pointer", textAlign: "center" };
 
-  return (
+  // Portaled to <body>, out of the page's fade wrapper — otherwise the
+  // page crossfade would hide the pill before its own rise-and-fade exit
+  // could be seen.
+  return createPortal(
     <AnimatePresence>
       {show && fullWidth > 0 && [
-        // Dims the page to 40% while open. Visual only — the capture-phase
-        // outside-tap handler above already closes the widget. Each of these
-        // two is its own direct AnimatePresence child (not nested in a
-        // shared wrapper) — a shared opacity-animated ancestor would create
-        // its own stacking context mid-fade and trap these fixed, z-indexed
-        // elements inside it, stacking by DOM order instead of z-index,
-        // which made this widget paint underneath the casestudy cards above it.
-        <motion.div
-          key="dim"
-          className="md:hidden fixed inset-0 z-[69]"
-          style={{ background: "#000", pointerEvents: "none" }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: isOpen ? 0.6 : 0 }}
-          exit={{ opacity: 0 }}
-          transition={TOGGLE_TRANSITION}
-        />,
-
+        // No full-screen layer behind the open popup: only the popup
+        // itself blurs what's under it (its own backdrop-filter). A
+        // fixed inset-0 layer touching the viewport's bottom edge also
+        // made iOS Safari paint a solid strip behind its toolbar.
         <motion.div
           key="sheet"
           ref={sheetRef}
           className="md:hidden fixed"
-          onPointerDown={(e) => { if (isOpen) dragControls.start(e); }}
+          onPointerDown={(e) => { if (isOpen) dragControls.start(e); else setChevronPressed(true); }}
+          onPointerUp={() => setChevronPressed(false)}
+          onPointerCancel={() => setChevronPressed(false)}
+          onPointerLeave={() => setChevronPressed(false)}
           onClick={() => { if (!isOpen && entranceDone) setIsOpen(true); }}
           drag={isOpen ? "y" : false}
           dragListener={false}
           dragControls={dragControls}
           dragConstraints={{ top: 0, bottom: 0 }}
-          dragElastic={{ top: 0, bottom: 0.6 }}
+          dragElastic={{ top: 0, bottom: DRAG_ELASTIC }}
+          dragTransition={DRAG_SNAP}
           dragSnapToOrigin
           onDragEnd={(_e, info) => {
             if (info.offset.y > 80 || info.velocity.y > 500) setIsOpen(false);
           }}
           // Starts anchored at its resting bottom position — only size/color
           // animate in, so the spawn grows in place low on the screen.
-          initial={SPAWN_ANIMATION_ENABLED ? { width: 38, height: 38, bottom: STICKY_WIDGET_BOTTOM, background: "rgba(46,45,50,0)", borderColor: "rgba(174,171,185,0)" } : false}
+          initial={SPAWN_ANIMATION_ENABLED ? { width: 38, height: 38, bottom: MAIN_NAV_ROW_BOTTOM, left: closedLeft, background: "rgba(46,45,50,0)", borderColor: "rgba(174,171,185,0)" } : false}
           // Exit collapses back to the same tiny FAB the spawn grew from —
           // the reverse of the entrance — rather than a plain fade.
           exit={SPAWN_ANIMATION_ENABLED ? { width: 38, height: 38, borderRadius: 24, background: "rgba(46,45,50,0)", borderColor: "rgba(174,171,185,0)", opacity: 0 } : undefined}
           animate={
-            !entranceDone
+            !isPresent
+              ? { ...CLOSED_STATE, bottom: MAIN_NAV_ROW_BOTTOM + EXIT_RISE, opacity: 0, background: "var(--color-navigation-row)" }
+              : !entranceDone
               ? {
                   width: [38, closedWidth],
                   height: [38, CLOSED_HEIGHT],
-                  bottom: STICKY_WIDGET_BOTTOM,
+                  bottom: MAIN_NAV_ROW_BOTTOM,
+                  left: closedLeft,
                   borderRadius: 24,
                   background: ["rgba(46,45,50,0)", "rgba(46,45,50,0.9)", "rgba(46,45,50,0.9)"],
-                  borderColor: BORDER_CLOSED,
                 }
               : {
                   ...(isOpen ? OPEN_STATE : CLOSED_STATE),
                   opacity: 1,
-                  background: "rgba(46,45,50,0.9)",
-                  borderColor: isOpen ? BORDER_OPEN : BORDER_CLOSED,
+                  // surface/1, the main nav's own row fill, open and closed.
+                  background: "var(--color-navigation-row)",
                 }
           }
           transition={
-            !entranceDone
+            !isPresent
+              ? EXIT_TRANSITION
+              : !entranceDone
               ? {
                   width: { duration: SPAWN_DURATION, ease: SPAWN_EASE },
                   height: { duration: SPAWN_DURATION, ease: SPAWN_EASE },
                   background: { duration: SPAWN_DURATION, times: [0, 0.11, 1], ease: [SPAWN_COLOR_EASE, "linear"] },
-                  borderColor: { duration: SPAWN_DURATION },
                 }
               : TOGGLE_TRANSITION
           }
+          onAnimationComplete={() => { if (!isOpenRef.current) setRaised(false); }}
           style={{
-            left: 0,
-            right: 0,
-            margin: "0 auto",
-            zIndex: 70,
+            y: dragY,
+            // Above the nav (z-75) while open, since it covers the nav row.
+            zIndex: isOpen || raised ? 80 : 70,
             overflow: "hidden",
             boxSizing: "border-box",
             touchAction: "none",
-            backdropFilter: "blur(5px)",
-            WebkitBackdropFilter: "blur(5px)",
+            backdropFilter: POPUP_BLUR,
+            WebkitBackdropFilter: POPUP_BLUR,
             cursor: isOpen ? "default" : "pointer",
-            borderStyle: "solid",
-            // Border only on top once expanded.
-            borderTopWidth: 0.75,
-            borderRightWidth: isOpen ? 0 : 0.75,
-            borderBottomWidth: isOpen ? 0 : 0.75,
-            borderLeftWidth: isOpen ? 0 : 0.75,
-            transition: "border-width 0.3s cubic-bezier(0.457,0,0.58,1)",
           }}
         >
           {/* Visible while open, and briefly during the spawn before it
@@ -251,11 +325,12 @@ export default function MobileCasestudyNav({ show, current, total }: { show: boo
             // `transform: translateX(-50%)` — this element also animates `y`
             // via Framer, which writes its own `transform` and would
             // silently overwrite a hand-set one instead of composing with it.
-            style={{ position: "absolute", top: 10, left: "50%", marginLeft: -20, width: 40, height: 3, borderRadius: 2, background: "rgba(144,142,153,0.4)", pointerEvents: "none" }}
+            style={{ position: "absolute", top: 12, left: "50%", marginLeft: -50, width: 100, height: 3, borderRadius: 2, background: "var(--color-surface-layer3)", pointerEvents: "none" }}
           />
 
-          {/* Closed trigger row — text/icon 16px from each edge. */}
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: CLOSED_HEIGHT, padding: "0 16px", boxSizing: "border-box", pointerEvents: isOpen ? "none" : "auto" }}>
+          {/* Closed trigger row — text 16px in from the left, the chevron
+              button CHEVRON_INSET from the right. */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", height: CLOSED_HEIGHT, padding: `0 ${CHEVRON_INSET}px 0 16px`, boxSizing: "border-box", pointerEvents: isOpen ? "none" : "auto" }}>
             <motion.span
               initial={SPAWN_ANIMATION_ENABLED ? { opacity: 0 } : false}
               animate={!entranceDone ? { opacity: [0, 0, 1, 1] } : { opacity: isOpen ? 0 : 1 }}
@@ -264,17 +339,22 @@ export default function MobileCasestudyNav({ show, current, total }: { show: boo
                   ? { duration: SPAWN_DURATION, times: [0, 0.2494, 0.3867, 1], ease: ["linear", SPAWN_COLOR_EASE, "linear"] }
                   : { duration: 0.15 }
               }
-              style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: "var(--text-font\\/default)", fontSize: "var(--typography-body-default-font-size)", fontWeight: 400, lineHeight: "20px", whiteSpace: "nowrap" }}
+              // Figma 6475:2534: Body/Default, 8px apart.
+              style={{ display: "flex", alignItems: "center", gap: 8, fontFamily: "var(--text-font\\/default)", fontSize: "var(--typography-body-default-font-size)", fontWeight: 400, lineHeight: "21px", whiteSpace: "nowrap" }}
             >
-              <span style={{ color: "#fff" }}>Casestudies</span>
+              <span style={{ color: "var(--color-text-between)" }}>Casestudies</span>
               <span style={{ color: "var(--color-text-tertiary)" }}>/</span>
               <span style={{ color: "var(--color-text-secondary)" }}>{current} of {total}</span>
             </motion.span>
-            <motion.svg
-              width="16"
-              height="16"
-              viewBox={icons.navigation.chevron.viewBox}
-              fill="none"
+            <motion.span
+              style={{
+                display: "flex",
+                alignItems: "center",
+                padding: 8,
+                borderRadius: 100,
+                background: chevronPressed || isOpen ? CHEVRON_PRESSED_FILL : "transparent",
+                transition: "background-color 0.15s ease",
+              }}
               initial={SPAWN_ANIMATION_ENABLED ? { opacity: 0 } : false}
               animate={!entranceDone ? { opacity: [0, 0, 1] } : { opacity: isOpen ? 0 : 1 }}
               transition={
@@ -283,8 +363,11 @@ export default function MobileCasestudyNav({ show, current, total }: { show: boo
                   : { duration: 0.15 }
               }
             >
-              <path d={icons.navigation.chevron.paths[0].d} stroke="#faf9ff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            </motion.svg>
+              {/* icons.json's 24px chevron, drawn at 16px — stroke scaled to Figma's 1.2px. */}
+              <svg width={16} height={16} viewBox={icons.navigation.chevron.viewBox} fill="none" style={{ display: "block" }}>
+                <path d={icons.navigation.chevron.paths[0].d} stroke="var(--color-text-secondary)" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </motion.span>
           </div>
 
           <AnimatePresence>
@@ -294,57 +377,60 @@ export default function MobileCasestudyNav({ show, current, total }: { show: boo
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.15, delay: 0.15 }}
-                style={{ position: "absolute", left: 0, right: 0, top: 16, bottom: 0, padding: "8px 16px 16px", boxSizing: "border-box", overflow: "auto" }}
+                style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, paddingTop: OPEN_TOP_PAD, paddingBottom: OPEN_BOTTOM_PAD, boxSizing: "border-box" }}
               >
-                <p style={{ textAlign: "center", fontFamily: "var(--text-font\\/default)", fontSize: "var(--typography-label-nav-font-size)", letterSpacing: "0.009em", color: "#908e99", lineHeight: 1, margin: "0 0 32px" }}>
+                {/* Figma 6477:4150: Inter Tight 10px, text/secondary, 30px down. */}
+                <p style={{ position: "absolute", top: 30, left: 0, right: 0, margin: 0, textAlign: "center", fontFamily: "'Inter Tight', sans-serif", fontSize: 10, lineHeight: 1, color: "var(--color-text-secondary)", whiteSpace: "nowrap" }}>
                   Casestudy Navigation
                 </p>
-                <div style={{ display: "flex", gap: 24, justifyContent: "center" }}>
-                  {alreadyVisited.length > 0 && (
-                    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                      <p style={labelTextStyle}>Already Visited</p>
-                      <div style={{ display: "flex", flexDirection: "column", gap: 20, alignItems: "center" }}>
-                        {alreadyVisited.map(({ label, path }) => (
-                          <p key={path} onClick={() => { navigate(path); setIsOpen(false); }} style={linkTextStyle}>
-                            {label}
-                          </p>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-                    <p style={labelTextStyle}>Casestudies</p>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 20, alignItems: "center" }}>
-                      {(unvisited.length > 0 ? unvisited : CASE_STUDIES).map(({ label, path }) => (
-                        <p key={path} onClick={() => { navigate(path); setIsOpen(false); }} style={linkTextStyle}>
+                <div style={{ display: "flex", flexDirection: "column" }}>
+                  {POPUP_ROWS.map(({ path, shape }) => {
+                    const media = CASESTUDY_MEDIA[path];
+                    const thumbStyle: React.CSSProperties = { ...THUMB_SIZE[shape], borderRadius: THUMB_RADIUS, objectFit: "cover", display: "block", background: "#545454" };
+                    const label = CASE_STUDIES.find(cs => cs.path === path)?.label ?? path;
+                    const selected = selectedPath === path;
+                    return (
+                      <div
+                        key={path}
+                        onClick={() => selectRow(path)}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: THUMB_TO_TITLE_GAP,
+                          padding: `${ROW_PAD}px ${ROW_SIDE_PAD}px`,
+                          background: selected ? "var(--color-surface-layer2)" : "transparent",
+                          cursor: "pointer",
+                        }}
+                      >
+                        <div style={{ width: THUMB_COLUMN, display: "flex", justifyContent: "center", flexShrink: 0 }}>
+                          {media?.video ? (
+                            <video src={media.video} autoPlay loop muted playsInline style={thumbStyle} />
+                          ) : (
+                            <img src={media?.cover} alt="" style={thumbStyle} />
+                          )}
+                        </div>
+                        <p
+                          style={{
+                            margin: 0,
+                            fontFamily: "var(--text-font\\/default)",
+                            fontSize: "var(--typography-body-default-font-size)",
+                            lineHeight: "21px",
+                            color: selected ? "var(--color-text-primary)" : "var(--color-text-secondary)",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
                           {label}
                         </p>
-                      ))}
-                    </div>
-                  </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-
-          {/* Blends toward the bottom edge once open, so MobileMainNav's
-              Home/About/Lab above reads clearly against a solid backdrop. */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: isOpen ? 1 : 0 }}
-            transition={TOGGLE_TRANSITION}
-            style={{
-              position: "absolute",
-              left: 0,
-              right: 0,
-              bottom: 0,
-              height: 96,
-              pointerEvents: "none",
-              background: `linear-gradient(to bottom, rgba(${SURFACE_PRIMARY_RGB},0) 0%, rgba(${SURFACE_PRIMARY_RGB},1) 100%)`,
-            }}
-          />
         </motion.div>,
       ]}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

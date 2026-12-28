@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
-import { useIsMobile } from "../components/ui/use-mobile";
-import { NAV_HEIGHT_OTHER, NAV_TOP_HOME } from "../navPosition";
-import { ELSEWHERE_GALLERY, PEOPLE, SEARCH_SUGGESTIONS, SHOW_ALL_QUERIES, VISIBLE_SECTIONS, type GalleryItem, type GallerySection } from "../elsewhereGallery";
-import { motion, AnimatePresence } from "@/lib/motion";
-import { completionSuffix, keywordSearch, preloadSearchModel, semanticSearch } from "../elsewhereSearch";
+import { useIsMobile } from "../hooks/useIsMobile";
+import { NAV_HEIGHT_OTHER, NAV_TOP_HOME } from "../lib/navPosition";
+import { ELSEWHERE_GALLERY, PEOPLE, SEARCH_SUGGESTIONS, SHOW_ALL_QUERIES, VISIBLE_SECTIONS, type GalleryItem, type GallerySection } from "../data/elsewhereGallery";
+import { motion, AnimatePresence } from "@/app/lib/motion";
+import { completionSuffix, keywordSearch, preloadSearchModel, semanticSearch } from "../data/elsewhereSearch";
 import icons from "../../assets/icons/icons.json";
 import SpotifyPlayer from "../components/about/SpotifyPlayer";
 import YouTubePlayer from "../components/about/YouTubePlayer";
-import CursorTag, { CursorFollow, LinkPreview } from "../components/CursorTag";
+import CursorTag, { CursorFollow, LinkPreview } from "../components/interactions/CursorTag";
 import { FOOTER_PADDING } from "../components/layout/SiteFooter";
+import cafewCover from "../../assets/project/elsewhere/linkcover-cafew.png";
 
 // Elsewhere (Figma 6236:1538): a photo gallery populated from
 // src/app/elsewhereGallery.ts. Cards span 2 of Home's 12 columns; sizes use
@@ -238,34 +239,35 @@ function FeaturedSection({ title, subtitle, items, isMobile }: Extract<GallerySe
   );
 }
 
-// "show me ___ ↵" search pill (Figma 6264:3447). Fixed SEARCH_WIDTH;
+// "show me ___ ↵" search pill (Figma 6439:1157 / searched 6439:1329). Fixed SEARCH_WIDTH;
 // while empty and unfocused, the placeholder rolls through
 // SEARCH_SUGGESTIONS.
 const SUGGESTION_HOLD = 2.4; // seconds
 const SUGGESTION_ROLL = 0.5;
 const SUGGESTION_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 // Same height as the main nav pill off the home page (shared constant), so
-// its top lines up with the nav's (no offset).
+// its top lines up with the nav's (no offset). Kept over Figma's 12px
+// vertical padding on purpose so the two pills always match.
 const SEARCH_HEIGHT = NAV_HEIGHT_OTHER;
 const SEARCH_TOP_OFFSET = 0;
 const SEARCH_WIDTH = 400;
 // One action button, two states (Figma):
-//   Search Icon/Return (6265:3521): 32px, button/primary/default fill,
-//     16px corner-down-left at 1.5 stroke.
-//   Search Icon/Cancel (6265:3513): 24px, button/primary/label fill,
-//     18px x at 1.6 stroke, #2F2D2C @ 90%.
-// Once a search runs the button shrinks 32 -> 24 (centered in a fixed 32px
-// slot so the bar doesn't shift), the ↵ rises a little and fades out while
-// the X rises a little into place as it fades in; clearing or typing again
-// reverses it (X falls and fades, ↵ falls in).
+//   Return (6439:1161): 32px, button/primary/default fill (surface one),
+//     16px corner-down-left at 1.5 stroke, button/primary/label.
+//   Cancel (6439:1333): 20px, button/primary/label fill,
+//     14px x at 1.5 stroke, #E1E1E1 @ 90%.
+// Once a search runs the circle morphs 32 -> 20 (centered in a fixed 32px
+// slot so the bar doesn't shift) while, inside it, the ↵ rises and fades out
+// and the X rises into center; clearing or typing again reverses it (X falls
+// and fades out, ↵ falls back into center).
 const RETURN_SIZE = 32;
-const CANCEL_SIZE = 24;
+const CANCEL_SIZE = 20;
 const RETURN_ICON_SIZE = 16;
 const RETURN_ICON_STROKE = 1.5;
-const CANCEL_ICON_SIZE = 18;
-const CANCEL_ICON_STROKE = 1.6;
-const ACTION_RISE = 8; // px each icon travels while fading — stays inside the button
-// Icons swap quickly; the button's size and fill settle a little slower.
+const CANCEL_ICON_SIZE = 14;
+const CANCEL_ICON_STROKE = 1.5;
+const ACTION_RISE = 8; // px each icon travels while fading — stays inside the circle
+// Icons swap quickly; the circle's size and fill settle a little slower.
 const ICON_TRANSITION = { duration: 0.2, ease: "easeInOut" } as const;
 const FRAME_DURATION = 0.3; // seconds
 const FRAME_TRANSITION = { duration: FRAME_DURATION, ease: "easeInOut" } as const;
@@ -326,13 +328,13 @@ function SearchPill({ value, onChange, onSubmit, onClear, isMobile }: { value: s
         gap: 24,
         padding: "0 12px 0 20px", // height comes from SEARCH_HEIGHT; content is centered
         borderRadius: 100,
-        background: "var(--color-surface-layer1)",
+        background: "var(--color-button-primary-default)",
         // Same backdrop blur as the main navigation pill.
         backdropFilter: "blur(12px)",
         WebkitBackdropFilter: "blur(12px)",
       }}
     >
-      <label style={{ display: "flex", alignItems: "center", gap: 4, flex: 1, minWidth: 0, cursor: "text" }}>
+      <label style={{ display: "flex", alignItems: "center", gap: 8, flex: 1, minWidth: 0, cursor: "text" }}>
         <span style={{ ...searchTextStyle, color: "var(--color-text-secondary)" }}>show me</span>
         <span style={{ position: "relative", display: "block", flex: 1, height: 20, minWidth: 0, overflow: "hidden" }}>
           {!value && (
@@ -409,6 +411,7 @@ function SearchPill({ value, onChange, onSubmit, onClear, isMobile }: { value: s
           onMouseEnter={() => setActionHovered(true)}
           onMouseLeave={() => setActionHovered(false)}
           initial={false}
+          // The circle itself morphs 32 -> 20 (and its fill) between states.
           animate={{ width: searched ? CANCEL_SIZE : RETURN_SIZE, height: searched ? CANCEL_SIZE : RETURN_SIZE }}
           transition={FRAME_TRANSITION}
           style={{
@@ -431,8 +434,11 @@ function SearchPill({ value, onChange, onSubmit, onClear, isMobile }: { value: s
             flexShrink: 0,
           }}
         >
-          {/* Each icon sits in a full-size, flex-centered layer; only the
-              layer moves (y), so the icon stays centered at either size. */}
+          {/* Only the icons move, inside the circle. Searching: ↵ rises up
+              and fades out as the X rises into center. Clearing: the X falls
+              down and fades out as ↵ falls back into center. Each sits in a
+              full-size, flex-centered layer, so it stays centered at either
+              circle size. */}
           <motion.span
             aria-hidden
             initial={false}
@@ -443,7 +449,7 @@ function SearchPill({ value, onChange, onSubmit, onClear, isMobile }: { value: s
             <svg width={RETURN_ICON_SIZE} height={RETURN_ICON_SIZE} viewBox={icons.navigation["corner-down-left"].viewBox} fill="none" style={{ display: "block" }}>
               <path
                 d={icons.navigation["corner-down-left"].paths[0].d}
-                stroke="#C6C4C2" // the arrow's original color (corner-down-left.svg)
+                stroke="var(--color-button-primary-label)"
                 strokeWidth={RETURN_ICON_STROKE}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -460,7 +466,7 @@ function SearchPill({ value, onChange, onSubmit, onClear, isMobile }: { value: s
             <svg width={CANCEL_ICON_SIZE} height={CANCEL_ICON_SIZE} viewBox={icons.navigation.x.viewBox} fill="none" style={{ display: "block" }}>
               <path
                 d={icons.navigation.x.paths[0].d}
-                stroke="var(--color-surface-secondary-default)" /* #2F2D2C */
+                stroke="#E1E1E1"
                 strokeOpacity={0.9}
                 strokeWidth={CANCEL_ICON_STROKE}
                 strokeLinecap="round"
@@ -550,7 +556,8 @@ export default function Elsewhere() {
       <style>{`.elsewhere-featured-row::-webkit-scrollbar { display: none; }
 .elsewhere-search-input::-webkit-search-cancel-button { display: none; }
 .elsewhere-search-input, .elsewhere-search-input::placeholder { text-transform: lowercase; }
-.elsewhere-mention { font-weight: 600; color: var(--color-text-secondary); }`}</style>
+.elsewhere-mention { font-weight: 600; color: var(--color-text-secondary); }
+.elsewhere-mention:hover:not(:active), .elsewhere-link-invert:hover:not(:active) { color: var(--color-surface-primary); }`}</style>
       <SearchPill value={query} onChange={handleType} onSubmit={runSearch} onClear={clear} isMobile={isMobile} />
       {results ? (
         <div style={{ display: "flex", flexDirection: "column", gap: CAPTION_GAP }}>
@@ -596,9 +603,9 @@ function MadeWithNote() {
     >
       <p style={{ margin: 0 }}>
         built in an afternoon{" "}
-        {/* Same cursor image card as the Home masthead links; pass src={…} once the photo's ready. */}
-        <CursorFollow follower={<LinkPreview />} style={noteBold(600)}>
-          <a href="https://cafew.com/" target="_blank" rel="noopener noreferrer" className="link-highlight">
+        {/* Same cursor image card as the Home masthead links. */}
+        <CursorFollow follower={<LinkPreview src={cafewCover} />} style={noteBold(600)}>
+          <a href="https://cafew.com/" target="_blank" rel="noopener noreferrer" className="link-highlight elsewhere-link-invert">
             @cafe w
           </a>
         </CursorFollow>

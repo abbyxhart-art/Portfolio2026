@@ -1,7 +1,8 @@
 import { useState, type CSSProperties, type MouseEvent } from "react";
 import icons from "../../../assets/icons/icons.json";
 import { Link } from "react-router";
-import CursorTag from "../CursorTag";
+import CursorTag from "../interactions/CursorTag";
+import { useIsMobile } from "../../hooks/useIsMobile";
 
 // Site footer (Figma 6192:3974), on every page: "The End!" sign-off on the
 // left (Figma 6192:3971: Friends / Elsewhere page links over a sign-off
@@ -42,7 +43,13 @@ const labelSmallStyle: CSSProperties = {
   letterSpacing: "0.009em",
 };
 
+// Mobile (Figma Footer, 6477:4416): one column — the sparkle, then, gap/text-
+// blocks to its right, the page links, the contact links and the stamp
+// stacked MOBILE_BLOCK_GAP apart, each caption in text/secondary.
+const MOBILE_BLOCK_GAP = 24;
+
 export default function SiteFooter() {
+  const isMobile = useIsMobile();
   // Same as the Home masthead: clicking Email copies the address instead of
   // opening the mail client; the tag reads "copied :D" until the cursor leaves.
   const [emailCopied, setEmailCopied] = useState(false);
@@ -51,6 +58,86 @@ export default function SiteFooter() {
     setEmailCopied(true);
     navigator.clipboard.writeText(EMAIL);
   };
+
+  const sparkle = (
+    <svg
+      width={ICON_WIDTH}
+      height={ICON_HEIGHT}
+      viewBox={icons.system.sparkle.viewBox}
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+      style={{ display: "block", flexShrink: 0 }}
+    >
+      <path d={icons.system.sparkle.paths[0].d} fill="var(--color-text-tertiary)" />
+    </svg>
+  );
+  const pageLinks = (
+    <div className="footer-page-links" style={{ display: "flex", alignItems: "center", gap: GAP_TEXT, whiteSpace: "nowrap" }}>
+      {PAGE_LINKS.map(({ label, to }) => (
+        <Link key={to} to={to} style={{ ...bodyStyle, textDecoration: "none" }}>
+          {label}
+        </Link>
+      ))}
+    </div>
+  );
+  const contactLinks = (
+    <div style={{ display: "flex", alignItems: "center", gap: GAP_TEXT, whiteSpace: "nowrap" }}>
+      <CursorTag
+        label={emailCopied ? "copied :D" : "copy email"}
+        onMouseLeave={() => setEmailCopied(false)}
+      >
+        <a
+          href={`mailto:${EMAIL}`}
+          className="link-highlight"
+          // Once copied, the link's fill matches the "copied :D" tag.
+          style={{ ...bodyStyle, ...(emailCopied ? { background: "var(--color-link-pressed-background)" } : undefined) }}
+          onClick={copyEmail}
+        >
+          Email
+        </a>
+      </CursorTag>
+      {SOCIAL_LINKS.map(({ label, href }) => (
+        <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="link-highlight" style={bodyStyle}>
+          {label}
+        </a>
+      ))}
+    </div>
+  );
+  const stamp = (
+    <div style={{ display: "flex", alignItems: "center", gap: GAP_EXTRA_SMALL, whiteSpace: "nowrap", color: "var(--color-text-tertiary)" }}>
+      <p style={labelSmallStyle}>figma + claude → git → vercel</p>
+      <p style={labelSmallStyle}>changelog: 11.2026</p>
+    </div>
+  );
+
+  if (isMobile) {
+    const captionStyle: CSSProperties = { ...labelSmallStyle, color: "var(--color-text-secondary)" };
+    return (
+      <footer
+        style={{
+          display: "flex",
+          alignItems: "flex-start",
+          gap: GAP_TEXT,
+          padding: FOOTER_PADDING,
+          fontFamily: "var(--text-font\\/default)",
+        }}
+      >
+        {sparkle}
+        <div style={{ display: "flex", flexDirection: "column", gap: MOBILE_BLOCK_GAP }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: GAP_EXTRA_SMALL }}>
+            {pageLinks}
+            <p style={captionStyle}>Some extra pages! Thanks for stopping by ;D</p>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: GAP_EXTRA_SMALL }}>
+            {contactLinks}
+            <p style={captionStyle}>Don’t be a stranger!</p>
+          </div>
+          {stamp}
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer
@@ -67,59 +154,20 @@ export default function SiteFooter() {
       {/* Left and right blocks share the leftover width equally (flex 1 1 0),
           so the middle stamp sits at the true center of the footer. */}
       <div style={{ flex: "1 1 0", minWidth: "max-content", display: "flex", alignItems: "flex-start", gap: GAP_TEXT }}>
-        <svg
-          width={ICON_WIDTH}
-          height={ICON_HEIGHT}
-          viewBox={icons.system.sparkle.viewBox}
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden
-          style={{ display: "block", flexShrink: 0 }}
-        >
-          <path d={icons.system.sparkle.paths[0].d} fill="var(--color-text-tertiary)" />
-        </svg>
+        {sparkle}
         <div style={{ display: "flex", flexDirection: "column", gap: GAP_EXTRA_SMALL }}>
-          <div className="footer-page-links" style={{ display: "flex", alignItems: "center", gap: GAP_TEXT, whiteSpace: "nowrap" }}>
-            {PAGE_LINKS.map(({ label, to }) => (
-              <Link key={to} to={to} style={{ ...bodyStyle, textDecoration: "none" }}>
-                {label}
-              </Link>
-            ))}
-          </div>
+          {pageLinks}
           <p style={{ ...labelSmallStyle, color: "var(--color-text-between)" }}>Fun pages to explore! Thanks for stopping by</p>
         </div>
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: GAP_EXTRA_SMALL, whiteSpace: "nowrap", color: "var(--color-text-tertiary)" }}>
-        <p style={labelSmallStyle}>figma + claude → git → vercel</p>
-        <p style={labelSmallStyle}>changelog: 11.2026</p>
-      </div>
+      {stamp}
 
       <div style={{ flex: "1 1 0", minWidth: "max-content", display: "flex", justifyContent: "flex-end" }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: GAP_EXTRA_SMALL }}>
-        <div style={{ display: "flex", alignItems: "center", gap: GAP_TEXT, whiteSpace: "nowrap" }}>
-          <CursorTag
-            label={emailCopied ? "copied :D" : "copy email"}
-            onMouseLeave={() => setEmailCopied(false)}
-          >
-            <a
-              href={`mailto:${EMAIL}`}
-              className="link-highlight"
-              // Once copied, the link's fill matches the "copied :D" tag.
-              style={{ ...bodyStyle, ...(emailCopied ? { background: "var(--color-link-pressed-background)" } : undefined) }}
-              onClick={copyEmail}
-            >
-              Email
-            </a>
-          </CursorTag>
-          {SOCIAL_LINKS.map(({ label, href }) => (
-            <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="link-highlight" style={bodyStyle}>
-              {label}
-            </a>
-          ))}
+        <div style={{ display: "flex", flexDirection: "column", gap: GAP_EXTRA_SMALL }}>
+          {contactLinks}
+          <p style={{ ...labelSmallStyle, color: "var(--color-text-between)" }}>Don’t be a stranger!</p>
         </div>
-        <p style={{ ...labelSmallStyle, color: "var(--color-text-between)" }}>Don’t be a stranger!</p>
-      </div>
       </div>
     </footer>
   );
